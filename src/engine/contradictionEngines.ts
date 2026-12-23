@@ -1,9 +1,11 @@
 import type { CompiledEventDef, DelayedTag, EventTriggerCondition, SimulationState } from '../../data/schema/data_contract';
+import {currentClaimsHold} from './worldPremises';
 import { clamp } from './politicalEconomy';
 import { changeCadres } from './cadreRoster';
 import { meshCoverage } from './cyberSurveillance';
 
 export function eventAllowed(s: SimulationState, e: CompiledEventDef) {
+  if (!currentClaimsHold(s,e.id)) return false;
   if (e.countryFilter && !e.countryFilter.includes(s.countryId)) return false;
   const flags = s.storyFlags ?? {};
   return (e.requireFlags ?? []).every(condition => {
@@ -24,6 +26,7 @@ import {adjustPopulation} from './cadreRoster';
 export const events=[...eventCatalog.values()];
 export const eventById=eventCatalog;
 export function metric(s:SimulationState,key:string):number{
+  if(key.startsWith('story.'))return Number(Boolean(s.storyFlags?.[key.slice(6)]));
   if(key==='turn'&&s.clock)return 1+Math.floor(s.clock.elapsedHours/QUARTER);
   if(key==='funds'&&s.schemaVersion===4&&s.nationalScale){
     const W=Math.max(100,Math.round(s.nationalScale.medianMonthlyIncome));
@@ -56,45 +59,68 @@ export function eventCooldownHours(e: CompiledEventDef, dt: number) {
 export function hearingWeight(e: CompiledEventDef, heat: number, hearing: boolean) {
   return classifyEventTrack(e) === 'parliament' ? 1 + heat / 60 + (hearing ? 6 : 0) : 1;
 }
+// Shared by the live draw and deterministic eligibility-witness tests (no ranking/jitter here).
+export function dispatchCandidate(s:V4State,e:CompiledEventDef,dt=stepHours(s.clock)){
+  return !s.ending&&s.clock.stage!=='act3b'&&eventAllowed(s,e)&&e.phase===s.phase&&e.minAct<=s.act&&s.act<=e.maxAct&&
+    !s.activeEventIds.includes(e.id)&&s.clock.elapsedHours-(s.triggeredEventHistory[e.id]??-Infinity)>=eventCooldownHours(e,dt)&&e.triggers.every(t=>matches(s,t));
+}
 export function drawEvents(s:V4State){
   const now=s.clock.elapsedHours,dt=stepHours(s.clock);
   if(s.clock.stage==='act3b'||s.ending)return;
-  const candidates=events.filter(e=>eventAllowed(s,e)&&e.phase===s.phase&&e.minAct<=s.act&&s.act<=e.maxAct&&
-    !s.activeEventIds.includes(e.id)&&now-(s.triggeredEventHistory[e.id]??-Infinity)>=eventCooldownHours(e,dt)&&e.triggers.every(t=>matches(s,t)));
+  const candidates=events.filter(e=>dispatchCandidate(s,e,dt));
   const hearing=s.parliament.notices.some(n=>n.atHour>now-s.clock.lastStepHours);
-  // 随局势升级递增并发急件数量：Act1=4、Act2=4-5、Act3a=5-6、Act4(P2)=4-5，逼玩家在高压期善用「暂不介入」做战略取舍。
-  const targetActive = s.clock.stage === 'act3a'
-    ? (s.p1.economicCrisis >= 62 || s.p1.bourgeoisChaos >= 55 || s.p1.coupClock >= 35 ? 6 : 5)
-    : s.phase === 2
-      ? (s.p2.cityMaintenance < 60 || s.p2.oldRemnantCounterattack >= 45 || hearing ? 5 : 4)
-      : s.clock.stage === 'act2'
-        ? (hearing || s.p1.economicCrisis >= 50 || s.p1.policeStingMeter >= 35 ? 5 : 4)
-        : 4;
-  const slots=Math.max(0,targetActive-s.eventInstances.length);
-  if(!slots)return;
-  const ranked=candidates.map(e=>{
-    const pressure=e.triggers.reduce((v,t)=>v+(t.metric==='turn'?0:Math.abs(metric(s,t.metric)-t.value)),0);
-    const agenda = hearingWeight(e,s.parliament.parliamentaryArenaHeat,hearing);
-    const climaxFocus=s.clock.stage==='act3a'&&(e.minAct===3||e.id.startsWith('EV_P4U_'))?3:1;
-    return {e,seen:Number(Object.hasOwn(s.triggeredEventHistory,e.id)),rank:-Math.log1p(-draw(s,'events'))/(e.weight*agenda*climaxFocus*(1+pressure/80))};
-  }).sort((a,b)=>a.seen-b.seen || a.rank-b.rank);
-  const open = new Set(s.eventInstances.map(x => classifyEventTrack(eventById.get(x.eventId)!)));
-  const tracks: DispatchTrack[] = [];
-  if (s.phase === 1) tracks.push('parliament');
-  const pressure = s.p1.policeStingMeter >= 30 || (s.cyber?.censorshipWall ?? 0) >= 55 || s.enemyOps?.recentActions.some(a => a.atHour === now);
-  if (pressure) tracks.push('crackdown');
-  tracks.push(...(s.turn % 2 ? ['policy','crisis'] as const : ['crisis','policy'] as const));
-  if (!pressure) tracks.push('crackdown');
-  const picks:typeof ranked=[];
-  for(const track of tracks){
-    if (open.has(track)) continue;
-    if(picks.length>=slots)break;
-    const i=ranked.findIndex(x=>classifyEventTrack(x.e)===track);
-    if(i>=0)picks.push(...ranked.splice(i,1));
-  }
-  for(const {e} of picks.concat(ranked.slice(0,slots-picks.length))){
+  // Dispatch is a current-state queue, not four appointments. No supported track, no card.
+  const p=s.p1, q=s.p2, live=s.phase===2;
+  const lack= Math.max(0,...(s.regions??[]).map(r=>100-r.supplyHealth));
+  const pressures:Record<DispatchTrack,number>={
+    parliament: live?Math.max(q.cadreCorruption,q.postWinRelaxation,100-q.newLaborDiscipline):Math.max(s.parliament.parliamentaryArenaHeat,p.bourgeoisChaos,p.rivalPartyChaos,hearing?60:0),
+    crisis:live?Math.max(lack,100-q.cityMaintenance,100-q.specialistUsability):Math.max(p.economicCrisis,p.inflationRate??0,p.fiscalDeficit??0,p.capitalFlight??0,p.spontaneity,.8*lack),
+    policy:live?Math.max(q.cadreCorruption,q.postWinRelaxation,100-q.cityMaintenance):Math.max(p.fatigue,p.peripheralCoverage*.7,100-p.partyUnity),
+    crackdown:live?q.oldRemnantCounterattack:Math.max(p.policeStingMeter,s.cyber?.surveillanceHeat??0,
+      s.enemyOps.recentActions.some(a=>a.atHour===now)?60:0)
+  };
+  // A monthly service docket does not reopen a whole nationwide crisis every month.
+  const peak=Math.max(...Object.values(pressures));
+  const maxSlots= live ? Math.min(3,1+Math.floor(peak/40)) : Math.min(s.clock.stage==='act1'?4:6,2+Math.floor(peak/22));
+  if(s.eventInstances.length>=maxSlots)return;
+  const open=Object.fromEntries(Object.keys(pressures).map(k=>[k,s.eventInstances.filter(inst=>classifyEventTrack(eventById.get(inst.eventId)!)===k).length]));
+  const score=(e:CompiledEventDef)=>{
+    const track=classifyEventTrack(e), heat=pressures[track];
+    const clauses=e.triggers.filter(t=>t.metric!=='turn'&&t.metric!=='act'&&!t.metric.startsWith('story.'));
+    const scores=clauses.map(t=>{
+      const n=metric(s,t.metric), high=t.op==='>='||t.op==='>';
+      const old=s.history.at(-2)?.indicators?.[t.metric];
+      const change=typeof old==='number'?(high?n-old:old-n):0;
+      return Math.min(10,Math.abs(n-t.value)/5)+Math.min(6, Math.max(0,change));
+    });
+    const follow=(e.requireFlags??[]).some(f=>!f.startsWith('!'));
+    let cardDrive=0;
+    if(live){
+      for(const t of clauses){
+        if(t.metric==='oldRemnantCounterattack')cardDrive=Math.max(cardDrive,q.oldRemnantCounterattack);
+        else if(t.metric==='consolidationTurnsSurvived')cardDrive=Math.max(cardDrive,t.op==='=='?68:26);
+        else if(t.metric==='specialistSabotageRisk')cardDrive=Math.max(cardDrive,q.specialistSabotageRisk);
+        else if(t.metric==='specialistUsability')cardDrive=Math.max(cardDrive,100-q.specialistUsability);
+        else if(t.metric==='newLaborDiscipline')cardDrive=Math.max(cardDrive,100-q.newLaborDiscipline);
+        else if(t.metric==='internationalProletariatSupport'||t.metric==='monopolyConcentration')cardDrive=Math.max(cardDrive,26);
+      }
+    }
+    const pressure=Math.max(heat,follow?48:0,cardDrive);
+    const limit=pressure<24?0:pressure<53?1:pressure<76?2:3;
+    const seen=Object.hasOwn(s.triggeredEventHistory,e.id);
+    return {e,track,limit,rank:pressure+(scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:0)
+       +Math.min(5,e.weight*.22)+(follow?12:0)-(seen?11:0)+draw(s,'events')*.75};
+  };
+  const ranked=candidates.map(score).sort((a,b)=>b.rank-a.rank||a.e.id.localeCompare(b.e.id));
+  // A three-day tick is not a month. Distinguish NEW arrivals from the concurrent docket cap.
+  const arrivalBudget=dt<=3*DAY ? (peak<45?1:peak<60?2:peak<75?3:peak<85?4:5) : maxSlots;
+  let slots=Math.min(arrivalBudget,Math.max(0,maxSlots-s.eventInstances.length));
+  for(const {e,track,limit} of ranked){
+    if(slots===0)break;
+    if(open[track]>=limit)continue;
     const id=e.id+'@'+now;
     if(s.resolvedInstanceIds.includes(id))continue;
+    slots--;open[track]++;
     s.eventInstances.push({id,eventId:e.id,openedAtHour:now,expiresAtHour:now+Math.min(dt,e.durationHours??dt)});
     s.triggeredEventHistory[e.id]=now;s.activeEventIds.push(e.id);
   }

@@ -1005,9 +1005,9 @@ export interface ClimaxState {
   unresolvedCommitments: number; inheritedLoss: number;
 }
 export interface ClimaxOrder { domain: DomainId; focus: 'handover' | 'continuity' | 'confidence' }
-export type EventDemandTier = 'micro' | 'political_small' | 'political_big' | 'technical' | 'field_normal' | 'field_intense';
+export type EventDemandTier = 'micro' | 'political_small' | 'political_big' | 'technical' | 'field_normal' | 'field_intense' | 'public_forum' | 'community_service' | 'city_service';
 export type EventDeclineSeverity = 'mild' | 'moderate' | 'severe';
-export interface EventResourceDemand extends WorkforceAvailability { durationHours: number; fixedCost: number }
+export interface EventResourceDemand extends WorkforceAvailability { scope?: 'public_forum'|'community_service'|'city_service'; durationHours: number; fixedCost: number }
 export interface EventResponsePlan { choiceIds: string[]; priority?: number; declined?: boolean }
 export type ResolutionGrade = 'full_success' | 'partial_success' | 'failed' | 'backfire' | 'expired' | 'declined' | 'superseded';
 export interface EventExpirationRule { effects: Record<string, number>; narrative: string; flags?: Record<string, boolean | number | string> }

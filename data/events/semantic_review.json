@@ -1,0 +1,4253 @@
+{
+  "cards": {
+    "EV_P1_FLEX_EMPLOYMENT": {
+      "topic": "平台降薪",
+      "scope": "领域来报",
+      "textSha256": "2272c6991ae1bd021cf3b9eda9df919b8289621d37e37d56772de9b75bfdd99e",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P1_PSEUDO_PARLIAMENT": {
+      "topic": "物价与民生圆桌",
+      "scope": "已核局势",
+      "textSha256": "454b1c807fbfe95b641c0069c5d09b6ccf7fe04a4ec51672817607d2dd859d21",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P1_POLICE_LONG_LINE": {
+      "topic": "传播渠道突变",
+      "scope": "当事方说法",
+      "textSha256": "83c9409fba4098aa0e248c8086313d3c00f2d150bf5219bfb29ca7e885c8638b",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P1_PLATFORM_BAN": {
+      "topic": "专项封号",
+      "scope": "单一事件",
+      "textSha256": "185a85db8ebbba806652d64d61113bbc1ae3d536fb34cf37a95436237a37905d",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P1_XENOPHOBIC_GANG": {
+      "topic": "港口谣言",
+      "scope": "当事方说法",
+      "textSha256": "f78aaf18b878b0f822bb64e7ecd11b5f28863b1368501408a6f174feb0266907",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P1_WELLNESS_OPIATE": {
+      "topic": "基金会救济",
+      "scope": "当事方说法",
+      "textSha256": "d3314a31089c90e288597e923c0bfc31256b7cade130050e3a4f053f2ee45fa8",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P1_WILDCAT_LOOTING": {
+      "topic": "园区骚乱",
+      "scope": "已核局势",
+      "textSha256": "1a7719c3336422170d5e07a1ca6c195f463e56b9c769f78d4897b8e5d0906f1a",
+      "extraP1": {
+        "economicCrisis": 30,
+        "spontaneity": 55
+      },
+      "rewrite": {}
+    },
+    "EV_P1_FATIGUE_DESPAIR": {
+      "topic": "寒冬救济",
+      "scope": "已核局势",
+      "textSha256": "a981140b69234bf06c7ecc6e3e255538a630ac408349d0f0fab855318ded35a1",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P1_DUAL_POWER_COUNCIL": {
+      "topic": "港口代表机构",
+      "scope": "单一事件",
+      "textSha256": "676915dacb501c2541e7541ad8e5ecbd0fba01562a57cc2570e0478106901b21",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P1_JULY_PROVOCATION": {
+      "topic": "队列冲突",
+      "scope": "当事方说法",
+      "textSha256": "ccf43fee257cffbafe0251a6bb565a9decf99e841540c04ea6413df478215f00",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P1_INFLUENCER_MERGER": {
+      "topic": "网红入伙",
+      "scope": "议案与议程",
+      "textSha256": "b8fbbf0eb1ddaab108d44b5d06537073f3c3db61a13e2f18dbf42b66a0a884e3",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P1_CENTRIST_UNITY_TRAP": {
+      "topic": "党派联合倡议",
+      "scope": "议案与议程",
+      "textSha256": "57d88103b0e63a02937e08c754f95c7ecd3499d885dd5b4716745b0e8bf2bd9d",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P1_INSIDER_LEAK": {
+      "topic": "媒体爆料",
+      "scope": "当事方说法",
+      "textSha256": "542a16891883a17ff97da73c70b3220495af3af9ac92008bff625beb9fd5ad2c",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P1_RURAL_COOP_LOTTERY": {
+      "topic": "农资合作社",
+      "scope": "议案与议程",
+      "textSha256": "ecb403c29c1cf94427a8b2ff76efacdd39d076b32bdf456c43d32d207484de8c",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P1_SOVEREIGN_DEFAULT": {
+      "topic": "债券评级与预算",
+      "scope": "议案与议程",
+      "textSha256": "e6aa110f4a39238cc573a3b03da9795da3c62d464c87adad2cc218ad18a3063e",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P1_PATRIOTIC_TRUCE": {
+      "topic": "停工争议",
+      "scope": "议案与议程",
+      "textSha256": "d513a3831cb8d33ecf060394e0cda5a383968a6ad142fb7d308c18bce320afea",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P1_GLOBAL_SOLIDARITY": {
+      "topic": "跨境工会回信",
+      "scope": "议案与议程",
+      "textSha256": "fa7cd55647a7c93d76222ef31daff306957f73ee758c2b929ff62716e3237c97",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P1_DIRTY_MONEY_TRACE": {
+      "topic": "专项资金追缴",
+      "scope": "单一事件",
+      "textSha256": "ba1b9bae321f112d5f1086fe14d4e1202aad892e9a97bb130a7313022463800e",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P1_FOREIGN_AGENT_SMEAR": {
+      "topic": "境外汇款报道",
+      "scope": "当事方说法",
+      "textSha256": "43ed5d458efb981820e30c371461568794570d555ac717fa0c0822a957f9e27d",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P2_EXPERT_SABOTAGE": {
+      "topic": "公共服务轮停",
+      "scope": "已核局势",
+      "textSha256": "b591814da051498b90fa04bcb661fbabc847e10aec041d2dd746cf92a006f25d",
+      "extraP1": {},
+      "rewrite": {},
+      "other": [
+        [
+          "cityMaintenance",
+          "<=",
+          55
+        ]
+      ]
+    },
+    "EV_P2_RELAXATION_GRAIN": {
+      "topic": "接管初期松懈",
+      "scope": "单一事件",
+      "textSha256": "31465bc7f11e02b9874f23604a78f9f5d4a2d11efdb76c263f7fe381b4aa9c83",
+      "extraP1": {},
+      "rewrite": {
+        "summaryOne": [
+          "夺权后的第一个月",
+          "接管后的日子里"
+        ]
+      }
+    },
+    "EV_P2_CADRE_PRIVILEGE": {
+      "topic": "禁用专车争议",
+      "scope": "单一事件",
+      "textSha256": "5bd33ed4e63a5026d6f245c4a4ee5fc60ec3fcf669a948898c34b5993fb90db1",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P2_BREATHING_SPACE": {
+      "topic": "国际禁运与协议",
+      "scope": "单一事件",
+      "textSha256": "0177bdbd1621998f39168448fd41dff454bef613295c5ee52e10d942a34242f4",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P1_RICH_BEQUEST": {
+      "topic": "遗产捐助",
+      "scope": "议案与议程",
+      "textSha256": "1d0721e8a3929ebb60ba7865ebd263d9ddf1a75165e3b16fe33751f13c7597db",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P1_ARMY_BARRACKS": {
+      "topic": "营区欠饷",
+      "scope": "单一事件",
+      "textSha256": "44e94e0a1f8b276a38d124ac811fdcad8e5461de097cb0337154a8fa0ae9f41d",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_U01_UNFINISHED_TOWERS": {
+      "topic": "楼盘停贷",
+      "scope": "领域来报",
+      "textSha256": "14b600df976e37af074b9e6a9ee1b52d54851dd1eb7da8d50d303cbc214f7733",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_U02_CROWDFUND_TEARS": {
+      "topic": "医院外包",
+      "scope": "单一事件",
+      "textSha256": "6b33cf432202a8a559fe5fd19d9bb1807d39f30a9b8ddba5908bdaddff2c2d41",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_U03_DELAYED_RETIREMENT": {
+      "topic": "退休政策辩论",
+      "scope": "议案与议程",
+      "textSha256": "f4c9ac7b38c2aab1cd1c220b4f4cf29727b5be5fe344bf5ea9f984b2623762ac",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_U04_AGE35_OPTIMIZATION": {
+      "topic": "一家企业裁员",
+      "scope": "领域来报",
+      "textSha256": "4afd70109c9cd3d422c8c8b94d0df6030a571f6c0416923314b848702a526811",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_U05_WEALTH_PRODUCT_BUST": {
+      "topic": "地方银行理财",
+      "scope": "已登记故事后续",
+      "textSha256": "4ecb0683c239b4bba9c87077454f0b142ced564e923ee3c1363f147c1f769d0e",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_U06_GRADUATE_GOWN": {
+      "topic": "毕业生就业",
+      "scope": "领域来报",
+      "textSha256": "22a1194a97d2e60b9cee75a3e66cbb8fc34f77b293d0c16622272c66906c3fd1",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_U07_SLUM_DEMOLITION": {
+      "topic": "片区房租",
+      "scope": "领域来报",
+      "textSha256": "4949f098b8e72dcb30dce432306a887963b7f6599247b93f1755d61cedd19cee",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_U08_UNION_SELLOUT": {
+      "topic": "大厂谈判协议",
+      "scope": "议案与议程",
+      "textSha256": "7e5bef1ae71d5d57a544f4ab3a5fc8d29cf44a6cfab8af0993b3a0bcdcbcb0f0",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_U09_OFFLINE_MESH": {
+      "topic": "通信风险预案",
+      "scope": "议案与议程",
+      "textSha256": "e798543173b8bf3086eab1387bd52884c7c3c92092527cbd869c43cdbd1518b8",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_U10_CAMPUS_COUNSELING": {
+      "topic": "高校社团调查",
+      "scope": "当事方说法",
+      "textSha256": "a171e3a41fb04e516c9a9663b18282cf500425fe027dcc31745f4c40634aef55",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_U11_FAKE_COURIER_STING": {
+      "topic": "个案隐私事件",
+      "scope": "当事方说法",
+      "textSha256": "6cfbfd078f542495bc531a86a7571007f111a1c4fc7e952f6b149f2300b2ab95",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_U12_CORPORATE_PEACE_FEST": {
+      "topic": "音乐节发言",
+      "scope": "当事方说法",
+      "textSha256": "af24912e8007a50ec72adc20243c6dd6b99267183f468f41965a4893b883a09c",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_U13_SME_DEBT_ALLIANCE": {
+      "topic": "小微商户倒闭",
+      "scope": "已核局势",
+      "textSha256": "f99a34979928ba3c993dc6e461d44ae0959202470184b924e81bb3901d5f49a8",
+      "extraP1": {
+        "economicCrisis": 55
+      },
+      "rewrite": {}
+    },
+    "EV_U14_WOLF_CONTRACT": {
+      "topic": "企业用工承诺",
+      "scope": "已登记故事后续",
+      "textSha256": "83fca03bb2f3634b79168db17c7b634a640d799a9d077377396b572199beaa8f",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_U15_TRUCKER_BLOCKADE": {
+      "topic": "运输燃料费",
+      "scope": "领域来报",
+      "textSha256": "9c1ce6cf1ff3064425bc642cd9a4b3b3395c90569716a3b3f8b9ec0dc87b34df",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_U16_LOBBY_THEATER": {
+      "topic": "选举赞助材料",
+      "scope": "议案与议程",
+      "textSha256": "53b2dc88d7754bf2c4ee7826624e562c0d2b321a86b40e657f18addb965c6c7b",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_U17_BLACKOUT_DIVIDE": {
+      "topic": "寒潮片区供暖",
+      "scope": "已登记故事后续",
+      "textSha256": "050db122c55f622c8cbbc970ef1b78b343dbd25ec6535b5d92abb0988d6d6b4f",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_U18_SAFEHOUSE_NEIGHBOR": {
+      "topic": "社区盘查",
+      "scope": "已登记故事后续",
+      "textSha256": "eccf88a9ab0e53bc7629a2c2fe9b9d7a5dd4f130867a1af0a40fb2c20a850582",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_U19_THEORY_POLEMIC": {
+      "topic": "路线会议",
+      "scope": "议案与议程",
+      "textSha256": "4248402f377cd6617f501f7da9bd358b2acea2f429e3c0bf9189b7f56d2b5b18",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_U20_EVE_HUB_ORDERS": {
+      "topic": "关键设施提案",
+      "scope": "议案与议程",
+      "textSha256": "3f41ef827dc465e7ee29286a88fccb91039e3d1d11c17871b281fde309566dca",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C_MID_PORT_PRIVATIZE": {
+      "topic": "港口特许合同",
+      "scope": "已核局势",
+      "textSha256": "636540f1cdc77b63087cc652e3c46d66d5da52c0ca6c91e3352e461ff5027d94",
+      "extraP1": {
+        "debtStress": 55
+      },
+      "rewrite": {}
+    },
+    "EV_C_MID_TV_POPULIST": {
+      "topic": "主播竞选",
+      "scope": "当事方说法",
+      "textSha256": "086381bc54b0b3eb5eea24cc3f54dc2d284c138be2698b58854981861cec9d04",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C_MID_JUNTA_FEELER": {
+      "topic": "宣告草案",
+      "scope": "当事方说法",
+      "textSha256": "55126231c7424c8f2df17e8cdb93a0e83b8858c5dd106349573c337665c538a0",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C_EME_GHOST_ALGO": {
+      "topic": "骑手用工认定",
+      "scope": "领域来报",
+      "textSha256": "c2d9bb544db0794daba8de4432b183fe70afabbde536df731b2308cc7bd0751b",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C_EME_CIVIL_EXAM_TRAP": {
+      "topic": "考场就业见闻",
+      "scope": "领域来报",
+      "textSha256": "43a6bca34007626c5bbb74bdde7d8a61e425ba4db669d2d434af6c0cc21c55cd",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C_EME_CREDIT_BLACKLIST": {
+      "topic": "地方用工惩戒",
+      "scope": "议案与议程",
+      "textSha256": "6bdc408592ea4fda7a940f1a1e9c50fc185cc572ee37d5a0c873c30b61b54cb0",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C_FIN_TECH_HEARING": {
+      "topic": "国会献金听证",
+      "scope": "议案与议程",
+      "textSha256": "d29b2ccb131ddaa560abf4492b292ed2db5ce3abf0f2e82181b5fa9c9cbdf740",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C_FIN_WAREHOUSE_IDENTITY": {
+      "topic": "仓储劳资纠纷",
+      "scope": "已核局势",
+      "textSha256": "ab3e36e0a10b1e709fbf03c83b8d78942271dacbef551a1bdcfea238c5af515a",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C_FIN_CRE_BAILOUT": {
+      "topic": "金融救市决定",
+      "scope": "议案与议程",
+      "textSha256": "0cc2fc24a719f658cdaa935da54767802c3eaec65e66672eba1ca1c0b3b72ef6",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C_WEL_ENERGY_OFFLOAD": {
+      "topic": "制造订单变动",
+      "scope": "领域来报",
+      "textSha256": "8b945056cc33ab2507949fb5935e50ee85827698554f5f059ab8c455a92dc9ce",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C_WEL_GUILD_FREEZE": {
+      "topic": "工人议薪情绪",
+      "scope": "已核局势",
+      "textSha256": "700f186d5c2a850b2b541afcd358c17b7c0a1fdfe20c70aa23294ecf1ae70292",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C_WEL_PENSION_WAR": {
+      "topic": "养老金改革",
+      "scope": "议案与议程",
+      "textSha256": "3e5323e4b80ce7cbbb6d38794b3606d27f2138b3a8b4dc3b2de51e5571c2cf2d",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C_REN_OIL_CRASH_YACHT": {
+      "topic": "单一出口品与财政",
+      "scope": "已核局势",
+      "textSha256": "cec6d64acbafc9a99550ec2d6c35c91b01afe5f80471b7cf42d823be6d42f771",
+      "extraP1": {
+        "fiscalDeficit": 30
+      },
+      "rewrite": {}
+    },
+    "EV_C_REN_MIGRANT_HEAT": {
+      "topic": "营地劳资纠纷",
+      "scope": "领域来报",
+      "textSha256": "2b4483de1325df81d177b88edd8816c4864b53764305ab1c72790485a2803516",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C_REN_IMAM_DIVIDEND": {
+      "topic": "宗教人士发言",
+      "scope": "当事方说法",
+      "textSha256": "4a59027bd2a976473ad9f3af33a1df5ad270cac386177c50fa2c9a3dfee84182",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C_DEP_MINE_GUARDS": {
+      "topic": "矿区冲突失工",
+      "scope": "单一事件",
+      "textSha256": "d7c687bf806572cb0bc1b44b4dd460ef02b23f9dc4ca1a36c71f85ed4129fc9b",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C_DEP_CLAN_RENT": {
+      "topic": "圈地个案",
+      "scope": "领域来报",
+      "textSha256": "239d6e3b8e7ca41ce238a1f7f0ab8c843b8a952b39823453113be937aba50511",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C_DEP_EMBASSY_NGO": {
+      "topic": "外部基金邀约",
+      "scope": "当事方说法",
+      "textSha256": "a8afede92b5e83444495773c574ce2f4fb859e2dea661711f6697831626d5987",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C_SAN_ARMOR_GRAFT": {
+      "topic": "采购材料争议",
+      "scope": "单一事件",
+      "textSha256": "a5d29aa2918635fefea6960dbb2bd713f6decba01bf7a8e2500e92e2cbcd583f",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C_SAN_SMUGGLE_PERMIT": {
+      "topic": "进口药品货源",
+      "scope": "当事方说法",
+      "textSha256": "6c6d752a81e13e1023c7e670fc31d91d025bf3c9c33680fea232bc376a851686",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C_SAN_FRONTLINE_TRAIN": {
+      "topic": "车站冲突",
+      "scope": "单一事件",
+      "textSha256": "74406d8c3555d00f3184ac123dda28f2040a086e946a1167fffc95238ccf4d74",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P2_05_BANK_COLD_KEYS": {
+      "topic": "银行交接问题",
+      "scope": "领域来报",
+      "textSha256": "0361c272a76311b0662a9e2c375175e19a602b2b56f9e864a2a11c6496458831",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P2_06_HOSPITAL_REQUISITION": {
+      "topic": "医院胰岛素库存",
+      "scope": "领域来报",
+      "textSha256": "02dd5ca01f6ac1f70690e2d816601e86e0291a4704ef06ff570afe132270b1a3",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P2_07_SATURDAY_LABOR": {
+      "topic": "周末劳动倡议",
+      "scope": "议案与议程",
+      "textSha256": "62aadf4364953133005949c3e95cdc563b75b5d5ebdcebd2583304a92392d548",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P2_08_LIBERAL_OPEN_LETTER": {
+      "topic": "媒体公开信",
+      "scope": "议案与议程",
+      "textSha256": "ed358074ef986fd291767ace57647a8966860294f942319eab8b8a1d3da89ce2",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P2_09_ROGUE_MILITIA": {
+      "topic": "公路收费争议",
+      "scope": "单一事件",
+      "textSha256": "988142fc8c7438793bd3f99ea448cd6d70db686d9a1d39f4083675c3294bf7e1",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P2_10_SCADA_CYBERATTACK": {
+      "topic": "三座泵站故障",
+      "scope": "领域来报",
+      "textSha256": "a4ff6ed400b2f0f7e06c6483d2fcbd92f96e8109ea100e90b891f13a0416d58e",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P2_11_SPRING_TRACTORS": {
+      "topic": "机耕合同试点",
+      "scope": "议案与议程",
+      "textSha256": "5826682865068f3721171c19992db924ccf8984e7ddbe3c3c9b316458d2a1036",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P2_12_MONOPOLY_DIVIDEND": {
+      "topic": "物流账本平台",
+      "scope": "议案与议程",
+      "textSha256": "5938a69d9178a9775ec919bef159d4649cf8973284eb7a8c1fab64a81e030b40",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P2_13_ASSET_STRIPPING": {
+      "topic": "设备迁出",
+      "scope": "单一事件",
+      "textSha256": "1af36d82137a54cb656e4803d5a46c2654bb23e121d4cd88563e81911fb73f97",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P2_14_CREDENTIAL_SNOBBERY": {
+      "topic": "技术岗位条件",
+      "scope": "当事方说法",
+      "textSha256": "0da2d1c1c6520c50b4542f060945a610d40204b7a50a1d2a2968d82c3bf80cf7",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P2_15_SMENOVEKH_ADVISORS": {
+      "topic": "企业家意见书",
+      "scope": "当事方说法",
+      "textSha256": "ff45a0dd04759ac686a14bec6b5c324877d2a6b4d8f855a844287f547d23261a",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P2_16_FOREIGN_VOLUNTEER_TECH": {
+      "topic": "国际技术志愿队",
+      "scope": "议案与议程",
+      "textSha256": "b5f4b0f3b975e37778ecec2468ad61933f05d0447345b567944f642b34315868",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P2_17_HOUSING_ALLOCATION": {
+      "topic": "住房分配听证",
+      "scope": "议案与议程",
+      "textSha256": "2ecc88edde7bf343493025469b064df86bccea2ecf211bddafac030f2119dcce",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P2_18_FINAL_STARVATION_COUP": {
+      "topic": "支付与粮运受阻",
+      "scope": "单一事件",
+      "textSha256": "4449c3c096ef70e5e4bb69449641f9a5dc5135efde384e030b8ff45b6c017168",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M01_ALGO_LAYOFF_PRAISE": {
+      "topic": "某公司裁员",
+      "scope": "领域来报",
+      "textSha256": "de8f57f1e77552b8ec4090cb2684de040e75ff69ff4f32322a0c46b4e6e3dfd5",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M02_SUBPRIME_RENT_ABS": {
+      "topic": "租金贷个案",
+      "scope": "领域来报",
+      "textSha256": "e22d716ac00932fb6e363e649623f10458536b34667b2d4d0e7a67448fe1f358",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M03_ESG_GREENWASH": {
+      "topic": "工业采购个案",
+      "scope": "议案与议程",
+      "textSha256": "e0dabf5892a90e5b61593c71e4ff9699bc119e2bcf007733e05dae5f093d4b0e",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M04_FACIAL_GATE_TRACK": {
+      "topic": "工作间隐私",
+      "scope": "当事方说法",
+      "textSha256": "78fba474223d415c29372ddef39c64a81c42fb2b687f8ea39f3d3ed12be720e8",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M05_SHORT_VIDEO_OPIATE": {
+      "topic": "物价与裁员",
+      "scope": "已核局势",
+      "textSha256": "6f70cd8848274f7dc8b3c4aea12b6e5084673b309589b20c9340211a5f5674a0",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M06_LABOR_DISPATCH_MAZE": {
+      "topic": "劳务派遣合同",
+      "scope": "领域来报",
+      "textSha256": "81d7f67424f31ab47986decc139f9cdaa5b35267c511cfefc919ff1e18722f2e",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M07_BANK_FREEZE_PROTEST": {
+      "topic": "出行申诉",
+      "scope": "当事方说法",
+      "textSha256": "d821d81da5de82f09d01f5bcce2a112926ecfe836094c0cefab24d6d442e0715",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M08_CHARITY_LIVE_STREAM": {
+      "topic": "助农直播佣金",
+      "scope": "领域来报",
+      "textSha256": "e143582a2abe746984d7aaa48d7f277eda5a231707dd26de9f3a61c0014a3cec",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M09_CLOUD_OUTAGE_STRIKE": {
+      "topic": "结算中心用工",
+      "scope": "领域来报",
+      "textSha256": "9c094ca18d7a379852848b8072b700917d6b7d6da536f367e748dfe762771565",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M10_CRYPTO_RUGPULL_ELITE": {
+      "topic": "稳定币资产跌价",
+      "scope": "领域来报",
+      "textSha256": "78bf9dd2a339c78926a37804e851f6b5a8c9ff49a23beadb44014c980eb1a225",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M11_SCHOOL_DISTRICT_TRAP": {
+      "topic": "学区房个案",
+      "scope": "领域来报",
+      "textSha256": "0a6f9f3c269d033055d1ca54b3a29368800881fc482a8d03d1d6f8e161250d3a",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M12_BOT_FARM_SLANDER": {
+      "topic": "报价单泄露",
+      "scope": "当事方说法",
+      "textSha256": "e7ca0040412cf23d426d5ec00d065b7e29962db16c16a8e3511b2c974581d0cf",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M13_PRIVATE_CLINIC_LOAN": {
+      "topic": "医疗号源",
+      "scope": "领域来报",
+      "textSha256": "59d1f87d589c215acfed411e64db0a43c5d8434947744fa58ae8a0fe1cd4d499",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M14_PATENT_DRUG_WALL": {
+      "topic": "药品专利",
+      "scope": "议案与议程",
+      "textSha256": "7582dd96e2096a6847fc270616c2d0042abf3bb6c2cd639ad39da8e2d658c867",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M15_SHADOWBAN_LEAK": {
+      "topic": "平台内容规范",
+      "scope": "当事方说法",
+      "textSha256": "9569b43c02e4435a405652e9beefdcbabd9285e209331dc7fa6f8f46f6177af1",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M16_OFFSHORE_FAMILY_TRUST": {
+      "topic": "离岸财产文件",
+      "scope": "单一事件",
+      "textSha256": "1f78327bf7ede7c7aa41504dccc8980da3cf904f88f95d27551f823d1b39a3ef",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M17_EV_FACTORY_ROBOTS": {
+      "topic": "单厂自动化",
+      "scope": "领域来报",
+      "textSha256": "5aa837ffda90c179cf979df1f5b6aa4215f0ed4f4e83096bc3303400c7624975",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M18_DELIVERY_RAIN_BONUS": {
+      "topic": "暴雨平台计价",
+      "scope": "领域来报",
+      "textSha256": "19b659c3a29de8e39eb40ae6faccd9fb2ecb2e1b43e1a3d79e8c72e3f93b2b8f",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M19_STUDENT_INTERN_FACTORY": {
+      "topic": "学生实习合同",
+      "scope": "领域来报",
+      "textSha256": "4c51d12ea632a9bebc70237b5ce07e090a8a9472381ad7a5c806f396cf22b4cd",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M20_DEEPFAKE_SMEAR": {
+      "topic": "伪造视频",
+      "scope": "当事方说法",
+      "textSha256": "5bc203b7cb40164f3b7d6f29e876c5f95d97f44a8c1a704e881704e599cd2a11",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C2_01_MID_WATER_PRIVATIZE": {
+      "topic": "水务债务协议",
+      "scope": "已核局势",
+      "textSha256": "2ec18a55368077e85a7b202a0a5b70b6e27f34aba57e9e0d4b151d53156602dd",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C2_02_MID_HELI_INFLUENCER": {
+      "topic": "网红炫耀帖",
+      "scope": "已核局势",
+      "textSha256": "7adb713e50c2e184fb0ab25c2ebc4e9a087bf4e9eab6d086025728be1b450f93",
+      "extraP1": {
+        "inflationRate": 30
+      },
+      "rewrite": {}
+    },
+    "EV_C2_03_MID_AUTO_PORT_BLOCK": {
+      "topic": "码头自动化",
+      "scope": "领域来报",
+      "textSha256": "50328a74de015387f724cb274ce44a84aeeeeaa6484588dbab7d5aa0a604b418",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C2_04_EME_LGFV_LIGHTSHOW": {
+      "topic": "地方融资与欠薪",
+      "scope": "领域来报",
+      "textSha256": "109459466c10f6632098a69e0cec7bd44c8898859ec56b06b9fba5fec9775007",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C2_05_EME_ECOM_REFUND_TRAP": {
+      "topic": "电商抽成",
+      "scope": "领域来报",
+      "textSha256": "e5f7cb880337f1c41a0a0038e20cb531b7eb0acc96147b94537e866135eac724",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C2_06_EME_NONCOMPETE_TRAP": {
+      "topic": "企业竞业条款",
+      "scope": "领域来报",
+      "textSha256": "db4f6a4ab4be217fd7f4c6f9f6b8d8bdcc9cfb6c7397d3405cd31e860b3f5af1",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C2_07_FIN_INSURANCE_DENY": {
+      "topic": "医疗拒赔",
+      "scope": "议案与议程",
+      "textSha256": "44cc364d7e2eeb66013019588544ba3db32199fdbddbbf958fd3b587e68070f4",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C2_08_FIN_SILICON_PAC": {
+      "topic": "听证政治献金",
+      "scope": "议案与议程",
+      "textSha256": "3a4f8b7d8222bf0af14941b77f06124ed046f168f3b59fcd61ba6c46c9aa004a",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C2_09_FIN_HOSTILE_BENCH": {
+      "topic": "防躺座椅",
+      "scope": "议案与议程",
+      "textSha256": "d046f6cd4648f8341e11ca061f392b54e4846232c5c2357450fcac58852b8df7",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C2_10_WEL_EV_OFFSHORE": {
+      "topic": "车企补贴返购",
+      "scope": "领域来报",
+      "textSha256": "d94d29a2711498b8d73d9d16678550bb519f7bb67098a4b3c197cbb758e943e7",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C2_11_WEL_POWER_SPECULATE": {
+      "topic": "电力市场价格",
+      "scope": "领域来报",
+      "textSha256": "69a5e1c6b0dd1a991eb2d452f05091b35bf6bd83598f304b5b7dca76ed4e35ca",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C2_12_WEL_JET_CARBON_TAX": {
+      "topic": "燃料税提案",
+      "scope": "议案与议程",
+      "textSha256": "eded43b62461db11ca5e0b78fd5c5cd69b2555d05747cc61d001dc043c32b289",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C2_13_REN_MIRROR_CITY": {
+      "topic": "单一项目欠薪",
+      "scope": "领域来报",
+      "textSha256": "a73d81d1cb0346a782e2143b8cc9c083b05d301990cea4381a8a1cae303ac8a8",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C2_14_REN_ESPORTS_YOUTH": {
+      "topic": "主权基金与就业",
+      "scope": "已核局势",
+      "textSha256": "40fdc55d75cb80fa83605f4c74b591f1f9cb483be452df56a8abdb3e06c96d58",
+      "extraP1": {
+        "economicCrisis": 30
+      },
+      "rewrite": {}
+    },
+    "EV_C2_15_REN_VOICE_ROOM_BAN": {
+      "topic": "平台语音房言论",
+      "scope": "已核局势",
+      "textSha256": "e12945a564c6e79c4cd1c8ea33dcf5f4c7ab4e71fe36487fd1808c76a64e93fe",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C2_16_DEP_LITHIUM_WATER": {
+      "topic": "河谷用水",
+      "scope": "领域来报",
+      "textSha256": "2dd3a50b44821235d82047b1bee11c8c2527fc3435e10c1d13d4e0b99c2d049b",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C2_17_DEP_FACTORY_FIRE": {
+      "topic": "厂区消防事故",
+      "scope": "领域来报",
+      "textSha256": "77ae06679e8a2ee1c87b8c40849a7f7fcfc83b8cabb4d78a78c7d85f4c77242c",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C2_18_DEP_TELECOM_DATA": {
+      "topic": "区域网络服务",
+      "scope": "领域来报",
+      "textSha256": "fdb072faf653b86b0a532f712f94c32aac4ef85bcbf0d27b281b89308ee61d69",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C2_19_SAN_METRO_DRAFT": {
+      "topic": "地铁征召争议",
+      "scope": "领域来报",
+      "textSha256": "d8e37a7c54adc2f9678cda42e92e2c59c571d5e88bc1302928a2baa0ff1cade3",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C2_20_SAN_HEAT_TO_SHELLS": {
+      "topic": "粮价与采暖",
+      "scope": "已核局势",
+      "textSha256": "aaa28f93c87fd79763fc0880dad0dbed098572ae35dcc31acac3fd1bdf5bfd65",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C2_21_SAN_SAT_BLACKMARKET": {
+      "topic": "设备来源争议",
+      "scope": "单一事件",
+      "textSha256": "a23f36c1398d878b88202eb6cbc117f8a6cb6426ebcde48a1a611552a39242ea",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M2_01_CLOUD_LICENSE_KILL": {
+      "topic": "城市软件授权",
+      "scope": "领域来报",
+      "textSha256": "01082959bea05d2ce3f5972d21d7d6c077a2c823f0e5610ed2fd8c4a604f6395",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M2_02_SWIFT_CUTOFF": {
+      "topic": "跨境结算授权",
+      "scope": "议案与议程",
+      "textSha256": "736b7a570d6ba7bef9f8c0145a1546df1e6fe38c57cd1db17e0ff71b22c23419",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M2_03_DISPATCH_ABOLITION": {
+      "topic": "同工同酬议案",
+      "scope": "议案与议程",
+      "textSha256": "91073732b122753e8e861e179ed0fca302010dd0c49a5fd6c34fab615f002a7e",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M2_04_OPEN_LEDGER_APP": {
+      "topic": "市政账目平台",
+      "scope": "议案与议程",
+      "textSha256": "76c7c641513201faba647e7a4d4c14f428b70b9a8e3a314e5894978bb09c15f4",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M2_05_DELIVERY_COOP": {
+      "topic": "配送平台改制",
+      "scope": "议案与议程",
+      "textSha256": "669097774171ea556fc56b2765b7b75ebdfcceb6109b7a9674ba0d16b80d4457",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M2_06_MEDICAL_PATENT_BREAK": {
+      "topic": "药品许可",
+      "scope": "议案与议程",
+      "textSha256": "a4d9db971dfbdef5571b3844ad9c41f99d40963a2341926a135c5cb2d0425524",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M2_07_LUXURY_HOUSING_CONVERT": {
+      "topic": "房源改造提案",
+      "scope": "议案与议程",
+      "textSha256": "547de1e25d82ca1c108579eaf0aa42976a3758be04070506679dd0c1cd4b4b14",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M2_08_COLDCHAIN_SABOTAGE": {
+      "topic": "冷链租约",
+      "scope": "当事方说法",
+      "textSha256": "7e220fd42f55fca08252096f9874a3961cbdf3d311a5369b7ead44e16ee77226",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M2_09_CADRE_DATA_PRIVILEGE": {
+      "topic": "公房排号争议",
+      "scope": "当事方说法",
+      "textSha256": "233cf04370c2f5d31d3da4789013da6f67a4de4728b7c940399647a1ac928a3e",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M2_10_TECH_DIASPORA_RETURN": {
+      "topic": "技术团队邀约",
+      "scope": "议案与议程",
+      "textSha256": "57f27303a856c652e63d54a979305122a618e30bb14f645c668ab28d12601a61",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M2_11_EXPOSED_CADRE_AMBUSH": {
+      "topic": "闸机个案",
+      "scope": "单一事件",
+      "textSha256": "d1160795057257d80791e6a9b58a61397f23d64a12c49fa074beff1a614871c4",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M2_12_OFFSHORE_LEAK_FALLOUT": {
+      "topic": "泄露文件后续",
+      "scope": "已核局势",
+      "textSha256": "552c25b79f11c0704bc433a7ce0d31adec269bcec148f48a320b1fbd0b7be35c",
+      "extraP1": {
+        "bourgeoisChaos": 30
+      },
+      "rewrite": {}
+    },
+    "EV_M2_13_SHADOWBAN_BACKFIRE": {
+      "topic": "网民讽刺后续",
+      "scope": "已登记故事后续",
+      "textSha256": "6c0631da42277381e59604d7b2212d5e83b093e96b387bad0384b9bffe449f1a",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M2_14_RENT_STRIKE_WAVE": {
+      "topic": "跨区住户联署",
+      "scope": "已登记故事后续",
+      "textSha256": "1a30d058aad96188fbab5ede8e897773ec40146b73d9564a3c880b14b836893b",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M2_15_MESH_BLACKOUT_TEST": {
+      "topic": "通信服务预案",
+      "scope": "单一事件",
+      "textSha256": "1aa354c952b0bde13b643601a95f5901e911015406566ad8c271c79cea586705",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M2_16_CONGRESS_DEBATE_FLOW": {
+      "topic": "路线讨论",
+      "scope": "议案与议程",
+      "textSha256": "95715ec325954c1fe87e0fd79a37f7383d5aa42350565c72d6d9d9377142d918",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M2_17_DEEPFAKE_REVENGE": {
+      "topic": "伪造材料后续",
+      "scope": "已登记故事后续",
+      "textSha256": "7d139d729d286f6b55ee9428026a949a2f3f3cb88641fac813b4f673d5e0d7e3",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M2_18_CLOUD_SELF_RELIANCE": {
+      "topic": "公务系统并网",
+      "scope": "已登记故事后续",
+      "textSha256": "493ded0b3260a78f22539e2bcc2d671b99071775ccd83da87ced0ff295020972",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M2_19_COMMUNE_CHARTER_VOTE": {
+      "topic": "公职宪章表决",
+      "scope": "议案与议程",
+      "textSha256": "efa9520b400e6c0ae39cab2a4297bb8c4a18b90366038c9138bf434f8b592682",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4_01": {
+      "topic": "预算听证",
+      "scope": "议案与议程",
+      "textSha256": "94bf7c254e7588e1bb3e9a59455312983abc65d2d6fdb1cf3ea8cee48e4705db",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4_02": {
+      "topic": "服务法提案",
+      "scope": "议案与议程",
+      "textSha256": "7c2f7fbae701e77c04286f578b05e5ddeccc10013a52509007c3a0a6996aa985",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4_03": {
+      "topic": "提前选举",
+      "scope": "议案与议程",
+      "textSha256": "93e67a78743cd2b1d028349afbc9e54e6288db84f71df096e67c2483da47dc6e",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4_04": {
+      "topic": "提请撤销豁免",
+      "scope": "议案与议程",
+      "textSha256": "24505547c882f2065b1a3087e914fdeec92185325c911b79907b822459ed7306",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4_05": {
+      "topic": "冻薪圆桌",
+      "scope": "已核局势",
+      "textSha256": "5179e52162e1397508a7f79d7c51417172d9b6877c2660ddbda052fb20fc6ade",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4_06": {
+      "topic": "议会运转困境",
+      "scope": "已核局势",
+      "textSha256": "993b51b5f23e10f2793a966e8aea049351055dec632a4e1233cc4ae9f633703c",
+      "extraP1": {
+        "bourgeoisChaos": 55
+      },
+      "rewrite": {
+        "summaryOne": [
+          "旧议会已经彻底变成瘫痪的废话作坊",
+          "多方来信批评旧议会陷入争执"
+        ]
+      }
+    },
+    "EV_P4_07": {
+      "topic": "组阁提议",
+      "scope": "议案与议程",
+      "textSha256": "001cba22d92b5d73b7f696363df8c80b7bc342c91cca4c383ceedc61265ae484",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4_08": {
+      "topic": "工团密约",
+      "scope": "单一事件",
+      "textSha256": "5dd56e262958c021fbff205089f5c3d492abf6d9a9b2c66dc6f32c035ba545c1",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4_09": {
+      "topic": "拆迁与债务",
+      "scope": "议案与议程",
+      "textSha256": "70470dc1a1f86238620d3b79c6ca2b88b44508803810dd47cb5d2680558f1497",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4_10": {
+      "topic": "商铺冲突",
+      "scope": "单一事件",
+      "textSha256": "74bfe4ee00d22426d9e23f83a247aa90eb2e879c70ebfe63fc4f8dc424d9c416",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4_11": {
+      "topic": "网络侵害",
+      "scope": "当事方说法",
+      "textSha256": "1b1df9b2ffc083098eed908fb8180e4c63636cd6c7a9167dc4735f1133473271",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4_12": {
+      "topic": "媒体声明",
+      "scope": "当事方说法",
+      "textSha256": "9c0d96c2871401d83dff977d5bf76f1ddaabd4b2a380d5ad210e8d6249047ded",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4_13": {
+      "topic": "利率与资本流动",
+      "scope": "已核局势",
+      "textSha256": "a34d3c99c49fef18d2dbf50195d65d4f63e4fe889d82af90f0ec481805b6c0ef",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4_14": {
+      "topic": "特定地产集团",
+      "scope": "领域来报",
+      "textSha256": "41f753e948dcb46639448b8d3123568e8f9f1945818e08adf3059448d46cedcd",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4_15": {
+      "topic": "农资期货",
+      "scope": "领域来报",
+      "textSha256": "cf47216f5be6ce26900f846e0b2628475c3553e0cec3759c109278567981bf65",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4_16": {
+      "topic": "媒体联合声明",
+      "scope": "单一事件",
+      "textSha256": "65ac28b80c409c5fdb26c45cbe3204baa81ac6d9c91ec9b19e93d22051f785ec",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4_17": {
+      "topic": "供电与仓储回执",
+      "scope": "领域来报",
+      "textSha256": "27304ab2b84aa598ae8944d61ef94de534bd3a6059774d67d699083022c74a38",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4_18": {
+      "topic": "住宅供暖纠纷",
+      "scope": "领域来报",
+      "textSha256": "dc4d51be0fdd342e92c4f6e2acae7a5c8ff37c10a81d1d2f37f118fc2b1ef831",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4_19": {
+      "topic": "前议员复职主张",
+      "scope": "当事方说法",
+      "textSha256": "e69968ad298ff2c8984a0d77251adcbca20de214bcb786f7d73e48e8adac5e60",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4_20": {
+      "topic": "公务审计会议",
+      "scope": "议案与议程",
+      "textSha256": "5db8907bf2b46af282c3ccc39ef69e34c005420d980a49037d074668589393ca",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_01": {
+      "topic": "青年消费贷款",
+      "scope": "领域来报",
+      "textSha256": "5bcd94f3ccbf25ded183f7817acaa196dda545227d5eccd31f56d4263be21912",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_02": {
+      "topic": "企业健康手环",
+      "scope": "领域来报",
+      "textSha256": "b2fd995ea8f4b3be835104688df1c6b640a3d4f6361a1429995aa2c5e6cabd08",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_03": {
+      "topic": "算力企业注资",
+      "scope": "议案与议程",
+      "textSha256": "9198f314df8bf5ca445b30ad728759d5a6486e1495c9625085f2f867ebcef608",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_04": {
+      "topic": "取暖附加费",
+      "scope": "议案与议程",
+      "textSha256": "c315755217c4f2de0b94c8475cdffad34c9fd84019f86085978b607ba73db914",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_05": {
+      "topic": "单一急救收费",
+      "scope": "领域来报",
+      "textSha256": "3e214349d18172e99c936f721f4f2b7cc130002c41d2373e0c5aac8925c92dc8",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_06": {
+      "topic": "金融产品风险",
+      "scope": "当事方说法",
+      "textSha256": "b35df4f7b1d92767fa65ec34afac493640e595d2ab5659f6898249325cc840cd",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_07": {
+      "topic": "单厂工作周",
+      "scope": "议案与议程",
+      "textSha256": "ee4fb91c3bbd919da8ce2055a4fedc6f7d72f72cecdbd9a76b393fdd8c5b6ccb",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_08": {
+      "topic": "养老债券",
+      "scope": "领域来报",
+      "textSha256": "00acaf63b50b6d970c2b0b675ff0d688ea143db2ca668d5e3a6579f983523ae0",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_09": {
+      "topic": "药品专利与公益跑",
+      "scope": "议案与议程",
+      "textSha256": "208c83a5b16acb662d4ee42b4af5d9573598dad1e02d21fdcbf0709faeb83983",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_10": {
+      "topic": "助学债证券",
+      "scope": "领域来报",
+      "textSha256": "455b9f2d7115217262e5c551be5091ffc45ed4de49fc0d079551fedecaf487e6",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_11": {
+      "topic": "超市特定商品涨价",
+      "scope": "领域来报",
+      "textSha256": "9a832fe9793800b58ad77a09c2f537292aa42b13bf3525a41a9224be27b90064",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_12": {
+      "topic": "企业裁员邮件",
+      "scope": "领域来报",
+      "textSha256": "baf6b89e0af9f850971c68c16df397ce00a1a894449d126ebab04713dc24d109",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_13": {
+      "topic": "企业纳税",
+      "scope": "当事方说法",
+      "textSha256": "51a2a935f63e0b5d28e3a7248cad334ac50dc011ea671666c1af6711631cee30",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_14": {
+      "topic": "水务分红",
+      "scope": "领域来报",
+      "textSha256": "bafbb7cb73a6590eab3f799059e29faf3cbc4b30c361e3a857036436426ba1e1",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_15": {
+      "topic": "转型补贴",
+      "scope": "议案与议程",
+      "textSha256": "bfdd919145669ba9447735d78be961c2dc9ae250daa39cd46c49d87f28a3520c",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_16": {
+      "topic": "水源事故",
+      "scope": "当事方说法",
+      "textSha256": "262dfb3b262fcff86f9c72ebb25150543e98154f3ada97aa8c0511787d2465fe",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_17": {
+      "topic": "数据服务收费",
+      "scope": "已登记故事后续",
+      "textSha256": "fda5836f98a219d589807cc36ae9443f8d6a754bc510f1d6e7e63c20f6c3438d",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_18": {
+      "topic": "仓储排班",
+      "scope": "领域来报",
+      "textSha256": "f9191c344275500a26c57551a2d94ceb3aa961f00b8c3167d2940393e44021d3",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_19": {
+      "topic": "菜价房租上涨",
+      "scope": "已核局势",
+      "textSha256": "6c130ac74310e7e7bef0305bef994f0e5f74f2a0fb1223017183c4cb0abb574f",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_20": {
+      "topic": "养老资产处置提案",
+      "scope": "已登记故事后续",
+      "textSha256": "19cead18eda04a41871253d64b8012b5d311bddc2d444914f46bf2860b27f1bd",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_21": {
+      "topic": "听证委员会",
+      "scope": "议案与议程",
+      "textSha256": "e61a21e0137fff448f5e889c3b6f92e9f5187bd69b6e3d95b26aedd4bbab4f21",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_22": {
+      "topic": "党际宴会",
+      "scope": "单一事件",
+      "textSha256": "ebe0a6711ad53a880616d5f6626299a71a487664546a83042e4a4f282f5b1b09",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_23": {
+      "topic": "物价新闻报道",
+      "scope": "已核局势",
+      "textSha256": "151d8962f4d2f7a8f8805617d47862466bf57e2fe418b0e2519fab32058d3a07",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_24": {
+      "topic": "平台骑手组织",
+      "scope": "单一事件",
+      "textSha256": "9ad8ab1394a4297f7a75676f0af762a3a4660b3ef1a40bada5244b35d94b61c0",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_25": {
+      "topic": "议员资格争议",
+      "scope": "议案与议程",
+      "textSha256": "39e1f8e04ee863ca7de5681241de118b4a1bf35eb7cb526ca4378530bfc254be",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_26": {
+      "topic": "慈善机构账本",
+      "scope": "当事方说法",
+      "textSha256": "b2b9871466f5a1b06d8bc6d86e8668e4995d13f18d06de2057ffa99155602223",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_27": {
+      "topic": "报纸专栏",
+      "scope": "当事方说法",
+      "textSha256": "a43369734bd9f613717c48fc350ae32aa463381b21ed5042042c2b782100b549",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_28": {
+      "topic": "部长任命",
+      "scope": "已登记故事后续",
+      "textSha256": "e79f8eb78eda625c3fa40f08caffa4c8f6eabc2bbb3456b7ddc37b0226e3871a",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_29": {
+      "topic": "监控立法倡议",
+      "scope": "议案与议程",
+      "textSha256": "de484d31235e6f349fe926cf3ffe645d13f829ee4c4217b8e9e6a81beb1c0c67",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_30": {
+      "topic": "互助站争论",
+      "scope": "当事方说法",
+      "textSha256": "2d49c67def25ab307249626cbd8e99cc6c2e97365812f425122c3f0950fa8f8f",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_31": {
+      "topic": "失业政策材料",
+      "scope": "当事方说法",
+      "textSha256": "0e761d602c8582ac31cf2be9ad92e1746103dee7ea000e89c5c05bac88364df8",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_32": {
+      "topic": "租金上涨",
+      "scope": "已核局势",
+      "textSha256": "386c9f94fedabd2bfd8100c99146b1b39b97a21a85cf0df642955280b6f638da",
+      "extraP1": {
+        "inflationRate": 55
+      },
+      "rewrite": {}
+    },
+    "EV_M4_33": {
+      "topic": "假日立法",
+      "scope": "议案与议程",
+      "textSha256": "30dddb9c24551a3aa4c73454d021ba3b1e2ff53b266c797c2f1a678f6bd54a15",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_34": {
+      "topic": "公园诊所拍卖",
+      "scope": "议案与议程",
+      "textSha256": "f319214843003f275612d11f6f52dd2873d770333b08cd0e4e4073491de3c456",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_35": {
+      "topic": "工会协议",
+      "scope": "议案与议程",
+      "textSha256": "33fc4bedb1a92a9529aa06a551be7acc037ed3707334a42425cbb369d8b4654a",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_36": {
+      "topic": "脱口秀发言",
+      "scope": "当事方说法",
+      "textSha256": "f378a61754d424aadc6b14c05b4046aac7314a04f51bf7fe2caab02b3d101a66",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_37": {
+      "topic": "媒体核查机构",
+      "scope": "已登记故事后续",
+      "textSha256": "2922fa97c152f1417f300e152c2d7648e35de12e5310d8861add1671a9d7e712",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_38": {
+      "topic": "伦理委员会调查",
+      "scope": "已登记故事后续",
+      "textSha256": "1dde88709bfd08c552f028e1ab855d1c7da610e4aa12c486d71761147b73984c",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_39": {
+      "topic": "内部人事问题",
+      "scope": "当事方说法",
+      "textSha256": "ca7eb735057bc92f53cb42a75b42ef6284d994f92062fa7a0ad5d854a4ec9ee6",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_M4_40": {
+      "topic": "跨区劳资争议",
+      "scope": "已核局势",
+      "textSha256": "f63f8f9a2fb2bd3299e7d78fd2d41e3485d4541443bfe0ed2a420df80e8f70d6",
+      "extraP1": {
+        "spontaneity": 55
+      },
+      "rewrite": {}
+    },
+    "EV_C4_01": {
+      "topic": "金融救助",
+      "scope": "议案与议程",
+      "textSha256": "75575dd81baaca5270af007bfb969e159a929d8b959d954039fc5a9cd6900db5",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C4_02": {
+      "topic": "监狱服务合同",
+      "scope": "议案与议程",
+      "textSha256": "161e6ca95b1a486634ab47d592a424e64e2e88a361791153acdb2ff366675df6",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C4_03": {
+      "topic": "军工行业股价",
+      "scope": "议案与议程",
+      "textSha256": "4db3b27df85f992a07c4c729e18ed9c291ed351a1901a18a235486db4d7ecfe1",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C4_04": {
+      "topic": "公共电价与配套厂",
+      "scope": "领域来报",
+      "textSha256": "60c93e2334032d9fe006549553ece8e29bfb1f8a4e265cf36145184a2f42cc47",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C4_05": {
+      "topic": "移工职业协议",
+      "scope": "议案与议程",
+      "textSha256": "5997fe2dfeb4076df5dfbb45b4e04761b1e097c55038f59e19ab6e9f24883f51",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C4_06": {
+      "topic": "养老金投票",
+      "scope": "议案与议程",
+      "textSha256": "278be860c3aa9ccecbdc2924d71c90b60a9aeb1191bc1fd3e7f8fadf274fba2d",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C4_07": {
+      "topic": "地方财政冻结",
+      "scope": "已核局势",
+      "textSha256": "2ecd5908ffcd402a2cdbf7ac559fa2367faa430f2da255a544f45d38026256b6",
+      "extraP1": {
+        "debtStress": 55
+      },
+      "rewrite": {}
+    },
+    "EV_C4_08": {
+      "topic": "科技园裁员",
+      "scope": "领域来报",
+      "textSha256": "7cea8dea7aee29c36596e756a1feb85de77a7a4cb6582304cabe4faec501dacd",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C4_09": {
+      "topic": "产业走廊征地",
+      "scope": "领域来报",
+      "textSha256": "021304622308434673656f4c4f7f43a0b0a78020d33ad907624f84201d153895",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C4_10": {
+      "topic": "外债重组争议",
+      "scope": "已核局势",
+      "textSha256": "c154a3059a3459d91e95e99dd37f39272a2e1ae5aae778a2472a0eac180441d8",
+      "extraP1": {
+        "debtStress": 55
+      },
+      "rewrite": {
+        "summaryOne": [
+          "主权外汇见底之际",
+          "主权债务偿付引发争议之际"
+        ]
+      }
+    },
+    "EV_C4_11": {
+      "topic": "装配订单转移",
+      "scope": "领域来报",
+      "textSha256": "828ca1ac2a0f22265752eb2c10e5130f08c151a2dbb0ab12d9e3f3575ec4e7f1",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C4_12": {
+      "topic": "汇率与进口",
+      "scope": "已核局势",
+      "textSha256": "a736f69230313061fa444e9240794c03f5b626e9acdd106d359c544f30552a45",
+      "extraP1": {
+        "capitalFlight": 55
+      },
+      "rewrite": {
+        "summaryOne": [
+          "本币急剧贬值下",
+          "进口商报告外汇结算吃紧时"
+        ]
+      }
+    },
+    "EV_C4_13": {
+      "topic": "施工项目烂尾",
+      "scope": "领域来报",
+      "textSha256": "854b4e8a8754f7ba1bf4c0712bcf8e551c81f536e514e40dbc37af056b444dcb",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C4_14": {
+      "topic": "能源补贴",
+      "scope": "议案与议程",
+      "textSha256": "35f73b0d385ea2b61f271fbbf802ceb3d1089537a4f8f1f3ec3ce7aea130b233",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C4_15": {
+      "topic": "商铺租约",
+      "scope": "领域来报",
+      "textSha256": "efd7cff00f48c135b18a1d6ad58b1ad5000934c48e2c65dc7c2a2adb94475d2d",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C4_16": {
+      "topic": "矿区水质",
+      "scope": "领域来报",
+      "textSha256": "63167ef838e51ac02da2f32c3f46c86da9dfb89d4a9993148f6738b82acdbeff",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C4_17": {
+      "topic": "出口区收入差异",
+      "scope": "当事方说法",
+      "textSha256": "f456b7530bcf310125964c628012631f397e4c8a4e88052cd935381ebcbd0387",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C4_18": {
+      "topic": "港口特许合同",
+      "scope": "议案与议程",
+      "textSha256": "9d34edf2aa4dc7222c4b04fe60a3b8d005e6bbe24de0c6b753aeda31fc667956",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C4_19": {
+      "topic": "零件价格上涨",
+      "scope": "领域来报",
+      "textSha256": "7a3237fb6b36ccef07a853bd70b07da0e80c1c6656690a3f68e1d060c214475e",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C4_20": {
+      "topic": "征兵体检个案",
+      "scope": "当事方说法",
+      "textSha256": "e8c6276be9000cfe40f98071dc6e33d77bf6eba12848566154461af2789c0b52",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_C4_21": {
+      "topic": "动力厂安全报告",
+      "scope": "领域来报",
+      "textSha256": "d9bde678ee55a485d1911c4a9f9594c75f862144393582b40b84db6da657d3b9",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4U_01": {
+      "topic": "市级联席机构",
+      "scope": "已核局势",
+      "textSha256": "3063b229c7dd7307f0832cef86fe98ed1829b78b8af1aff3669e6961175f5004",
+      "extraP1": {
+        "spontaneity": 55
+      },
+      "rewrite": {}
+    },
+    "EV_P4U_02": {
+      "topic": "营区人员分歧",
+      "scope": "单一事件",
+      "textSha256": "84507224a57a69353f945be5e53a0072b1649da40b0cd50d3233c11752526a79",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4U_03": {
+      "topic": "资本流出威胁",
+      "scope": "已核局势",
+      "textSha256": "f5ef43ac43fe69d2c8b16d140da83ab22e7355eb844d85971423521e160dbbe7",
+      "extraP1": {
+        "capitalFlight": 55
+      },
+      "rewrite": {}
+    },
+    "EV_P4U_04": {
+      "topic": "公共秩序通告",
+      "scope": "当事方说法",
+      "textSha256": "5081f66fa5558d3c86ae81355c9850baf639512f8173e2228f8d34d217ea1b46",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4U_05": {
+      "topic": "罢工倒计时",
+      "scope": "已核局势",
+      "textSha256": "a510e49a585ed6ceec8994a669646971fe7681693534f24c4865795fd38d1a37",
+      "extraP1": {
+        "spontaneity": 55
+      },
+      "rewrite": {
+        "summaryOne": [
+          "全城政治总罢工进入最后倒计时",
+          "数个行业正在讨论联合停工，是否会扩大到全城仍未定"
+        ]
+      }
+    },
+    "EV_P4U_06": {
+      "topic": "制宪承诺",
+      "scope": "议案与议程",
+      "textSha256": "316264dbd2b114a8932513fe66e331f136ba24e9e3c4c137b23258b140510f43",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4U_07": {
+      "topic": "关键职能交接",
+      "scope": "单一事件",
+      "textSha256": "b56cc0b17fdb9049b88bd3dd121d8ab37bd53086ef0c955ef6757155f4fcdf2e",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4U_08": {
+      "topic": "营区家书",
+      "scope": "议案与议程",
+      "textSha256": "5f90150a264fdac59e8db5aacfbea4ed2de44977563eb2bf8cd4361df8693b24",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4U_09": {
+      "topic": "本地支付中断",
+      "scope": "已核局势",
+      "textSha256": "0fc600ca0a8d9ce59c03b679aa9ef7ab379405c773f9c2d8a37349184c10395f",
+      "extraP1": {},
+      "rewrite": {},
+      "other": [
+        [
+          "cityMaintenance",
+          "<=",
+          55
+        ]
+      ]
+    },
+    "EV_P4U_10": {
+      "topic": "冷库故障",
+      "scope": "领域来报",
+      "textSha256": "41f44bdb3d9d53175374abeca40bb32c35963420cce4f6c5c83282e2eb3bb0d6",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4U_11": {
+      "topic": "批文滞留",
+      "scope": "议案与议程",
+      "textSha256": "4b365c1fb81e19bab65d554be22cab3ad48d08daba878f82c0ebc696be9bedd2",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4U_12": {
+      "topic": "公职配房争议",
+      "scope": "领域来报",
+      "textSha256": "a28297445bfedfa180898589b3d04546f54fe9f7266c43cf19fdf573f2d3c800",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4U_13": {
+      "topic": "航运保险制裁",
+      "scope": "议案与议程",
+      "textSha256": "666b9c11e3f965c2eec18f67a3528fb45272617332370455db81d566310d042d",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4U_14": {
+      "topic": "周末抢修",
+      "scope": "领域来报",
+      "textSha256": "95dba425b97654214e013248d5b41e559330b00f0a5a191c092853cb33cd4353",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4U_15": {
+      "topic": "乡镇传言",
+      "scope": "当事方说法",
+      "textSha256": "b43a2f372e1dfdc26200e3ade3cbcf6e580abf46b3a1001e11ec58811546a432",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4U_16": {
+      "topic": "顾问意见书",
+      "scope": "当事方说法",
+      "textSha256": "0bcecec98ee3705c07b16a9ff7de5c83ccba7aa8b37f8cca796e4be5bf1bc75f",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4U_17": {
+      "topic": "商铺支付问题",
+      "scope": "领域来报",
+      "textSha256": "b888138ad8efa3cf2593eff1d422351e4510c077384d583a6064e356e913b91d",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4U_18": {
+      "topic": "志愿物资来援",
+      "scope": "领域来报",
+      "textSha256": "031e9210729e5fe93bb80ffd7ed65886a6877ec5c87ebcf29d0aa12c7a2ff12e",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4U_19": {
+      "topic": "电力故障风险",
+      "scope": "当事方说法",
+      "textSha256": "f865a93598e86c95fe15fed8298b3d99dbd8bd054fec1a2ed79e547c39bc7c05",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P4U_20": {
+      "topic": "市级预算大会",
+      "scope": "议案与议程",
+      "textSha256": "dd3b949b6f926b3219ccb202ca2c85347cd76f12bdab2d3643709c4f026481cd",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_PARL_01": {
+      "topic": "平台免责法",
+      "scope": "议案与议程",
+      "textSha256": "88c7a85d0201b725fec25fbc32cd7875bf45af0365c1ea9d7c5df8130e659c0b",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_PARL_02": {
+      "topic": "关键服务法",
+      "scope": "议案与议程",
+      "textSha256": "c1af762042465f4375b5b5d632a7c09bdecfbf3bcb3289bb2176ba4773f207d7",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_PARL_03": {
+      "topic": "坏账剥离提案",
+      "scope": "议案与议程",
+      "textSha256": "a12f6c3c74f7ead67d1474ae5226a09b7d9b5c0077b4fe811d53cb1d2a49fb43",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_PARL_04": {
+      "topic": "冻薪提案",
+      "scope": "已核局势",
+      "textSha256": "97b0b776c112d0329aa4d6c1127149efe39afb7d4425e9de455337591488e27e",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_PARL_05": {
+      "topic": "水务涨价提案",
+      "scope": "议案与议程",
+      "textSha256": "0fa9ac1eb676de7bea127610e3f589c733e2b2641e5ee2a066160aa282c3dee3",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_PARL_06": {
+      "topic": "选区提案",
+      "scope": "议案与议程",
+      "textSha256": "9572154f918c3a8ac8b9165eb1f6fe8f04759bf18287d23e506f5b0cf763da53",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_PARL_07": {
+      "topic": "调查委员会",
+      "scope": "议案与议程",
+      "textSha256": "5f35cdd1c6b0ca3db903194dd79f70c75931e18db61d5699ad86882292b0edb0",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_PARL_08": {
+      "topic": "军费养老金表决",
+      "scope": "议案与议程",
+      "textSha256": "f150449b5907b2b34fc67f94e45219b9d52e745b8325f01af5065909ebc40cdc",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_PARL_09": {
+      "topic": "市政合作邀约",
+      "scope": "议案与议程",
+      "textSha256": "9fead3c57927d613d4c631bb6e8c7c9abd28eb41729aa36c8ebcabe3aa0d3bfb",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_PARL_10": {
+      "topic": "慈善税务提案",
+      "scope": "已核局势",
+      "textSha256": "1506d5b51235ac186e554deba2cc96b6fa18555c0a04c3a159cebb0fac998e9b",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_PARL_11": {
+      "topic": "数据规范提案",
+      "scope": "议案与议程",
+      "textSha256": "41c1534ea53f6142a9e6bfda0c80da567b04a0277ee0d15bdc95f08e8849129e",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_PARL_12": {
+      "topic": "物价失控与不信任案",
+      "scope": "已核局势",
+      "textSha256": "5f0a34f332d4602a0f7887cba88379d6e900a10840b77c20173ddf076705bdcf",
+      "extraP1": {},
+      "rewrite": {
+        "summaryOne": [
+          "物价失控与国企贪腐引爆全城公愤",
+          "物价失控已引发多地抗议，几家国企的账目也引起争议，具体事项仍待审计"
+        ]
+      }
+    },
+    "EV_P5_PARL_13": {
+      "topic": "资本税提案",
+      "scope": "议案与议程",
+      "textSha256": "a56ebbf91944d439f9545d4e21faef365d1b0eee341b1a7be38df4ff805cebed",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_PARL_14": {
+      "topic": "农业补贴提案",
+      "scope": "议案与议程",
+      "textSha256": "55a2f1e96d8189c5c434798fa5aaa4c272b8abfd12398ac5ea53165300f079ef",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_PARL_15": {
+      "topic": "议会发言中断",
+      "scope": "议案与议程",
+      "textSha256": "a0b42c6ca1b926b8d95dc114e4c9d4bbcd2a2600965e97acdbc9777bc0c2ab8c",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_PARL_16": {
+      "topic": "工伤索赔立法",
+      "scope": "议案与议程",
+      "textSha256": "0a72a23b6746d9703af81530804558b45f76222f8b1ccfd1668bf9108fe8e426",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_PARL_17": {
+      "topic": "债务台账质询",
+      "scope": "议案与议程",
+      "textSha256": "3b9da8423fba2792f216ec497f312f16cfc4aa9b0be77b79a09c72cb962bdde7",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_PARL_18": {
+      "topic": "经济危机与组阁",
+      "scope": "已核局势",
+      "textSha256": "8f1d18737c60c731dc8b27ea635d69ee0c02ca1d1861206f496320772e254336",
+      "extraP1": {
+        "spontaneity": 55
+      },
+      "rewrite": {}
+    },
+    "EV_P5_PARL_19": {
+      "topic": "港口股权提案",
+      "scope": "议案与议程",
+      "textSha256": "1d1ec808fa71443ea3dcbc22709219b6421528bdcca2afefabb0ad9590a23410",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_PARL_20": {
+      "topic": "宪政休会通告",
+      "scope": "议案与议程",
+      "textSha256": "5f55e258cede7f4a01ef01da4bcebd7e06da05f4d512bac7e6e9a76040252ed2",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_01": {
+      "topic": "刊物风波",
+      "scope": "单一事件",
+      "textSha256": "c36f73baeedacfeaf011a9d81379d29b9440b114cee32e367ceedcea67f9e583",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_02": {
+      "topic": "账号关闭",
+      "scope": "单一事件",
+      "textSha256": "cf04c2a7927562a1de4d51358dfd53cc09c9773fef579aba484b60d4b277df6d",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_03": {
+      "topic": "互助账户冻结",
+      "scope": "领域来报",
+      "textSha256": "ab7efb8dbc776f84f389a74f67f637db5b15c19513ae8ed7747c438292d481c3",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_04": {
+      "topic": "用工黑名单",
+      "scope": "领域来报",
+      "textSha256": "8cf679c28ba9940bb3f3b6f89529992c95c88acb8f7351a7911a87815240a2a6",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_05": {
+      "topic": "通信争议",
+      "scope": "当事方说法",
+      "textSha256": "a39828ec3da13e2f1a8307ae3ba4f3a7cb98303359636997c1d90ca67ba32f34",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_06": {
+      "topic": "法院禁令",
+      "scope": "议案与议程",
+      "textSha256": "8de48980f534ca09780cea8d469e6980286334326ff8b4843bdaad50c7544c40",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_07": {
+      "topic": "职工福利倡议",
+      "scope": "议案与议程",
+      "textSha256": "8ccb17776217b045b483b7c598ee35c3003ef0e1b35fe5da06be8bd97a67ec27",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_08": {
+      "topic": "媒体访谈",
+      "scope": "当事方说法",
+      "textSha256": "20079d5d8be7cab4f97f39b8b0c0812e9ab2db38fd92cdb0639a1085ac17a3e7",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_09": {
+      "topic": "地区通信限速",
+      "scope": "领域来报",
+      "textSha256": "f2936edf20044af86bb96bc4e4a6fe77f8090a0828a8036ee2c23121a7f780e9",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_10": {
+      "topic": "合法刊物税务",
+      "scope": "单一事件",
+      "textSha256": "1cbcd129a52ef9cd46ad3080028e1d02e77515c5bd95483b97c5a9405f217559",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_11": {
+      "topic": "捐款渠道争议",
+      "scope": "当事方说法",
+      "textSha256": "954a466e477617528c7d1ceaf2db57e0bd280849c4ca5b9af58836f94c7385f3",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_12": {
+      "topic": "舆论伪造",
+      "scope": "当事方说法",
+      "textSha256": "7bfea96174d2e6e50df696147c9e6bee673dd6b0dc1754df71db85397c52ec73",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_13": {
+      "topic": "工业园安检",
+      "scope": "议案与议程",
+      "textSha256": "3b18a1652724fec668ba30fd0466cca79f4d976c6c6ded1dfd441bb18b56c515",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_14": {
+      "topic": "学者转发争议",
+      "scope": "当事方说法",
+      "textSha256": "cac49e04b5ade3c56e4773da9853d7b151f3cbc38841d591bc4afc2767ca453e",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_15": {
+      "topic": "多区公共秩序事件",
+      "scope": "单一事件",
+      "textSha256": "5c3d37f01ff3b512f125d84ef182446275a9deb1643ebc92f73ab58169271a72",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_POLICY_01": {
+      "topic": "中央职位递补",
+      "scope": "议案与议程",
+      "textSha256": "924c3dc44d1558e2bcddeef7980bb845161cec4fbc20feeabc1b9764573695b6",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_POLICY_02": {
+      "topic": "全党财务章程",
+      "scope": "议案与议程",
+      "textSha256": "94a77984fe770e677a6022411cf5bc6bc6e1310e0215c2a6707f0043ec4f27e8",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_POLICY_03": {
+      "topic": "救济金与物价",
+      "scope": "已核局势",
+      "textSha256": "eaa1b24577357e0a753304a1bcd3ac12b12e20529f98c32401a2a07dead742d6",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_POLICY_04": {
+      "topic": "通讯员制度",
+      "scope": "议案与议程",
+      "textSha256": "fee988dfff558195403e5b1529fc39619ce719c63cd7dcfa3281a628e18bb37a",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_POLICY_05": {
+      "topic": "书记轮训",
+      "scope": "议案与议程",
+      "textSha256": "964d0b24c365cd9b9781a6207dcdfb769dcdbf68e545955042a6ac3a5830722e",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_POLICY_06": {
+      "topic": "学生支部争论",
+      "scope": "议案与议程",
+      "textSha256": "f3596f3e47c7924a9c9d8d004f69987596c51709136d9e69abd6b050b39af490",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_POLICY_07": {
+      "topic": "专家工资标准",
+      "scope": "议案与议程",
+      "textSha256": "a98197ea7cf0ece5def534968b167557c182665d4504bba46d226f3473f9ade8",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_POLICY_08": {
+      "topic": "公社代表问责",
+      "scope": "议案与议程",
+      "textSha256": "744ece565298b80b288ab13aa141784712a7ce9d48a318df768b4abcf4c1f4fc",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_POLICY_09": {
+      "topic": "粮食收购价",
+      "scope": "议案与议程",
+      "textSha256": "94a6c099e04867d88d11e736a600e29c6f354e1cecc99eadac9cd43078aba161",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_POLICY_10": {
+      "topic": "重建期缺勤",
+      "scope": "单一事件",
+      "textSha256": "307b4491657a928b53ffd0ed8dab6905e5fb54e66e30bdd3b6453ecd0323f3cd",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_16": {
+      "topic": "矿区伤亡",
+      "scope": "单一事件",
+      "textSha256": "850fceb070867e5c04ea19a129e48bf8ba07f449a65872f4718d1f359432bac7",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_17": {
+      "topic": "城郊强制拆迁",
+      "scope": "单一事件",
+      "textSha256": "51d8c0b8728032c1b8e6877537ad1f219d48f48fcd31b7405969810bb3709e90",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_18": {
+      "topic": "港口代表失踪",
+      "scope": "单一事件",
+      "textSha256": "8b1fec4a5c8a23e05e3a1071004d494d9350890c7a6a8ee4c43fff449df52e61",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_19": {
+      "topic": "财政部外请愿",
+      "scope": "单一事件",
+      "textSha256": "d5506406c7d2fcc427a64b947d62f6f7a4ee5153c8ef1191418480729db2f709",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_20": {
+      "topic": "厂区纠纷",
+      "scope": "单一事件",
+      "textSha256": "2d927193acd4de0cd3dbc6ae30c014dfad70890b728232acdc3781424fa0bca9",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_21": {
+      "topic": "体育场留置",
+      "scope": "单一事件",
+      "textSha256": "b760f0d072f67a9cdf1de42d324632ff2c7fdbe2ff115e5bcd767bbe64811fd3",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_22": {
+      "topic": "医院上报通告",
+      "scope": "议案与议程",
+      "textSha256": "a9e7b3f2b86c93a2033498eba7fa1815881bb093928552840513799dcbaf0651",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_23": {
+      "topic": "事件次日股价",
+      "scope": "当事方说法",
+      "textSha256": "26f8a04e9fb6ce92f9249830ce88bdec7c05f627c7449e2d406ae030bf7f59c3",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_24": {
+      "topic": "农田水利受损",
+      "scope": "领域来报",
+      "textSha256": "89cb3468f0e0a4ddfecd24dce471e5213b97e947ca3a9563d566fc6501cabc1b",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_25": {
+      "topic": "职教用工争议",
+      "scope": "领域来报",
+      "textSha256": "eb91473aa082d80d87a8137401e737409269b00cb4ff98e05368ef85ba5bf35e",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_26": {
+      "topic": "会计失踪",
+      "scope": "当事方说法",
+      "textSha256": "7424906a10b91b44a23c2db3ca9d40e0bc5539671042980c103986d6e0295118",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_27": {
+      "topic": "工业园夜间执法",
+      "scope": "单一事件",
+      "textSha256": "942362b3e3b80251f5caf53b1c35cf043718dab7e8ee991bbdcfc0795b80c612",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_28": {
+      "topic": "跨省新闻调查",
+      "scope": "单一事件",
+      "textSha256": "1a100b13597017dbc5ffe0f01742d30cab9be67464f8a4729bc1dfc6ff6c62a9",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_29": {
+      "topic": "家庭财务限制",
+      "scope": "领域来报",
+      "textSha256": "89c083331a048a0de42beaef2dedd08bcdb099b760c0a62bce24f4a4fa1ee5d8",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_30": {
+      "topic": "车间伤员",
+      "scope": "单一事件",
+      "textSha256": "2179fc802ce5fe781c29fd5019026829fb9b7b165a751690d25a48adfd7ac1ac",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_31": {
+      "topic": "跨企业用工名单",
+      "scope": "当事方说法",
+      "textSha256": "cc30f2236824de47407e236c82121f39eaf92f61d163784d67e8b0e3573834c4",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_32": {
+      "topic": "码头保安纠纷",
+      "scope": "单一事件",
+      "textSha256": "298dd4ec5930611e67a32bf1e0752c7cc377fa60937e5ff6511735f1a9499997",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_33": {
+      "topic": "医疗收治争议",
+      "scope": "当事方说法",
+      "textSha256": "d14d181a0b5d2b73a61403c4ea024be0f2ebc04f8d8d7885b196cd1021b7bb53",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_34": {
+      "topic": "旅客边控",
+      "scope": "单一事件",
+      "textSha256": "dc5d37bbcc8efc338e753836259c5c467cd0dbc12cf8a9fd1386295811fee590",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_35": {
+      "topic": "化工事故",
+      "scope": "领域来报",
+      "textSha256": "c3a9bf0b53a5a99e0efba94ced2e106c44e7bf5a2ff5a804d08461569b8216fa",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_36": {
+      "topic": "诊所查封",
+      "scope": "单一事件",
+      "textSha256": "68b837151cd4fb356730511fa2a35dc7ba9d0213ed54055322c31028b8949b8e",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_37": {
+      "topic": "律师诉讼行动",
+      "scope": "议案与议程",
+      "textSha256": "85152063880d16a38d8fae4c238d1b547963ff1a6bf046d95f9aeb399cd8d58b",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_38": {
+      "topic": "港区居民供水",
+      "scope": "单一事件",
+      "textSha256": "0cda52bd4f5594ed9a25f4724e5021eede366b08928ce2fe439333d6b277189c",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_39": {
+      "topic": "法院审理",
+      "scope": "单一事件",
+      "textSha256": "ad66fc26a41984910e327312159c212c317482d5bff09f67cf64d24b9a8acf14",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_CRACK_40": {
+      "topic": "外聘顾问",
+      "scope": "当事方说法",
+      "textSha256": "4bd36a056d7a4ce3ca13a030e2d6b6f7760f1a3833d3e1e34f236cfa4a5c571c",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_PARL_21": {
+      "topic": "服务岗位法案",
+      "scope": "议案与议程",
+      "textSha256": "122fef34754cab1015a18de9abd6d10282183244dcf449660a049d4e9c839253",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_PARL_22": {
+      "topic": "警务免责草案",
+      "scope": "议案与议程",
+      "textSha256": "7788dabc2735811daf12397580a5c9f4639863eb6a5011aa48a77e9bbf7e8b65",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_PARL_23": {
+      "topic": "跨行业声援法案",
+      "scope": "议案与议程",
+      "textSha256": "f2e3b4e4f7dfccfda1ac02a89e36015b51dbc089444086f9794fd2e7dccf41f9",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_PARL_24": {
+      "topic": "通讯登记草案",
+      "scope": "议案与议程",
+      "textSha256": "c4e1a1b78931ac1400944bcb2f438091a2dc6c09e5d1d577bf3af6dc57c689f9",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_PARL_25": {
+      "topic": "调查委员会延迟",
+      "scope": "已核局势",
+      "textSha256": "e030a7a959f483119f8c679b6ef171487c4347d5382d25645fab073a24781f4c",
+      "extraP1": {
+        "spontaneity": 55
+      },
+      "rewrite": {}
+    },
+    "EV_P5_PARL_26": {
+      "topic": "私有化草案",
+      "scope": "议案与议程",
+      "textSha256": "8dbf80443be304e9627406316d7ea736bf59ad5fe5ab230bbb6b660840e43b56",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_PARL_27": {
+      "topic": "集会修正案",
+      "scope": "议案与议程",
+      "textSha256": "ccd77afaa0b5748b8bf4f1cf49c8754c1c6af22b1fae458fdff01c296b5cc3a4",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_PARL_28": {
+      "topic": "破产清偿提案",
+      "scope": "议案与议程",
+      "textSha256": "7d6c10233b423b49135e70961bd8ff0527b3459e538a24924d77bd58fd5c1858",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_PARL_29": {
+      "topic": "议席纪律动议",
+      "scope": "议案与议程",
+      "textSha256": "f9287aae009bcde34362ad641d26e72d9ffa7ba1c6521bcef84de830072e0330",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_PARL_30": {
+      "topic": "通讯搜查草案",
+      "scope": "议案与议程",
+      "textSha256": "d7c8a448f28948be7434326e3f61fba783037c596707d65f07d2516e08dafce0",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_PARL_31": {
+      "topic": "劳资仲裁提案",
+      "scope": "议案与议程",
+      "textSha256": "28eae84fba3e562bb8b80df95334620b1d74d7d5301adbf04560c17a788062af",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_PARL_32": {
+      "topic": "退休与工伤草案",
+      "scope": "议案与议程",
+      "textSha256": "c31d960728a02a226cbd4f3a43110143766550792d045c7945c3b4e381d1bbf3",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_BLOOD_01": {
+      "topic": "大规模送葬",
+      "scope": "已核局势",
+      "textSha256": "e6efcd6fe9888d5fef8b642b16bda4f92a94ff7f9d9063ac7b17f84d5ae05282",
+      "extraP1": {
+        "spontaneity": 55
+      },
+      "rewrite": {}
+    },
+    "EV_P5_BLOOD_02": {
+      "topic": "市政厅悼念",
+      "scope": "领域来报",
+      "textSha256": "b2a5ffdc4cc25be280c98a36e000f3bd83d98812ecc251e9fd7750112610f993",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_BLOOD_03": {
+      "topic": "营区拒令",
+      "scope": "单一事件",
+      "textSha256": "3486482db24270fb97185d594cb1d26d952b0b787ddfd9f4ba2fe9f916dee2fb",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_BLOOD_04": {
+      "topic": "工厂火灾与舆情",
+      "scope": "已核局势",
+      "textSha256": "544ce4ac3bc07aefe7f5da97fc491a1147c98f65fd51bbf5a625e3ca5af015c0",
+      "extraP1": {
+        "spontaneity": 55
+      },
+      "rewrite": {}
+    },
+    "EV_P5_BLOOD_05": {
+      "topic": "青年抗议",
+      "scope": "单一事件",
+      "textSha256": "6a4f43effa4998d51aff987e128dc92a756d905a4d9296233613f8d447e8eff3",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_BLOOD_06": {
+      "topic": "公交线路停运",
+      "scope": "已核局势",
+      "textSha256": "50e2d02564777783e19f2f08c3ebf8cd89f517e6cd89ecad9c55c11401d478e8",
+      "extraP1": {
+        "spontaneity": 55
+      },
+      "rewrite": {}
+    },
+    "EV_P5_BLOOD_07": {
+      "topic": "学校礼堂冲突",
+      "scope": "领域来报",
+      "textSha256": "1a25316654b1b2cbba183a31c6e21ede74c762b3ab343b8b012986fcc18ff05d",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_BLOOD_08": {
+      "topic": "医院伤员发言",
+      "scope": "单一事件",
+      "textSha256": "b754205389c7b15ea9896563395f04ccd81519a575f5b50c709434c149cd7451",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_BLOOD_09": {
+      "topic": "跨省车队",
+      "scope": "已核局势",
+      "textSha256": "b8497b94c04d65bc804e5d1d4f79d768b43013eaa2f20f1aa7be985c3c30ea24",
+      "extraP1": {
+        "spontaneity": 30
+      },
+      "rewrite": {}
+    },
+    "EV_P5_BLOOD_10": {
+      "topic": "家属募捐",
+      "scope": "单一事件",
+      "textSha256": "e91c07243965a4ccefed62e169b8b84b2ab730850542e676066950bd2c73c181",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_POLICY_11": {
+      "topic": "路线争议",
+      "scope": "议案与议程",
+      "textSha256": "6713681c94258bedb1ce1ad3d0997b4dd5adf207e8eb9a79e6328814fc6df968",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_POLICY_12": {
+      "topic": "家属救济决议",
+      "scope": "议案与议程",
+      "textSha256": "52d9cb716a23ce38cca043bfa5d19dcbfe95a0e99becbe777365306214bbbc75",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_POLICY_13": {
+      "topic": "岗位调整决议",
+      "scope": "议案与议程",
+      "textSha256": "acd5cfddb00fe9c2890b485e8d4676c7952c374732b80f81e19d14cbfa0a5bc5",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_POLICY_14": {
+      "topic": "市政核账暴力事件",
+      "scope": "单一事件",
+      "textSha256": "ed119b5a07798d8a514d7d5ad6b28aa96d6a53992fc6a5e9cc53308978cf5bc5",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_POLICY_15": {
+      "topic": "地区药品仓储事件",
+      "scope": "当事方说法",
+      "textSha256": "aa58dc93ffe0dbdf2ef41cf9720b82eadc1062c68f973ddbf32e1bd0fc8f181b",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_POLICY_16": {
+      "topic": "农机站受损",
+      "scope": "单一事件",
+      "textSha256": "81bfc9c4d7aa176e9d2e62d4636bffbc01b71d3cad002d89ed141f904fd02e8d",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_POLICY_17": {
+      "topic": "边境人事风险",
+      "scope": "当事方说法",
+      "textSha256": "fa773c636dfd3b9dd0531843fc6da7040cf135f664272ddd7a181a3d694264a4",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P5_POLICY_18": {
+      "topic": "市政信息安全风险",
+      "scope": "当事方说法",
+      "textSha256": "7cee4928f1d5be7332d9448bead3cd3ca12bba9e94485d59f61419f56efe1197",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P1_01": {
+      "topic": "标注园计件",
+      "scope": "领域来报",
+      "textSha256": "15ac6bd10b6c14f6262050afcbdd1e5f6b829141161f45a4a51ce45ab70bdddc",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P1_02": {
+      "topic": "算力用电",
+      "scope": "已登记故事后续",
+      "textSha256": "974ae272adeb5fc266c58746df9705d4c6cb0e54b7ebfea6d0cabaef3ccc5262",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P1_03": {
+      "topic": "申诉记录",
+      "scope": "已登记故事后续",
+      "textSha256": "05496af97985f96fedfdc2f1f75e7ccb7585c42bdf7350e71b1e380725d8b61a",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P1_04": {
+      "topic": "城市动荡",
+      "scope": "已核局势",
+      "textSha256": "3208ad9ca06d386c1a088c6c21ad2335fe4427f28e7f7b1b052f02b54a9ee4ed",
+      "extraP1": {
+        "economicCrisis": 55,
+        "spontaneity": 55
+      },
+      "rewrite": {}
+    },
+    "EV_P6_P1_05": {
+      "topic": "地方债与欠薪",
+      "scope": "已核局势",
+      "textSha256": "9cc0b2edd4d7e31119ed889e11e5915aec364d622f0ffe128bd16e6746a29ab5",
+      "extraP1": {
+        "debtStress": 30
+      },
+      "rewrite": {}
+    },
+    "EV_P6_P1_06": {
+      "topic": "议会金融提案",
+      "scope": "已登记故事后续",
+      "textSha256": "3b07af87ed09dad1a89829eea6188cbd86c930629a47c6576f3b2eb1c8fa6242",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P1_07": {
+      "topic": "地方债转换",
+      "scope": "已登记故事后续",
+      "textSha256": "f537e859d9cc8a285e7607f154466639d3b095f6ab48e15e192ae9c91477448f",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P1_08": {
+      "topic": "地方银行挤兑",
+      "scope": "已核局势",
+      "textSha256": "e3f88e21f67a22929356ce72907c5fc56a85bf0090d5c3fa5bc5f208bee449c9",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P1_09": {
+      "topic": "出租屋通信隐私",
+      "scope": "当事方说法",
+      "textSha256": "34c29a486316c25bdde9844bef7e48a9d54c29519724389322d9e396d11a2a55",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P1_10": {
+      "topic": "通信干扰",
+      "scope": "已登记故事后续",
+      "textSha256": "9b38b38d8c879698ac87ff792becc147914412d6931180c89230e8cd923a3795",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P1_11": {
+      "topic": "群组信任",
+      "scope": "已登记故事后续",
+      "textSha256": "14979abaf116a396d276913f5bf64ad513f93be468e5b6f7c3fa7a9e354342fa",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P1_12": {
+      "topic": "公共秩序预警",
+      "scope": "已登记故事后续",
+      "textSha256": "5b906d678801bc9ae6df26ed7d7222da8b208ab9db2ecfab7a48839e5279f154",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P1_13": {
+      "topic": "工时议案",
+      "scope": "议案与议程",
+      "textSha256": "b76c01d530592fe9761d842d7045fd28b7ec766e52bcb8c0e76673173fbd0a8b",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P1_14": {
+      "topic": "工会干部冲突",
+      "scope": "已登记故事后续",
+      "textSha256": "19a3cdcfb84c97e2fb291242351bc79ae057a0473f230c0a67d009412c0117ee",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P1_15": {
+      "topic": "议政约定",
+      "scope": "已登记故事后续",
+      "textSha256": "6f9660aea589fed1d852e981402d320fe4b1feec88064a16ae30876fe2185f29",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P1_16": {
+      "topic": "内阁和解邀请",
+      "scope": "已核局势",
+      "textSha256": "4a307ce884d60c3460114f100cf44b7e95881e9ba0d934e2f0453a57db2c06e8",
+      "extraP1": {
+        "bourgeoisChaos": 30
+      },
+      "rewrite": {}
+    },
+    "EV_P6_P1_17": {
+      "topic": "警务人员欠薪",
+      "scope": "领域来报",
+      "textSha256": "e20d439666867dc8d47e4ba9929637f0c07cddfc0285f961b55c25713b02ce2d",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P1_18": {
+      "topic": "营区家书",
+      "scope": "已登记故事后续",
+      "textSha256": "ba2e77187418b99813dcbffcb6f23c337863c8c3e76b89b690cf0fcf44e5a22f",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P1_19": {
+      "topic": "戒严草案与未决状态",
+      "scope": "议案与议程",
+      "textSha256": "1b0b0f5a484c911b3f7d225aa48913947aaa2b5d05363bf7dc544031be5aa1b7",
+      "extraP1": {
+        "coupClock": 55
+      },
+      "rewrite": {
+        "title": "局部管制与紧急议案：全国是否戒严仍待核实",
+        "summaryNew": "议员来信称，广场周边已实行临时管制，现场职工和当班人员对这项命令有争议。是否扩大为全国戒严，内阁仍在讨论；尚未发布相应的全国公报。"
+      }
+    },
+    "EV_P6_P1_20": {
+      "topic": "农资价格",
+      "scope": "领域来报",
+      "textSha256": "b7bc14952d196952cff11e8290ad34f9b0196fab2bcfe37a242d35e7b3ff597e",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P1_21": {
+      "topic": "片区市场收费",
+      "scope": "已登记故事后续",
+      "textSha256": "515046bdc10d6431511b20d36b36268763ccbf5642ea18688f2bcde09f230876",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P1_22": {
+      "topic": "物价与乡村物流",
+      "scope": "已核局势",
+      "textSha256": "95c3ecdc638a52cc82efd454e0e7c78e5f3daa2f30ae1110ec7c93044d4431cb",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P1_23": {
+      "topic": "医院保洁用工",
+      "scope": "当事方说法",
+      "textSha256": "9a89e2683f0f82fc601d61eb14ca67a497265b0602b5b667fd9ebddc0d6cf6d8",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P1_24": {
+      "topic": "高校岗位协议",
+      "scope": "领域来报",
+      "textSha256": "545fc59a3913b52ce09375d6907e7ae318f492a8bbaa5e51ea41ba4bed367a58",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P1_25": {
+      "topic": "服装用料披露",
+      "scope": "领域来报",
+      "textSha256": "c37d24ce7f3223698f232cf40480da809cbb9258bd6e733fead27cd2083b5272",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P1_26": {
+      "topic": "国企估值",
+      "scope": "议案与议程",
+      "textSha256": "082d3ee71ae6eb4a23a452aa6267b837c92f880adf8eb8967739ad7f99f81ee4",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P1_27": {
+      "topic": "路线辩论",
+      "scope": "议案与议程",
+      "textSha256": "5644769d23655e7c0e9848b86d0a64ac47faeec75579aaf960b7e76adce3191b",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P1_28": {
+      "topic": "职业病鉴定",
+      "scope": "当事方说法",
+      "textSha256": "43d4c448a1089d26cca2ec2853b1c1c1c15e5ee285212bcd57b364b59cdfda78",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P1_29": {
+      "topic": "医疗耗材回扣",
+      "scope": "当事方说法",
+      "textSha256": "763753d2fba59fd6a9beb19a0b4b77259638be5839dbaf62dc28ad1653585500",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P1_30": {
+      "topic": "特定纸材供应",
+      "scope": "领域来报",
+      "textSha256": "959f83b3dea49b77fc6b1888d52dfa09726cc5eec22a1242231ac1cfa2418061",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P2_01": {
+      "topic": "电网授权中断",
+      "scope": "领域来报",
+      "textSha256": "703fa4f3693a067cbc8a2e21f0cd8fd9332a3a6170cc9e8989be80ab149ad873",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P2_02": {
+      "topic": "寒潮供暖负荷",
+      "scope": "已登记故事后续",
+      "textSha256": "7cd7ffb1977b38d2ab348a6f6e003f7179600939974969ab79a76a8c9bae0232",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P2_03": {
+      "topic": "一处热网过载",
+      "scope": "已登记故事后续",
+      "textSha256": "1d3f9488d6809d26cca3812bfd6f23f4633defb58b9a363b3f76ee48e2366a6c",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P2_04": {
+      "topic": "地区电网并网",
+      "scope": "已登记故事后续",
+      "textSha256": "9ab2eb5bce633a399b5464bf0d31c19ac0d9e42871948e9f94344ba162b451f9",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P2_05": {
+      "topic": "专车特供",
+      "scope": "领域来报",
+      "textSha256": "1c8ca311003784570ee358e144ad2530a63fd274e9901a6bb0e8b60d6d86aac3",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P2_06": {
+      "topic": "财务举报",
+      "scope": "已登记故事后续",
+      "textSha256": "f1cf69402d40bb68095c84f8ca6a38fdfd5087470f597a271a6398946652c875",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P2_07": {
+      "topic": "公房租金",
+      "scope": "已登记故事后续",
+      "textSha256": "e2f97f5d0ea2da76068e071d7fe28c284aae244b65c6c2d49a91512578b0baf3",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P2_08": {
+      "topic": "公职薪金表决",
+      "scope": "已登记故事后续",
+      "textSha256": "64c10de58642ea1c65629a8960562339dbd5de840d919f94bef6f5d18b7cf273",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P2_09": {
+      "topic": "清算与进口",
+      "scope": "领域来报",
+      "textSha256": "89fe29cb78038742ed19696b2a125df0eab6ea9e91e2fb00a77e04f5e9de77b6",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P2_10": {
+      "topic": "外贸清关",
+      "scope": "已登记故事后续",
+      "textSha256": "eec1a4a6c715b45d4278415f893b1329137a169340812eb40c861a8ab3305efe",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P2_11": {
+      "topic": "外汇账务",
+      "scope": "已登记故事后续",
+      "textSha256": "9a445e58e44a35158f71bb630536448175439d7e6539377f7119f9d3f2d29c6e",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P2_12": {
+      "topic": "易货协定",
+      "scope": "已登记故事后续",
+      "textSha256": "a4ca84b2a93fb010c7de227b2bf024286f8dc5d81a7710ac1302f420963a0fe2",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P2_13": {
+      "topic": "粮食维修供应",
+      "scope": "当事方说法",
+      "textSha256": "cdbb90dc69051dc56de817e36c4f55c5e86670c6b10d0e32f684144434f4fb33",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P2_14": {
+      "topic": "乡村粮运风险",
+      "scope": "已登记故事后续",
+      "textSha256": "737614b9f6b10e4e4fe784dc802679fb060d7765df7da351abc34e6be7792d08",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P2_15": {
+      "topic": "秋收互助会",
+      "scope": "已登记故事后续",
+      "textSha256": "0ba7f742cfa74abe82e950c57d53725878ed2beeba83143ef1919d307de3cac2",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P2_16": {
+      "topic": "合成粮荒传闻",
+      "scope": "当事方说法",
+      "textSha256": "bfcde337a838cc9478511ca40d3ff733ee87a6b5f91554e6292a8fbaadf5d014",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P2_17": {
+      "topic": "粮库账本直播",
+      "scope": "已登记故事后续",
+      "textSha256": "1f26c85499bfda5d37c4af15dc7129a4b3aa35f71220f60d896c01ed1bb37248",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P2_18": {
+      "topic": "技工澄清传言",
+      "scope": "已登记故事后续",
+      "textSha256": "ae84e934dff15554e7ea56b6008436c4df14ea362477b813223122acc1f69752",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P2_19": {
+      "topic": "伙食托育预算",
+      "scope": "议案与议程",
+      "textSha256": "4f1f863abe374a83f39779d98ce58a5ad90d06859dbb25780309cef4c8a92bba",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P2_20": {
+      "topic": "警务人事评议",
+      "scope": "议案与议程",
+      "textSha256": "b02ce7466a7baaac59f7a8fc68c59554c3abcd4fcf00985d640eaa18f1b69183",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P2_21": {
+      "topic": "平价供销制度",
+      "scope": "议案与议程",
+      "textSha256": "2d52423bb0bbd3f48912a9189430fef86f6de7e96aa153146eef3c1d5fc89c41",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P2_22": {
+      "topic": "工伤与欠薪",
+      "scope": "议案与议程",
+      "textSha256": "e7e2b78d36cf2b4dae5d24b2735cdd2f9eaee56f35b189f34b11bd31da6f7a2b",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P2_23": {
+      "topic": "区域工时定额",
+      "scope": "议案与议程",
+      "textSha256": "246643873d46aa2d989545cb8e69bcdce1f8938dfdde41beaec52d9c268aa4ab",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_P6_P2_24": {
+      "topic": "接管一周年",
+      "scope": "已核日历",
+      "textSha256": "d9dfc8c83e7be835d9fe5738cab18283c147b8a22be73eff1aa3853094476fda",
+      "extraP1": {},
+      "rewrite": {},
+      "other": [
+        [
+          "consolidationTurnsSurvived",
+          "==",
+          12
+        ]
+      ]
+    },
+    "EV_V9_A12_01": {
+      "topic": "有机溶剂个案",
+      "scope": "领域来报",
+      "textSha256": "36260690ca936dd66773ac76dc9b777f97b8c1f364ab44e57e44717794a09946",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A12_02": {
+      "topic": "劳务欠薪",
+      "scope": "领域来报",
+      "textSha256": "00d14e0b5b636df8ec01bf10ea216451dc168d528036136c393157563eaaa153",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A12_03": {
+      "topic": "单一片区长租涨价",
+      "scope": "领域来报",
+      "textSha256": "83c44af1584b6dc9f5120474f1add46e769094c8a60bf75e7ef30eced9716953",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A12_04": {
+      "topic": "公医护工",
+      "scope": "领域来报",
+      "textSha256": "be97f80a295ec69d17279fa8e349790d2635e1f5b52ee01227173772586bb335",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A12_05": {
+      "topic": "外债与公交",
+      "scope": "已核局势",
+      "textSha256": "b8795abed7afff12b4b3ff7f5654d6f46ed53623874d6279a0ef548f57469821",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A12_06": {
+      "topic": "员工持股法案",
+      "scope": "议案与议程",
+      "textSha256": "8ff9adb349dc09d5a81a4e68d974f9e868c7bb9743ef2f4fa13ed1b791a4e53e",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A12_07": {
+      "topic": "医院财政预算",
+      "scope": "已核局势",
+      "textSha256": "28ea3210896ff32714df0b69bffb9bee10b37443077f9d4ed78093923d254d43",
+      "extraP1": {
+        "fiscalDeficit": 30
+      },
+      "rewrite": {}
+    },
+    "EV_V9_A12_08": {
+      "topic": "听证仲裁",
+      "scope": "议案与议程",
+      "textSha256": "e06152e68d96f2e3adbb7a49d7d6596daf3075e1136b911ae0a878554f674fe2",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A12_09": {
+      "topic": "就业统计口径",
+      "scope": "议案与议程",
+      "textSha256": "eff05875718548c0d5de736e1efee1c2df70a62524757fbf6b573322cd4d5d7a",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A12_10": {
+      "topic": "飞地税案",
+      "scope": "议案与议程",
+      "textSha256": "6cbe5f8777f58d285ffa06992c6215361f166abb6bc3f993704086397d2c838f",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A12_11": {
+      "topic": "社区沙龙",
+      "scope": "当事方说法",
+      "textSha256": "86c7a0b2a33194897a7242879eea2d4314073e49520af3c6695d16c55380dd4b",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A12_12": {
+      "topic": "入册审查",
+      "scope": "单一事件",
+      "textSha256": "25d497656aaf96dfa902fb649a0773b15e428cf5c99ffe065426d7277b0cfae3",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A12_13": {
+      "topic": "地方理论学习",
+      "scope": "单一事件",
+      "textSha256": "537453cf107278e2f2bc141ff37060430bf1dc60684005ae6356825a3b21b851",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A12_14": {
+      "topic": "编辑经费",
+      "scope": "当事方说法",
+      "textSha256": "7654ab1d8246d4b6fbde8c72766b1df1b3111c8160f8df7e189409e20c03d249",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A12_15": {
+      "topic": "企业隐私",
+      "scope": "领域来报",
+      "textSha256": "8777e63347fef1bd6b32fc49e131992b23b0c4620fa0fd0f99598fbe7474f216",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A12_16": {
+      "topic": "住宅登记",
+      "scope": "已登记故事后续",
+      "textSha256": "f96c769bf828521f8eedeab9f40b8d08be4dc611a4945516cb9f32586018a387",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A12_17": {
+      "topic": "支付冻结",
+      "scope": "领域来报",
+      "textSha256": "5cc4813e06bad9f801090e702c65c1557bedec8d61b37c7cd8084eb5c48671e2",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A12_18": {
+      "topic": "夜校调查",
+      "scope": "当事方说法",
+      "textSha256": "7a331ee3cbb82718630c1a4f1cfc31aaa6c3c81fc138e77be3bdcb67cf503f46",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A2_01": {
+      "topic": "司法禁令",
+      "scope": "议案与议程",
+      "textSha256": "3fc9f410fe9988c5573a7573cf6949d942e1d3edcf83ccdd923b5d06786baae6",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A2_02": {
+      "topic": "通信停运",
+      "scope": "单一事件",
+      "textSha256": "255771556b206a5b7bf7f06219ab0de82980c737978cb34baaa71f56fe4a9c2a",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A2_03": {
+      "topic": "劳资筹备会",
+      "scope": "单一事件",
+      "textSha256": "46287e6abc10f45d522a7645e509c2af32bd9989e3e40a616669323a918a5bb3",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A2_04": {
+      "topic": "伪造善款视频",
+      "scope": "当事方说法",
+      "textSha256": "cd8da28cbb1cc8c76f1cae2e8dae0fd46a801ec9cb9a6a1e1ca57e71f02238fe",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A2_05": {
+      "topic": "粮油仓库事件",
+      "scope": "已登记故事后续",
+      "textSha256": "7962501612a00d331948b09695c3b738067d44da73067558b93e137f7d47a9b2",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A2_06": {
+      "topic": "两类运输停工",
+      "scope": "已核局势",
+      "textSha256": "aaf163105e2cfb0de1f9214e81fade94a54c5a248cf3cffe6236f3fabc54866c",
+      "extraP1": {
+        "spontaneity": 30
+      },
+      "rewrite": {}
+    },
+    "EV_V9_A2_07": {
+      "topic": "汇率与银行挤兑",
+      "scope": "已核局势",
+      "textSha256": "1f4dc43de94747acd36367335031a051698ac4ff65aa1d3c6fae6730b0c3b345",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A2_08": {
+      "topic": "单厂设备迁出",
+      "scope": "已核局势",
+      "textSha256": "56d8f53193c424f44fd85bd0753f58e2bf9586c948c1fe5dcbb0a67036756df3",
+      "extraP1": {
+        "capitalFlight": 30
+      },
+      "rewrite": {}
+    },
+    "EV_V9_A2_09": {
+      "topic": "区域食品与取暖涨价",
+      "scope": "已核局势",
+      "textSha256": "972fe09d4bdc8087e477da65c9b1e1c6b8fc5f5f9e08af57f3f00dbfdcc0c041",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A2_10": {
+      "topic": "警备团欠薪",
+      "scope": "当事方说法",
+      "textSha256": "b7a65aec595723e21f9c3461a6afb345ea28128898e64201a0f51597a295e1e0",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A2_11": {
+      "topic": "基建停工草案",
+      "scope": "已登记故事后续",
+      "textSha256": "09ad4310ee9ba21da47727194d3ab20107a25d33750279fb7708583470696867",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A2_12": {
+      "topic": "内阁民调争议",
+      "scope": "议案与议程",
+      "textSha256": "531389648f0e1a2fddfc18bf7c45bcf908ab7e8a80b1f0236e21b1fcf4a1986f",
+      "extraP1": {},
+      "rewrite": {
+        "summaryOne": [
+          "眼看旧内阁支持率崩盘",
+          "在野党声称旧内阁已失去支持，但没有独立民调佐证"
+        ]
+      }
+    },
+    "EV_V9_A2_13": {
+      "topic": "排外议案",
+      "scope": "已核局势",
+      "textSha256": "1c7a0032814f83f2e210008df4fbd9b19a3847c12be30cb6859887ac125e93ee",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A2_14": {
+      "topic": "入册增幅传闻",
+      "scope": "已核局势",
+      "textSha256": "cdd531aaf963ada0b505d4585b64253344331ef46ed2632702da921feda3beed",
+      "extraP1": {
+        "economicCrisis": 30,
+        "spontaneity": 55
+      },
+      "rewrite": {
+        "summaryOne": [
+          "过去两个月申请入党与加入外围小组的人数翻了一番",
+          "若干区委报告最近申请入党与加入外围小组的人数上升，全城增幅仍待核实"
+        ]
+      }
+    },
+    "EV_V9_A2_15": {
+      "topic": "党内行动争论",
+      "scope": "议案与议程",
+      "textSha256": "0347876c41d4ed59a555fcb7ead1d8aa71d285af89621cf3bd51507513c5a3aa",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A2_16": {
+      "topic": "多地公开岗位压力",
+      "scope": "单一事件",
+      "textSha256": "f5e3097958f200ad2129d0ad11b7b18c6d64c13beea35dcd4e73409543e2f967",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A3_01": {
+      "topic": "公共职能交接",
+      "scope": "已核局势",
+      "textSha256": "06e973f10d633e6e46da3c9ba5cc944294c46145bd274bf904a0d1c827a78664",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A3_02": {
+      "topic": "物价脱缰与外流",
+      "scope": "已核局势",
+      "textSha256": "b541c67e62e58ffdb71ac2c3d6fc71d40bc8fe9b324be735a690f02560711a69",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A3_03": {
+      "topic": "车站货运异常",
+      "scope": "当事方说法",
+      "textSha256": "e3cc826248b917988bb206571447a508baca4a94cb50f20d2747d719eb93ffb9",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A3_04": {
+      "topic": "工业区纠察冲突",
+      "scope": "单一事件",
+      "textSha256": "d0daaa18b214675983110cf738ad71234eb953c933509e424ca6971ac00168f1",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A3_05": {
+      "topic": "城郊粮运",
+      "scope": "已登记故事后续",
+      "textSha256": "e6033e2b82394093b68751cc1792f298f3737aae294eeb6b2d648e86669208ac",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A3_06": {
+      "topic": "营区人员试探",
+      "scope": "当事方说法",
+      "textSha256": "f713c9eed4ca29e9073bb1396088e5ed6e45afa7fec060ac8c99959473130424",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A3_07": {
+      "topic": "内阁与军管提案",
+      "scope": "已核局势",
+      "textSha256": "ecb4b768d4bacc3507003b8f005b9839c9b8e15c98ceefb1dc2db1cfc53066d5",
+      "extraP1": {
+        "bourgeoisChaos": 55
+      },
+      "rewrite": {}
+    },
+    "EV_V9_A3_08": {
+      "topic": "城市公共秩序事件",
+      "scope": "单一事件",
+      "textSha256": "0c19b59e9ff9fdee719592a1b471e51c3a53f3a6c0ed3cf30b2e959073df14ba",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A3_09": {
+      "topic": "临时外汇限制",
+      "scope": "已核局势",
+      "textSha256": "dc1527012f7a1e10cef134fb3d8dde0d1ab6a09cfdb0bc56ba852a802c10cc44",
+      "extraP1": {
+        "capitalFlight": 55
+      },
+      "rewrite": {}
+    },
+    "EV_V9_A3_10": {
+      "topic": "内阁分裂与协商",
+      "scope": "已核局势",
+      "textSha256": "6971ac99c599e38ecc92209a4f5dee7bcb42c337d85846d40ec644caa8914965",
+      "extraP1": {
+        "bourgeoisChaos": 55
+      },
+      "rewrite": {
+        "summaryOne": [
+          "面对各大枢纽全面停摆",
+          "面对来自多个班组的停工报告，各地实际范围仍在核对"
+        ]
+      }
+    },
+    "EV_V9_A3_11": {
+      "topic": "议会圆桌",
+      "scope": "议案与议程",
+      "textSha256": "fd652e9b0e0631b6c7d70b7ac4669580bda0ef78c5aecf75682e124dc4eaae51",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A3_12": {
+      "topic": "城市舆情高涨",
+      "scope": "已核局势",
+      "textSha256": "f71e8b21be091fee775b0a6e37b5731894c98b74e5198712e85e2ca098fe69ad",
+      "extraP1": {
+        "spontaneity": 55
+      },
+      "rewrite": {}
+    },
+    "EV_V9_A3_13": {
+      "topic": "公共职能核对",
+      "scope": "议案与议程",
+      "textSha256": "14790fa1587832b709c8797749df5d00b97d4d4b09dea87f39b6c193bd8181cd",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_A3_14": {
+      "topic": "部分人员的疲惫说法",
+      "scope": "已登记故事后续",
+      "textSha256": "ac43fb64c2025cc3b095dd2620ed691f21f830374d80c43e771f54063735387d",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_P2_01": {
+      "topic": "药厂生产",
+      "scope": "领域来报",
+      "textSha256": "e66b8d79489a15abd5111be1ff4564da85c4da5db9ddc61bc1b744101780133d",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_P2_02": {
+      "topic": "管网资料",
+      "scope": "已登记故事后续",
+      "textSha256": "e34ef86a8734cd2ef622d365e1fed26707d4251f1e7370c43a3022d207deab55",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_P2_03": {
+      "topic": "清算文件保密",
+      "scope": "当事方说法",
+      "textSha256": "c27323f60ff7e0ac0916e0d56530719c8488c46634bd7ebaef85d4a4c0c65343",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_P2_04": {
+      "topic": "技校交接",
+      "scope": "已登记故事后续",
+      "textSha256": "86b135a630cca4c7f38c2ba2e85234d9b2c04864887749b5d623efc7796f5b03",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_P2_05": {
+      "topic": "冷链车队延误",
+      "scope": "领域来报",
+      "textSha256": "7361ad5611d04ed88a8a747661bbfa2bb63fa8384bedbdcc3b8b8c00df0f66aa",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_P2_06": {
+      "topic": "秋收换粮",
+      "scope": "议案与议程",
+      "textSha256": "212e91b93f16d79852f1e25c6c4e40b79be7f1698b4b47337121ec800956ce49",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_P2_07": {
+      "topic": "供暖供应不足",
+      "scope": "领域来报",
+      "textSha256": "bf78cfcd008596b1105376edaf16fa60777388b855f85817433a493b3bc347a1",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_P2_08": {
+      "topic": "乡镇宅基谣言",
+      "scope": "当事方说法",
+      "textSha256": "d2130b856ec80a3a8b6bbc425f83c816312457e9948edb0bba13f6783c36fbea",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_P2_09": {
+      "topic": "食堂专车",
+      "scope": "领域来报",
+      "textSha256": "3f9309edd06a6dd27e54be8de31bcbf4d44268b83535625712ac49a6f2b5426c",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_P2_10": {
+      "topic": "公职问责",
+      "scope": "已登记故事后续",
+      "textSha256": "6e3e33c222c2b321c9d73fa8cc387b04fd72c5a913011ba074d6a6da07aebf2a",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_P2_11": {
+      "topic": "工厂劳动竞赛",
+      "scope": "议案与议程",
+      "textSha256": "8ee143339c1e6b80e6ca5b0ed9aa4105c338b178cf59cd7aaf742722c9be491a",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_P2_12": {
+      "topic": "公房药品评议",
+      "scope": "已登记故事后续",
+      "textSha256": "88a5e2b79d9350ee557f1d56a0349032c45513ee225cb223bc7f6a4b1f15ad16",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_P2_13": {
+      "topic": "航运保险禁令",
+      "scope": "领域来报",
+      "textSha256": "21d32d076340680ad9c6f1324456559f824f910193b8808abdc90becff4c2c8d",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_P2_14": {
+      "topic": "边境电力事件",
+      "scope": "单一事件",
+      "textSha256": "8c728228f6333e77d642a1266dc2215e6fc1b01efe39d387d53eafe08dbe1b80",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_P2_15": {
+      "topic": "医疗工业零件",
+      "scope": "领域来报",
+      "textSha256": "eebca745a02303c38e86beeae0be8ccb7fe72d35470876b3ab4fa82510f7084f",
+      "extraP1": {},
+      "rewrite": {}
+    },
+    "EV_V9_P2_16": {
+      "topic": "进口救助物资",
+      "scope": "已登记故事后续",
+      "textSha256": "96a19bb9b90fb715e190d3f59cc1a698c4af8d065100c20b9a9ba81d95c9aec0",
+      "extraP1": {},
+      "rewrite": {}
+    }
+  },
+  "options": {
+    "EV_P1_FLEX_EMPLOYMENT.C": {
+      "scope": "no-operational-sizing",
+      "reason": "交通冲突不作行动配置",
+      "sourceSha256": "d3f104f88819cc90c69e9152e17acbc9beb5cf67e44f4c5acd72a967a38f88af",
+      "tier": null
+    },
+    "EV_P1_PSEUDO_PARLIAMENT.C": {
+      "scope": "audience-or-proposal",
+      "reason": "全国指号召对象非全国活动场次",
+      "sourceSha256": "88acca380b1bdaee15279069a5dd3c601ecd626f72ec779a4df9ff166b727b15",
+      "tier": null
+    },
+    "EV_P1_SOVEREIGN_DEFAULT.A": {
+      "scope": "audience-or-proposal",
+      "reason": "译介材料不是召开城市大会",
+      "sourceSha256": "884e8d9e4e56a1d5027e9d8aed675a063fcfa125dc289ada917bc6092ba5ccea",
+      "tier": null
+    },
+    "EV_P1_GLOBAL_SOLIDARITY.A": {
+      "scope": "multiple-public-sites",
+      "reason": "多处学校与工厂有实体分发",
+      "sourceSha256": "4d8db880e4a6287c2e81c44053cbc84a29c5ffa93e75826f7b6e1c0d8706de2b",
+      "tier": "public_forum"
+    },
+    "EV_U05_WEALTH_PRODUCT_BUST.C": {
+      "scope": "no-operational-sizing",
+      "reason": "破坏金融服务不估算配置",
+      "sourceSha256": "0510174cc035e9bd45bb188d6040115c479492e5fbd7bdcfae10c96497f72bae",
+      "tier": null
+    },
+    "EV_U15_TRUCKER_BLOCKADE.C": {
+      "scope": "no-operational-sizing",
+      "reason": "阻断民生物流不估算配置",
+      "sourceSha256": "23e7a9cbfab1b16bfaea1511a0e9e845e2cc5661e699ca0e8f6496cdb6d1cb01",
+      "tier": null
+    },
+    "EV_U17_BLACKOUT_DIVIDE.A": {
+      "scope": "multiple-public-sites",
+      "reason": "多处救急供电与公共沟通",
+      "sourceSha256": "f945e7ecbb44fc4964956188ef65d25f0cf28ea2923bf9268f5889edfb2173d0",
+      "tier": "public_forum"
+    },
+    "EV_U20_EVE_HUB_ORDERS.C": {
+      "scope": "no-operational-sizing",
+      "reason": "非民生活动不重定规模",
+      "sourceSha256": "a4537691597f1443e03966c4340fae65a33b070fe2380aa1f9d3633ba26498f8",
+      "tier": null
+    },
+    "EV_C_MID_JUNTA_FEELER.A": {
+      "scope": "no-operational-sizing",
+      "reason": "暴力冲突背景不作操作建模",
+      "sourceSha256": "19e2482a4c6b7b674d956643e6d0e796bb562771d4cb7975940597f3f3e0eff2",
+      "tier": null
+    },
+    "EV_C_EME_GHOST_ALGO.A": {
+      "scope": "no-operational-sizing",
+      "reason": "涉定向数据获取与规避形式",
+      "sourceSha256": "14556a6a5f2430943c00a3ccafb409645c14e92e1d5fe3e8643e3c7c95c3762f",
+      "tier": null
+    },
+    "EV_C_WEL_ENERGY_OFFLOAD.A": {
+      "scope": "multiple-public-sites",
+      "reason": "多厂组成联合机构而非单次签字",
+      "sourceSha256": "18cbf19e44efeea79f6b779b2dd97424f8c897a553464bd3b04b686e696c30ca",
+      "tier": "public_forum"
+    },
+    "EV_C_WEL_GUILD_FREEZE.A": {
+      "scope": "multiple-public-sites",
+      "reason": "多工厂各有现场联署",
+      "sourceSha256": "4cb008fd3f8d194675389521f264642a29488241d25bb74422a71a7ae5966d01",
+      "tier": "public_forum"
+    },
+    "EV_C_DEP_MINE_GUARDS.A": {
+      "scope": "no-operational-sizing",
+      "reason": "复合冲突不估算配置",
+      "sourceSha256": "c3cf1c6f9ddd3480a09375fc712cc8c36677e06558e1409f2b5ba482be922bcb",
+      "tier": null
+    },
+    "EV_C_DEP_CLAN_RENT.C": {
+      "scope": "no-operational-sizing",
+      "reason": "暴力破坏不作行动配置",
+      "sourceSha256": "c0865176f33e65406fcc6b9e81a335d598527de013c408b62cb4370e814ae6de",
+      "tier": null
+    },
+    "EV_C_DEP_EMBASSY_NGO.C": {
+      "scope": "audience-or-proposal",
+      "reason": "广场指签约对方不是广场大会",
+      "sourceSha256": "d3367e5fe3d5a85ba2d8cf11e8ab270bf992fbff354559cdef158309b06078d3",
+      "tier": null
+    },
+    "EV_P2_05_BANK_COLD_KEYS.C": {
+      "scope": "no-operational-sizing",
+      "reason": "毁坏结算设施不作行动配置",
+      "sourceSha256": "62e4ec7f4550183dff554f8613f843eac4ab96c8c01b5a9d14fa504a2c6e131e",
+      "tier": null
+    },
+    "EV_P2_07_SATURDAY_LABOR.B": {
+      "scope": "audience-or-proposal",
+      "reason": "批准方案不是已执行全城计划",
+      "sourceSha256": "92dd7d8f0b83d568527c9af7adfb46645a934ac4d0320aa1936e8af9ced4638c",
+      "tier": null
+    },
+    "EV_P2_08_LIBERAL_OPEN_LETTER.C": {
+      "scope": "no-operational-sizing",
+      "reason": "拘禁行动不作资源建模",
+      "sourceSha256": "77b3973dea368ff9dd342a5d05065285b9519333f3e6953b529c0a365a1fa838",
+      "tier": null
+    },
+    "EV_P2_12_MONOPOLY_DIVIDEND.B": {
+      "scope": "no-operational-sizing",
+      "reason": "破坏全国物流不作配置",
+      "sourceSha256": "01e7c33b525c8e88a54cc6dfdb323158340b5ed29139cbd2a65e6d4547a68f97",
+      "tier": null
+    },
+    "EV_P2_18_FINAL_STARVATION_COUP.C": {
+      "scope": "no-operational-sizing",
+      "reason": "强制行动不作调平依据",
+      "sourceSha256": "366c8b1bdf06a389de189cb2144672652dfae414e3b61a5eb081f935f13c47c4",
+      "tier": null
+    },
+    "EV_M01_ALGO_LAYOFF_PRAISE.B": {
+      "scope": "audience-or-proposal",
+      "reason": "图表的传播人数不是出勤人数",
+      "sourceSha256": "60cae15bc88836b5c5bc16e597fb5c3a17c3379c96f0d69aa5a234247a96f4dc",
+      "tier": null
+    },
+    "EV_M07_BANK_FREEZE_PROTEST.B": {
+      "scope": "no-operational-sizing",
+      "reason": "规避措施不作配置",
+      "sourceSha256": "b8ce84ef80c4be501c8ec4a2293b9b7fe9a336466735f2756cbd808bb3a4c975",
+      "tier": null
+    },
+    "EV_M09_CLOUD_OUTAGE_STRIKE.C": {
+      "scope": "no-operational-sizing",
+      "reason": "破坏信息设施不作配置",
+      "sourceSha256": "72ebcc6634ae2a15fe6237add7719dd1a3cff45754a673d25cfce219106bf0de",
+      "tier": null
+    },
+    "EV_M17_EV_FACTORY_ROBOTS.B": {
+      "scope": "audience-or-proposal",
+      "reason": "全城是引语中的影响对象",
+      "sourceSha256": "04a067c72cdfa5879cc4f7cded6954d9f843ceca19eb0f923dda83a4eb580c24",
+      "tier": null
+    },
+    "EV_M18_DELIVERY_RAIN_BONUS.C": {
+      "scope": "multiple-public-sites",
+      "reason": "多区共同参与而非单点发言",
+      "sourceSha256": "b746e3fa02afb7c116e1d148e304e085245230c86cdc4cea8c59683df249977f",
+      "tier": "public_forum"
+    },
+    "EV_C2_01_MID_WATER_PRIVATIZE.A": {
+      "scope": "no-operational-sizing",
+      "reason": "破坏技术控制不作配置",
+      "sourceSha256": "430b7e424ee6e38421dd3a2c955be1dd6a46a26dc783e117a29cef96b3e51e95",
+      "tier": null
+    },
+    "EV_C2_03_MID_AUTO_PORT_BLOCK.A": {
+      "scope": "no-operational-sizing",
+      "reason": "混合现场冲突不作计算",
+      "sourceSha256": "72e7fbb736f20f709734adafad5bbd32f9c037fba67e4ad717a29d899f82aee1",
+      "tier": null
+    },
+    "EV_C2_04_EME_LGFV_LIGHTSHOW.A": {
+      "scope": "multiple-public-sites",
+      "reason": "多处公交站牌分别张贴",
+      "sourceSha256": "e3ff55e492e3d804056e34301b90ad3fd09d5cd06f8eb2db1d760a79d7eba9ef",
+      "tier": "public_forum"
+    },
+    "EV_C2_04_EME_LGFV_LIGHTSHOW.B": {
+      "scope": "no-operational-sizing",
+      "reason": "阻碍道路运行不作配置",
+      "sourceSha256": "aa3e8415eff8796770a4ad9d0bcbbbfc91bdfa358007592a3fc19f83d212c0c0",
+      "tier": null
+    },
+    "EV_C2_07_FIN_INSURANCE_DENY.A": {
+      "scope": "citywide-public-service",
+      "reason": "医疗展示巡回跨越多个地区",
+      "sourceSha256": "e2b0b8acb70d0e03ba6dd66e842eb2af9541771e08ecacfa82038a41197b8239",
+      "tier": "city_service"
+    },
+    "EV_C2_09_FIN_HOSTILE_BENCH.B": {
+      "scope": "no-operational-sizing",
+      "reason": "夜间破坏公共设施不作配置",
+      "sourceSha256": "14058050b330c1263b05381875bcccd4afe279a31050074031bb7f77187f235e",
+      "tier": null
+    },
+    "EV_C2_10_WEL_EV_OFFSHORE.C": {
+      "scope": "multiple-public-sites",
+      "reason": "广场问责集会确有现场参加者",
+      "sourceSha256": "d32e2a8a2bce404562be25ff0e921afcce5d27d1738306c310df682723611ebe",
+      "tier": "public_forum"
+    },
+    "EV_C2_19_SAN_METRO_DRAFT.B": {
+      "scope": "no-operational-sizing",
+      "reason": "实时规避与救助混合不建模",
+      "sourceSha256": "380645e4595c637f63ea33248e0b1cfabaae6f247ff39fc0ebf1242577284d7a",
+      "tier": null
+    },
+    "EV_C2_21_SAN_SAT_BLACKMARKET.A": {
+      "scope": "no-operational-sizing",
+      "reason": "非公开转运事项不作配置",
+      "sourceSha256": "2d0cf9e6a3da382445531baffd4470e75bfbfa28ffaf40b1c02df8efef8ad41e",
+      "tier": null
+    },
+    "EV_M2_01_CLOUD_LICENSE_KILL.B": {
+      "scope": "citywide-public-service",
+      "reason": "多区医院电力与物流共同值守",
+      "sourceSha256": "6faabc7a185017bd4190870460a8d2586ddb64e8f147e078e6f4f8d4dfec3218",
+      "tier": "city_service"
+    },
+    "EV_M2_04_OPEN_LEDGER_APP.A": {
+      "scope": "citywide-public-service",
+      "reason": "全市公共台账布署并持续维护",
+      "sourceSha256": "e2fd79b6e03cc34384f13059325f46bca2f2284ae1149ad16202e7faa9e7a9c1",
+      "tier": "city_service"
+    },
+    "EV_M2_07_LUXURY_HOUSING_CONVERT.C": {
+      "scope": "no-operational-sizing",
+      "reason": "强制住户安排不作资源估算",
+      "sourceSha256": "edcbb36290d9874aed88606fd390aaae1eaab6bbbad09d1e6ca74a3a8bba2be5",
+      "tier": null
+    },
+    "EV_M2_12_OFFSHORE_LEAK_FALLOUT.A": {
+      "scope": "audience-or-proposal",
+      "reason": "发布一份汇编的传播面",
+      "sourceSha256": "54963ea9bffa0600d56d56c63fec7d0b83bfa37f8b6a1167081a1d8503d0d7f4",
+      "tier": null
+    },
+    "EV_M2_13_SHADOWBAN_BACKFIRE.A": {
+      "scope": "no-operational-sizing",
+      "reason": "隐匿传播动作不作配置",
+      "sourceSha256": "ee207361f02c44a1b6de0de9a8677a29c867ce71d0ba90adfe8f8f8641dc12da",
+      "tier": null
+    },
+    "EV_M2_18_CLOUD_SELF_RELIANCE.A": {
+      "scope": "no-operational-sizing",
+      "reason": "涉敏感公共基础设施技术操作",
+      "sourceSha256": "779dee82ab508f62c5b51c9b41a7bcda4aea5d1dc0eece3ab50b83f611622451",
+      "tier": null
+    },
+    "EV_M2_18_CLOUD_SELF_RELIANCE.B": {
+      "scope": "citywide-public-service",
+      "reason": "多种民生设施同时值守",
+      "sourceSha256": "7903c588a8fd49251311dbb0fc227f861a122aad2355c20031ec6bb5d1190c1d",
+      "tier": "city_service"
+    },
+    "EV_M2_18_CLOUD_SELF_RELIANCE.C": {
+      "scope": "no-operational-sizing",
+      "reason": "关键服务中断风险不作配置",
+      "sourceSha256": "b7054d88e8c663ec97556a4842505458e5c5d38e046b45c90880050c6fe45e3c",
+      "tier": null
+    },
+    "EV_M2_19_COMMUNE_CHARTER_VOTE.A": {
+      "scope": "citywide-public-service",
+      "reason": "城市投票需要多个实体服务点",
+      "sourceSha256": "5015ba68cb3d013cf4d08bbaae4d1dcd0de5bc3a016593457b95af61e2c924e7",
+      "tier": "city_service"
+    },
+    "EV_P4_01.A": {
+      "scope": "audience-or-proposal",
+      "reason": "同一段直播而非多地到场",
+      "sourceSha256": "bd75253f66fbeee9cd25bc517c7a7f3d3a8973cdcc0f1b7ab254a49a7d779283",
+      "tier": null
+    },
+    "EV_P4_04.A": {
+      "scope": "multiple-public-sites",
+      "reason": "现场旁听并有跨厂协作",
+      "sourceSha256": "2f820a9553ac1d5c744e5656ea2b59370035b0af45fb1d1762d91df3babaae08",
+      "tier": "public_forum"
+    },
+    "EV_P4_18.A": {
+      "scope": "no-operational-sizing",
+      "reason": "复合强制处置不作配置",
+      "sourceSha256": "941f2ca2680689481e1812b6656dd78e51a67896ba9fde72b34a1b64663491ac",
+      "tier": null
+    },
+    "EV_P4_19.A": {
+      "scope": "audience-or-proposal",
+      "reason": "公播是受众范围不等于驻点",
+      "sourceSha256": "2571dfea91d45eae3b803520aeb5ce075aca21321bd5852b9788944c6e64728e",
+      "tier": null
+    },
+    "EV_P4_19.C": {
+      "scope": "no-operational-sizing",
+      "reason": "强制封锁拘禁不作配置",
+      "sourceSha256": "d77923906d68f186379e16e15117aad007f29c45377a2965dd7d70f78603538b",
+      "tier": null
+    },
+    "EV_M4_03.C": {
+      "scope": "multiple-public-sites",
+      "reason": "菜场校门和厂区分别做展示",
+      "sourceSha256": "b380531b53b38680f74e9a2e9e29f346968f776ea19acec843d816a50454a28f",
+      "tier": "public_forum"
+    },
+    "EV_M4_08.B": {
+      "scope": "audience-or-proposal",
+      "reason": "同步发布的是同一份调查报告",
+      "sourceSha256": "a53d80f03d7e99c21f80650ca1a40d30b26c9c975a0de5c8dc7f6045d00f3f7e",
+      "tier": null
+    },
+    "EV_M4_09.B": {
+      "scope": "multiple-public-sites",
+      "reason": "多家医院和公益活动实体分发",
+      "sourceSha256": "c8c6bd35798dc4282ec4ba4199ac8897acbec0afcce60953f646d1e3944b6cdc",
+      "tier": "public_forum"
+    },
+    "EV_M4_11.B": {
+      "scope": "audience-or-proposal",
+      "reason": "抵制倡议不等同多点驻场",
+      "sourceSha256": "915e2871c576a99ccb6022acaf711d0c0564cd707f91d872e0860c6e77cbf429",
+      "tier": null
+    },
+    "EV_M4_14.B": {
+      "scope": "audience-or-proposal",
+      "reason": "诉求联署的受众范围",
+      "sourceSha256": "05802300755de24ad42f2655fd4fde493a7896adfe7d387ce0a8189eab403f74",
+      "tier": null
+    },
+    "EV_M4_15.B": {
+      "scope": "audience-or-proposal",
+      "reason": "同一材料汇总发布",
+      "sourceSha256": "7d4499ee8a59cdb804a31d9b509cf0ff6d2f041fe51906dd85962c701e2490cc",
+      "tier": null
+    },
+    "EV_M4_16.A": {
+      "scope": "no-operational-sizing",
+      "reason": "身份保护与隐蔽活动混合",
+      "sourceSha256": "a5fe9f21d859843f70cb827e5432e6ec058e09b72361d98d1a7346616d2667d0",
+      "tier": null
+    },
+    "EV_M4_17.B": {
+      "scope": "audience-or-proposal",
+      "reason": "工人自行使用公开指南",
+      "sourceSha256": "e23b16d9c8e0655d121bbd9af8b097b87a3b88ef24089109a3ae90c45881b1d0",
+      "tier": null
+    },
+    "EV_M4_17.C": {
+      "scope": "no-operational-sizing",
+      "reason": "规避监测不作资源配置",
+      "sourceSha256": "3cf73f5faea1e0f24cb21ac8edb3c7327b4cd834a8dbc3eeb99c87c8c569dd82",
+      "tier": null
+    },
+    "EV_M4_19.B": {
+      "scope": "audience-or-proposal",
+      "reason": "三十秒短片一次制作",
+      "sourceSha256": "78460e4a0c65d88cd95377a507be5d9152bb48b76ad9829f1e679ed990885d19",
+      "tier": null
+    },
+    "EV_M4_27.B": {
+      "scope": "multiple-public-sites",
+      "reason": "多类场所参与账目交流",
+      "sourceSha256": "d5961cc8d12173c3dfb64a240fe28b7bd92cc0a769d996d3920c4138f94ff356",
+      "tier": "public_forum"
+    },
+    "EV_M4_28.B": {
+      "scope": "audience-or-proposal",
+      "reason": "报道展示的受众而非出勤",
+      "sourceSha256": "81cef3b73e7fae803d1fd2170cf4868d0fd17665d8ef1fba97ca19f361dd72da",
+      "tier": null
+    },
+    "EV_M4_31.A": {
+      "scope": "no-operational-sizing",
+      "reason": "规避追踪不调平",
+      "sourceSha256": "8f3369b901e478a1adfe949d7f8128094e0795d1a89cfaa8feebc23439c038b0",
+      "tier": null
+    },
+    "EV_M4_33.A": {
+      "scope": "multiple-public-sites",
+      "reason": "医院厂区等多个实体张贴点",
+      "sourceSha256": "a2f42d8afef4f6a13ff120c92d20f34890aff05ae6fbbf5ed4ce76a9ef312596",
+      "tier": "public_forum"
+    },
+    "EV_M4_35.C": {
+      "scope": "audience-or-proposal",
+      "reason": "倡议退出不是全行业大会",
+      "sourceSha256": "c84fb83efc9a21f70336caa6e0e4953ab6868faa684a4847b53e1629e848d2ae",
+      "tier": null
+    },
+    "EV_M4_37.A": {
+      "scope": "no-operational-sizing",
+      "reason": "隐蔽分发方式不重定规模",
+      "sourceSha256": "a4d8a816567390bb5ac83e02a2d081bce5ab1812a5c48efb4e1b83e6725c05c1",
+      "tier": null
+    },
+    "EV_M4_38.A": {
+      "scope": "audience-or-proposal",
+      "reason": "全国直播仍在同一质询席",
+      "sourceSha256": "c152f8daa045b86984326d2b2c67bf249380bb17d3008e187ba93d9727224bc9",
+      "tier": null
+    },
+    "EV_M4_39.C": {
+      "scope": "no-operational-sizing",
+      "reason": "针对个人的强制行动不配置",
+      "sourceSha256": "e5239d1b8144bf3f2a41861df3c0ef1478c76ce43e2477d6ec99391c3e0d905d",
+      "tier": null
+    },
+    "EV_M4_40.A": {
+      "scope": "no-operational-sizing",
+      "reason": "关键设施中断不估算配置",
+      "sourceSha256": "74d215fe026a157b555db1a48ea0ac4603897d952798eea397c7369d3bf084b3",
+      "tier": null
+    },
+    "EV_C4_09.B": {
+      "scope": "no-operational-sizing",
+      "reason": "规避现场管控不估算配置",
+      "sourceSha256": "f4ffe5ff3b320d7e572d8dbbe79dd17cf41be828192200c6a51a6ea0b3d22754",
+      "tier": null
+    },
+    "EV_C4_10.A": {
+      "scope": "no-operational-sizing",
+      "reason": "中断公用设施不估算配置",
+      "sourceSha256": "64566abb59bddf14a5def7e5906ef1810e8579fe5ceed5c27a1ec22debb695d3",
+      "tier": null
+    },
+    "EV_C4_12.A": {
+      "scope": "multiple-public-sites",
+      "reason": "多方城市民生供应协调",
+      "sourceSha256": "f4b31d1b09923443daa6d13bb415cfb7ec0667488bb868199a3c5acc55e60874",
+      "tier": "public_forum"
+    },
+    "EV_C4_15.A": {
+      "scope": "single-community-site",
+      "reason": "广场是图纸名；接待在街区",
+      "sourceSha256": "cf0dda26542988b2979cfe56fae1d8b0ef937cdd1511a9f98b854ea31ebde8b5",
+      "tier": "community_service"
+    },
+    "EV_C4_18.A": {
+      "scope": "audience-or-proposal",
+      "reason": "全国形容舆论影响",
+      "sourceSha256": "3d0368760bac5dcb4603a38f87d8a6c977934e0a862f8c63788b0987838e635f",
+      "tier": null
+    },
+    "EV_C4_20.B": {
+      "scope": "no-operational-sizing",
+      "reason": "隐蔽通信与人员庇护混合",
+      "sourceSha256": "8ed41f08f4208a8b166d34e544d5f8d55b9144ff43d736c15a587cbe652870e0",
+      "tier": null
+    },
+    "EV_C4_21.A": {
+      "scope": "no-operational-sizing",
+      "reason": "关键设备运行操作不估算配置",
+      "sourceSha256": "67dfa4a5ea6fda7f9e77ace9676d23452dbc8cafe4d0b27f4221a362adf021ae",
+      "tier": null
+    },
+    "EV_P4U_01.A": {
+      "scope": "no-operational-sizing",
+      "reason": "冲突性部署不作配置",
+      "sourceSha256": "426f37d43afd76e8a27cbee9c0f8100bba2dc80aab32c57a0efa6d15230aae24",
+      "tier": null
+    },
+    "EV_P4U_01.C": {
+      "scope": "audience-or-proposal",
+      "reason": "一场会议直播而非全城开会",
+      "sourceSha256": "67a365ea0086619b20347559e0e895d1917724a54bf7938870dfcff4fbf02ed6",
+      "tier": null
+    },
+    "EV_P4U_03.B": {
+      "scope": "audience-or-proposal",
+      "reason": "影像传播范围",
+      "sourceSha256": "c4b459fe20171592fd8b8fbc99248c9cbee4a91d2bddd1828e1c34f38f77f5e1",
+      "tier": null
+    },
+    "EV_P4U_04.B": {
+      "scope": "no-operational-sizing",
+      "reason": "对抗与规避不作配置",
+      "sourceSha256": "f504b9168340ebf2b73362bd99181be1724d27921abd1f1256247bbe10b19a88",
+      "tier": null
+    },
+    "EV_P4U_05.A": {
+      "scope": "no-operational-sizing",
+      "reason": "隐蔽通信不作配置",
+      "sourceSha256": "d07988e798a3981654d83272e964debc463e4abeb93a158958485ce745d66009",
+      "tier": null
+    },
+    "EV_P4U_06.C": {
+      "scope": "audience-or-proposal",
+      "reason": "宣布方案不等于各厂举办会议",
+      "sourceSha256": "3288c380a4e8f5ff703a01e20ac7520b90c4ecc4e98563ee86b61bf8d85f6f18",
+      "tier": null
+    },
+    "EV_P4U_07.C": {
+      "scope": "no-operational-sizing",
+      "reason": "冲突节点行动不核算",
+      "sourceSha256": "df527144820355b4d4dddc3848986d6940b9eec43d7f39140733db4b2cad0e8b",
+      "tier": null
+    },
+    "EV_P4U_12.A": {
+      "scope": "multiple-public-sites",
+      "reason": "全区表决与补选需多方参与",
+      "sourceSha256": "84c2bd18e8cbe6fa7fe9bf3982df2c9605ad5b54cf556b6febfd5132e35abed8",
+      "tier": "public_forum"
+    },
+    "EV_P4U_12.B": {
+      "scope": "citywide-public-service",
+      "reason": "多区常驻食堂和公房评议",
+      "sourceSha256": "6246019f13299e77e4d86839a10cdc197f9afab79d6216908af51119eec83249",
+      "tier": "city_service"
+    },
+    "EV_P4U_14.C": {
+      "scope": "audience-or-proposal",
+      "reason": "发文件不等于代各单位执行",
+      "sourceSha256": "0e2f3f44519261e848f0b39e52f972d6e28e0e7e47f5fa4dddf44c3455518fcc",
+      "tier": null
+    },
+    "EV_P4U_18.B": {
+      "scope": "no-operational-sizing",
+      "reason": "护航与分发混合不配置",
+      "sourceSha256": "f141ef0d99370b4f2e5f2398b8e1fa72d1c6b7fe49baea66e639c4d6ec107f89",
+      "tier": null
+    },
+    "EV_P4U_19.C": {
+      "scope": "no-operational-sizing",
+      "reason": "拘禁与强制行动不配置",
+      "sourceSha256": "7b9094e1ddea2019e188ed56e00cf47876f0825e2cb2cf6f73b5bfe9095c6769",
+      "tier": null
+    },
+    "EV_P4U_20.B": {
+      "scope": "multiple-public-sites",
+      "reason": "多厂代表核算不是全城铺点",
+      "sourceSha256": "9971bfa8c4743b099c7576d554925b93dc48c546fbb3e11ef063a5759b08c6dd",
+      "tier": "public_forum"
+    },
+    "EV_P5_PARL_07.B": {
+      "scope": "audience-or-proposal",
+      "reason": "公开一封回信给多处读者",
+      "sourceSha256": "7cf375039d0a26c33b2da10c7534c29db462dc9993366090ae070b225d5c63b2",
+      "tier": null
+    },
+    "EV_P5_PARL_07.C": {
+      "scope": "multiple-public-sites",
+      "reason": "各厂分别提交自己的调查",
+      "sourceSha256": "993eb6448e8af219226fbf91b0336c4ad5830e18b42051309450b88b8cc8426c",
+      "tier": "public_forum"
+    },
+    "EV_P5_PARL_08.B": {
+      "scope": "multiple-public-sites",
+      "reason": "全城联名有多个征集点",
+      "sourceSha256": "821db364d162bd0118a8cc3dc408f9fb73204cbeea43a4bcc9094b06f9d8be2c",
+      "tier": "public_forum"
+    },
+    "EV_P5_PARL_10.A": {
+      "scope": "multiple-public-sites",
+      "reason": "城乡各处实体张贴材料",
+      "sourceSha256": "2d3bff13226a9307c1032502f1ab62576b2344c1121067eb92b119322238373f",
+      "tier": "public_forum"
+    },
+    "EV_P5_PARL_13.A": {
+      "scope": "audience-or-proposal",
+      "reason": "同一质询席核算公共开支",
+      "sourceSha256": "8a83724942407b4db56a6debedf8b5408fde99521a7f67592b7323644b1a798f",
+      "tier": null
+    },
+    "EV_P5_PARL_16.A": {
+      "scope": "no-operational-sizing",
+      "reason": "隐匿财务安排不估算配置",
+      "sourceSha256": "4e96fa4eb5dc822b8e23448fa7756ce54bf3bc08a2e7e07e82ff9f1d65bd3281",
+      "tier": null
+    },
+    "EV_P5_PARL_17.A": {
+      "scope": "single-community-site",
+      "reason": "单一广场张贴资料",
+      "sourceSha256": "846f9d1a202bfb14172afedf7660bf5617826a46c02c0634f691e8e38a3c50e5",
+      "tier": "community_service"
+    },
+    "EV_P5_PARL_18.A": {
+      "scope": "audience-or-proposal",
+      "reason": "公开辞任与声明不是全厂出勤",
+      "sourceSha256": "8639a514764b80434d3487dd22c7d5dc83873cacbc500215957b77291e9e68f1",
+      "tier": null
+    },
+    "EV_P5_PARL_19.B": {
+      "scope": "audience-or-proposal",
+      "reason": "全网公开只表示传播面",
+      "sourceSha256": "093b095186659108b3bef811d5aa16345d6622570e77810f147fc2108ebd32aa",
+      "tier": null
+    },
+    "EV_P5_PARL_20.B": {
+      "scope": "no-operational-sizing",
+      "reason": "隐蔽转换行动不估算配置",
+      "sourceSha256": "52ccdf00ca792bef9b88d2ac3e4db874bd6286331d2a516289061c106fd4f3a9",
+      "tier": null
+    },
+    "EV_P5_CRACK_06.B": {
+      "scope": "audience-or-proposal",
+      "reason": "单份调查向公众发布",
+      "sourceSha256": "4da5a3499122e3b798c3b21ed04a20f94d0a073e63563d497cb13d2350442adc",
+      "tier": null
+    },
+    "EV_P5_CRACK_09.A": {
+      "scope": "no-operational-sizing",
+      "reason": "规避通信不作配置",
+      "sourceSha256": "f397b891ca60796b435ed6ddd2e3f180cd63aa97f574495a479e2089e43301e3",
+      "tier": null
+    },
+    "EV_P5_CRACK_10.B": {
+      "scope": "single-community-site",
+      "reason": "单一店面见证不等于全城集会",
+      "sourceSha256": "a1ad77771fae3fa8cd124343fa3703c160319080159cae00617f4e5f57e11415",
+      "tier": "community_service"
+    },
+    "EV_P5_CRACK_15.A": {
+      "scope": "no-operational-sizing",
+      "reason": "规避执法不作配置",
+      "sourceSha256": "81ea3999b137caf0d65b19c92b81417a0ffb1e364f92f8a909f9ea0412bda7cf",
+      "tier": null
+    },
+    "EV_P5_POLICY_07.A": {
+      "scope": "audience-or-proposal",
+      "reason": "公开政策说明而非多地驻场",
+      "sourceSha256": "2fa15927d9af8910c451b3322b575e12b1032975df4c67a6186f64adb498f937",
+      "tier": null
+    },
+    "EV_P5_POLICY_08.B": {
+      "scope": "multiple-public-sites",
+      "reason": "全区公开表决并有后续核账",
+      "sourceSha256": "48e733a9ed507f45292dbf4ab6f2a6affaee4c8605ac5afca327264b67bdfad7",
+      "tier": "public_forum"
+    },
+    "EV_P5_POLICY_08.C": {
+      "scope": "citywide-public-service",
+      "reason": "十二座民生仓库持续维护台账",
+      "sourceSha256": "19a6c329760e3b0a0e86cfcdaf9a82094a47aa6f9c5012b8f519004884142e4e",
+      "tier": "city_service"
+    },
+    "EV_P5_CRACK_16.A": {
+      "scope": "no-operational-sizing",
+      "reason": "救援与隐蔽行动混合不配置",
+      "sourceSha256": "4f253f74572fb05ddc7ba9ff2a4aea3e238b86735cd2d289517fc4a80409f6e8",
+      "tier": null
+    },
+    "EV_P5_CRACK_16.C": {
+      "scope": "no-operational-sizing",
+      "reason": "暴力行动不估算配置",
+      "sourceSha256": "0720d2dea175bfed1cc19a12a22fd51d87de7d87348bbcd1ae032de8a5eb751f",
+      "tier": null
+    },
+    "EV_P5_CRACK_17.A": {
+      "scope": "no-operational-sizing",
+      "reason": "救援与高危进入混合不配置",
+      "sourceSha256": "a81400da69b9af8eb2a69935d626f3a0dc091f4c41935bdf9e375f051793ed8c",
+      "tier": null
+    },
+    "EV_P5_CRACK_17.B": {
+      "scope": "no-operational-sizing",
+      "reason": "冲突中的限制人身行动不配置",
+      "sourceSha256": "e24a777157bffea36f38ea34e539c18bf04da04ef9dcc27685aefb1534ff3cbd",
+      "tier": null
+    },
+    "EV_P5_CRACK_18.B": {
+      "scope": "no-operational-sizing",
+      "reason": "定位个体与信息查询不配置",
+      "sourceSha256": "85787f109ff84527e08d45cb344d997df24e16ab18a1f838e0b187f7d72115b8",
+      "tier": null
+    },
+    "EV_P5_CRACK_19.A": {
+      "scope": "no-operational-sizing",
+      "reason": "高危现场行动不设计资源",
+      "sourceSha256": "dad5700e33b5383a3b0d80268a2f7adf3b7d1ee26124ca6a28574e56ffb62bb9",
+      "tier": null
+    },
+    "EV_P5_CRACK_19.C": {
+      "scope": "no-operational-sizing",
+      "reason": "冲突现场与隐蔽联络混合",
+      "sourceSha256": "71214a6ce6c9653a13d55e2e4198357e541220466c60303be6543291bbb3a76a",
+      "tier": null
+    },
+    "EV_P5_CRACK_20.A": {
+      "scope": "no-operational-sizing",
+      "reason": "规避监测不作配置",
+      "sourceSha256": "1ccadbf34ec14c7ee5dabbd9e04bd9e1dbf6bdc6e95c0727cb29ea6eddc35923",
+      "tier": null
+    },
+    "EV_P5_CRACK_21.A": {
+      "scope": "no-operational-sizing",
+      "reason": "强制行动与隐蔽联络混合",
+      "sourceSha256": "2c1b4a36cf5cbfa15a49a04e23ed52f3b23fa4bdee761fcad44bd79ea6605d4a",
+      "tier": null
+    },
+    "EV_P5_CRACK_23.A": {
+      "scope": "audience-or-proposal",
+      "reason": "各媒体发布同一份调查图表",
+      "sourceSha256": "94c053e738c8ad1951f430de23fabb07fda7bf5f46062d9c8b869bd55d8dc014",
+      "tier": null
+    },
+    "EV_P5_CRACK_25.B": {
+      "scope": "no-operational-sizing",
+      "reason": "涉关键物流中断不作配置",
+      "sourceSha256": "1978a5fc1dbef7794684ae19401a351ad985a7524db0596a670a33932d324e46",
+      "tier": null
+    },
+    "EV_P5_CRACK_26.A": {
+      "scope": "no-operational-sizing",
+      "reason": "隐蔽取证与公开纪念混合",
+      "sourceSha256": "0172c89f0474f50ab3f70100a5117ecc716d025047e6dd3f981443c1552560e8",
+      "tier": null
+    },
+    "EV_P5_CRACK_27.B": {
+      "scope": "no-operational-sizing",
+      "reason": "封锁疏散设施不作配置",
+      "sourceSha256": "ad06070ae5da35c9879e98db4a3c3c4bc4084d07794c83abedd6e0f6ea9bc20b",
+      "tier": null
+    },
+    "EV_P5_CRACK_29.A": {
+      "scope": "multiple-public-sites",
+      "reason": "社区热饭托育及多处救助",
+      "sourceSha256": "6aa75525bc0af1eea8cc86657882ef61258b24d4acd238cf665639085273bbb1",
+      "tier": "public_forum"
+    },
+    "EV_P5_CRACK_30.B": {
+      "scope": "no-operational-sizing",
+      "reason": "阻断运输不作配置",
+      "sourceSha256": "94d86bf5fbda0ec792f356ffe53c8d2c619c735e77d51d1afdd7555d0218b6b3",
+      "tier": null
+    },
+    "EV_P5_CRACK_32.B": {
+      "scope": "no-operational-sizing",
+      "reason": "针对个人的定向查询不配置",
+      "sourceSha256": "0b76edea3190a456977daf676e4391724d72a39bd15b34c1fb443fe41a0ce3e2",
+      "tier": null
+    },
+    "EV_P5_CRACK_36.A": {
+      "scope": "no-operational-sizing",
+      "reason": "匿踪与救护混合不配置",
+      "sourceSha256": "b09b354f327bca163741b545821c02fa41626d9f718bcdaf324da11373dbb389",
+      "tier": null
+    },
+    "EV_P5_CRACK_37.B": {
+      "scope": "multiple-public-sites",
+      "reason": "多处公益律师分摊应诉",
+      "sourceSha256": "da388d46f65b736026652f20b02daf69c3d0024f4adeffde396513486c2fb9df",
+      "tier": "public_forum"
+    },
+    "EV_P5_CRACK_38.B": {
+      "scope": "no-operational-sizing",
+      "reason": "关键设施中断不作配置",
+      "sourceSha256": "912dffca7156660ef7e835f9cb4be8368ce836269bff01cfa198524adf169a0a",
+      "tier": null
+    },
+    "EV_P5_CRACK_38.C": {
+      "scope": "no-operational-sizing",
+      "reason": "暴力行动不作资源估算",
+      "sourceSha256": "13de4265ef2b54c08d1530fc456a4956d0358f6f15b47e2b2833a7a37a2a722b",
+      "tier": null
+    },
+    "EV_P5_CRACK_39.A": {
+      "scope": "multiple-public-sites",
+      "reason": "多所厂校有实体材料分发",
+      "sourceSha256": "afc495de2ea8310db04d6b8a1cd67963d1b5fcaa07c07b164eea41f60f837dfb",
+      "tier": "public_forum"
+    },
+    "EV_P5_CRACK_40.A": {
+      "scope": "no-operational-sizing",
+      "reason": "涉身份定位与冲突背景",
+      "sourceSha256": "c057703d1717cadf4b85875e1c36e2ba393694377066edd2ce5b0408b93801aa",
+      "tier": null
+    },
+    "EV_P5_PARL_22.A": {
+      "scope": "audience-or-proposal",
+      "reason": "议会单一旁听席的公开陈述",
+      "sourceSha256": "51057079809bbfedc1bdd66a6fbf99254a72c63230741fdd0aae55f20d6b3ee0",
+      "tier": null
+    },
+    "EV_P5_PARL_23.A": {
+      "scope": "audience-or-proposal",
+      "reason": "全国与跨厂在所引用的主张中",
+      "sourceSha256": "04aa45d6533623037f1667b5294f83ce64ccb0b8a8bf6ceb9569fa1284334d59",
+      "tier": null
+    },
+    "EV_P5_PARL_23.B": {
+      "scope": "no-operational-sizing",
+      "reason": "规避司法财务措施不配置",
+      "sourceSha256": "2e7f838e76d54a2088c943745e35467600c0d3a92a45c10f7a4e450741303df3",
+      "tier": null
+    },
+    "EV_P5_PARL_23.C": {
+      "scope": "audience-or-proposal",
+      "reason": "明确承诺不开展跨厂行动",
+      "sourceSha256": "13e2122876a5aece7a98f4846bd7b551dc7dac4a1b5bee9015b67373f15c8829",
+      "tier": null
+    },
+    "EV_P5_PARL_24.A": {
+      "scope": "audience-or-proposal",
+      "reason": "议会投影为单一直播现场",
+      "sourceSha256": "dc6d5b6f8115ac9bfdd3604b45a39363191a685929e10dcc3b4a6fedc7142216",
+      "tier": null
+    },
+    "EV_P5_PARL_26.A": {
+      "scope": "audience-or-proposal",
+      "reason": "全城是报道受众非活动场地",
+      "sourceSha256": "454ddc26cf979df91c1f360f7050fc048d649eff57716e624d86bd596534e391",
+      "tier": null
+    },
+    "EV_P5_PARL_26.B": {
+      "scope": "multiple-public-sites",
+      "reason": "多机构合作发表联合声明",
+      "sourceSha256": "586b001c4c2f6e03e611c33f4f240ea1d93becbba4b3266fbb3eb9780891562f",
+      "tier": "public_forum"
+    },
+    "EV_P5_PARL_27.A": {
+      "scope": "audience-or-proposal",
+      "reason": "议会屏幕的广播范围",
+      "sourceSha256": "7933f7d026bd3a24b247471d012a34c3fcb2d8c6a1563ea47cf46973fd71a9c7",
+      "tier": null
+    },
+    "EV_P5_PARL_27.B": {
+      "scope": "no-operational-sizing",
+      "reason": "规避监测不估算配置",
+      "sourceSha256": "b5ccaab97871f66168e38c461b6743d54c60817260cfe46ad05d6c57c8f0b794",
+      "tier": null
+    },
+    "EV_P5_PARL_28.A": {
+      "scope": "multiple-public-sites",
+      "reason": "议会和多个工业区共同联署",
+      "sourceSha256": "202935cf177e634396b2dd04a857cb53b9553b5294a83963c42916fb14cbffab",
+      "tier": "public_forum"
+    },
+    "EV_P5_PARL_29.A": {
+      "scope": "multiple-public-sites",
+      "reason": "直播之外还走访多处现场",
+      "sourceSha256": "bf752d19a20b08fcf1408867e4040be2457fc2e59b401a3530dce057d8b6e125",
+      "tier": "public_forum"
+    },
+    "EV_P5_PARL_30.B": {
+      "scope": "audience-or-proposal",
+      "reason": "多方嘉宾同台演播非各处设点",
+      "sourceSha256": "2d947b713ceb9001c95182745ee3b6a46a74b3e3cdcf64669dcc7cb6bc20e94e",
+      "tier": null
+    },
+    "EV_P5_PARL_32.A": {
+      "scope": "audience-or-proposal",
+      "reason": "直播大屏与远程连线",
+      "sourceSha256": "7a8d2e421c41a31deead3e8f0d5aefea6020a1057bb0d03188b46e3dc3c0b072",
+      "tier": null
+    },
+    "EV_P5_PARL_32.B": {
+      "scope": "multiple-public-sites",
+      "reason": "多街区分别举办跨代大会",
+      "sourceSha256": "042ed91fc46be4c6159858ace9a56780d5c86139684f8fd7fff72cf64cede503",
+      "tier": "public_forum"
+    },
+    "EV_P5_BLOOD_03.A": {
+      "scope": "no-operational-sizing",
+      "reason": "冲突与隐蔽联络不配置",
+      "sourceSha256": "636fc33813dc2dce982bb4cb3d7b3e7d44ae16fd92a8403e8a06d4cfc1ea9247",
+      "tier": null
+    },
+    "EV_P5_BLOOD_04.A": {
+      "scope": "audience-or-proposal",
+      "reason": "单份调查报道的城市传播面",
+      "sourceSha256": "4b19ec998cd649bb78ae69aac5d72bea05e474770a9b83a58417c7b56fec90f7",
+      "tier": null
+    },
+    "EV_P5_BLOOD_04.B": {
+      "scope": "multiple-public-sites",
+      "reason": "多厂逐点开展职业安全核查",
+      "sourceSha256": "4a057a697781df5886a908931776008770398cb770a4c73b58a426f764921e02",
+      "tier": "public_forum"
+    },
+    "EV_P5_BLOOD_04.C": {
+      "scope": "multiple-public-sites",
+      "reason": "实体烛光募捐活动",
+      "sourceSha256": "de642cc45ed633bb0366859214fb0ddfa5bd02ae51a5b95f3ebfbf87e2ac4e42",
+      "tier": "public_forum"
+    },
+    "EV_P5_BLOOD_07.B": {
+      "scope": "audience-or-proposal",
+      "reason": "资料发布给家长教师网络",
+      "sourceSha256": "23de9caaa06eb95ac9171a04e98f0d6b9b0c3d1a4c84b9a01834b4927f2f8b8e",
+      "tier": null
+    },
+    "EV_P5_BLOOD_07.C": {
+      "scope": "no-operational-sizing",
+      "reason": "鼓动暴力危险不配置",
+      "sourceSha256": "ce4cf0855e3ef963d4d1d9f2f0db0b27b00de114862e9d42b96d9932910680ff",
+      "tier": null
+    },
+    "EV_P5_BLOOD_08.A": {
+      "scope": "no-operational-sizing",
+      "reason": "规避追踪不作配置",
+      "sourceSha256": "6c3ba91db21425cce06487aa695ae97102a18bba37196733032598fad80a47ca",
+      "tier": null
+    },
+    "EV_P5_BLOOD_10.A": {
+      "scope": "no-operational-sizing",
+      "reason": "民生护送与冲突行动混合",
+      "sourceSha256": "1ac36fa0de342a9f3f9136e2af178b1c89f8625d4ef6dda8ef11bdaf9dfbc0f5",
+      "tier": null
+    },
+    "EV_P5_POLICY_14.B": {
+      "scope": "no-operational-sizing",
+      "reason": "武装行动不作资源配置",
+      "sourceSha256": "f94b4e35526b2f28aae471c5ca9e0c868cf02ef48db269d105992d06bd15f543",
+      "tier": null
+    }
+  }
+}

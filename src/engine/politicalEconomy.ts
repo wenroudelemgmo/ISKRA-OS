@@ -65,7 +65,10 @@ function economicStep(s:SimulationState, work:Effort, stance:StruggleStance | nu
   const panic = .3 * p.bourgeoisChaos + .18 * p.enemyPanicUnity;
   const flightTarget = 170 * Math.max(0,.21 - r) + .35 * p.effectiveOrgPower + panic + (32 * pressure + 20 * slump) * (.35 + .35 * debtor + .3 * exposure);
   const broken = (s.regions ?? []).filter(x => x.hubStatus === 'strike_paralyzed').length;
-  const prices = 38 * exchange + .14 * d * debtor + .24 * p.internationalTurmoil + .31 * p.fiscalDeficit! + 14 * strike + 2 * broken;
+  const importStress = .45 * (1 - g.foodSelfSufficiency/100) + .55 * exposure;
+  // Demand recessions need not inflate prices: only the supply/import-sensitive part feeds through.
+  const costPush = Math.max(0,p.economicCrisis-30) * (.14+.31*importStress) + Math.max(0,p.capitalFlight!-35)*.10;
+  const prices = costPush + 38 * exchange + .14 * d * debtor + .24 * p.internationalTurmoil + .31 * p.fiscalDeficit! + 14 * strike + 2 * broken;
   p.inflationRate = smooth(p.inflationRate!,prices,.73);
   p.capitalFlight = smooth(p.capitalFlight!,flightTarget,.78);
   p.fiscalDeficit = smooth(p.fiscalDeficit!,deficitTarget,.82);

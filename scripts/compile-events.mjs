@@ -160,6 +160,7 @@ const VALID_DEMAND_TIERS = new Set([
   'technical',
   'field_normal',
   'field_intense',
+  'public_forum', 'community_service', 'city_service',
 ]);
 const VALID_DECLINE_SEVERITIES = new Set(['mild', 'moderate', 'severe']);
 

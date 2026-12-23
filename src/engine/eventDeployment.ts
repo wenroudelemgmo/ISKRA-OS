@@ -1,3 +1,4 @@
+import { currentClaimsHold } from './worldPremises';
 import cfg from '../../data/balance/v4_balance.json';
 import compiled from '../../data/events/events_compiled.json';
 import type { CompiledEventDef, DeploymentBatch, EventChoiceDef, EventDeclineSeverity, EventDemandTier, EventInstance, EventOutcomeRule, EventResourceDemand, LineEffort, SimulationState,
@@ -54,6 +55,9 @@ export function politicalStance(e: CompiledEventDef, c: EventChoiceDef) {
     (track === 'policy' && (e.id.startsWith('EV_P5_POLICY_') || /决议|表态|表决|路线|章程|纪律|通过|否决|反对|宣布/.test(c.label + c.stanceHint)));
 }
 const TIER_BASE: Record<EventDemandTier, { m: number; h: number; k: (scale: number) => number; hours: number; cost: number }> = {
+  community_service: {m:16,h:38,k:()=>1,hours:20,cost:160},
+  city_service: {m:60,h:150,k:()=>3,hours:36,cost:600},
+  public_forum: { m: 36, h: 96, k: s => s >= 2 ? 3 : 2, hours: 30, cost: 380 },
   micro: { m: 3, h: 8, k: () => 0, hours: 12, cost: 25 },
   political_small: { m: 5, h: 12, k: () => 0, hours: 12, cost: 55 },
   political_big: { m: 8, h: 20, k: s => (s >= 2 ? 1 : 0), hours: 18, cost: 90 },
@@ -136,6 +140,7 @@ function enrich(source:CompiledEventDef):CompiledEventDef {
       const tier = inferDemandTier(e, c);
       const base = TIER_BASE[tier];
       c.demand = {
+        ...(tier==='public_forum'||tier==='community_service'||tier==='city_service' ? {scope:tier} : {}),
         members: Math.round(base.m * scale),
         helpers: Math.round(base.h * scale),
         professionalStaff: base.k(scale),
@@ -185,7 +190,7 @@ export function validateChoices(event: CompiledEventDef, ids: readonly string[])
   });
 }
 export function applicable(s: V4State, e: CompiledEventDef) {
-  return e.phase === s.phase && e.minAct <= s.act && e.maxAct >= s.act && (!e.countryFilter || e.countryFilter.includes(s.countryId)) &&
+  return currentClaimsHold(s,e.id) && e.phase === s.phase && e.minAct <= s.act && e.maxAct >= s.act && (!e.countryFilter || e.countryFilter.includes(s.countryId)) &&
     (e.requireFlags ?? []).every(k => { const key = k.replace(/^!/, ''); const set = Object.hasOwn(s.storyFlags ?? {},key) && Boolean(s.storyFlags?.[key]); return k.startsWith('!') ? !set : set; });
 }
 // 交接短班可能早于原急件期限结束。换幕后撤回不再适用的来件，不重复施加逾期惩罚。
@@ -221,15 +226,18 @@ export function periodDemand(s: V4State, demand: EventResourceDemand, dt: number
   // 仅阿勒沙尔(240)/卡拉帕(280)/北境(360)等小国按名册规模适度下修并封顶，且绝不因玩家缺人反把任务目标缩小到 100% 虚满！
   const totalM = s.resources.members;
   const totalH = s.organization.helpers;
-  const mScale = Math.max(0.58, Math.min(1, totalM / 420));
-  const hScale = Math.max(0.58, Math.min(1, totalH / 2600));
+  const forum = demand.scope !== undefined;
+  const serviceScale = Math.min(2.8, Math.max(.60, (s.nationalScale.adultPopulation / 36e6)**.16 * (totalM/420)**.29));
+  const mScale = forum ? serviceScale : Math.max(0.58, Math.min(1, totalM / 420));
+  const hScale = forum ? serviceScale : Math.max(0.58, Math.min(1, totalH / 2600));
   const members = demand.members > 0 ? Math.max(2, Math.round(demand.members * mScale)) : 0;
   const helpers = demand.helpers > 0 ? Math.max(4, Math.round(demand.helpers * hScale)) : 0;
   const fixedCost = Math.round((demand.fixedCost / 100) * W * mScale);
   // A signed response during handover needs one full shift, even for a longer Act 3A order.
   const durationHours = (s.clock.stage === 'act3a' || s.clock.stage === 'act3b') && dt === STAGE_HOURS.act3b
     ? Math.min(dt, demand.durationHours) : demand.durationHours;
-  return { ...demand, members, helpers, fixedCost, durationHours };
+  const professionalStaff = forum ? Math.max(1,Math.ceil(demand.professionalStaff * Math.sqrt(serviceScale))) : demand.professionalStaff;
+  return { professionalStaff, members, helpers, fixedCost, durationHours };
 }
 export function fulfillment(d: EventResourceDemand, r: WorkforceReservation | undefined, funding: number) {
   if (!r) return 0;

@@ -5,6 +5,7 @@ import type {
   PopGroupState, SimulationStage, SimulationState, StancePlan, StruggleStance, TurnOrders, V4State, V4TurnOrders, WorklineId,
 } from '../../data/schema/data_contract';
 import { aggregate, groupIds, ideologies, normalize } from './classMatrix';
+import {currentClaimsHold} from './worldPremises';
 import { drawEvents, eventAllowed, eventById } from './contradictionEngines';
 import { resolveEvents } from './eventResolver';
 import { advanceEnemy, diplomacy, factions, enemyState } from './enemyAI';
@@ -579,7 +580,12 @@ export function deserializeState(raw: string): V4State {
     }
     syncCadres(v4);
     // 兼容旧版交接后仍挂着前一幕来件的存档。
-    if (v4.phase === 2 || v4.ending) archiveSuperseded(v4, !!v4.ending);
+    if(v4.phase===2 || v4.ending) archiveSuperseded(v4, !!v4.ending);
+    else if(v4.eventInstances.some(x=>!currentClaimsHold(v4,x.eventId))) {
+      const indexed=v4.eventInstances.map(x=>x.eventId);
+      if(!Array.isArray(v4.activeEventIds)||indexed.length!==v4.activeEventIds.length||indexed.some(id=>!v4.activeEventIds.includes(id)))throw new Error('急件目录不一致');
+      archiveSuperseded(v4);
+    }
     if (!between(v4.p1.wageShare, 0.2, 0.85) || !between(v4.p1.employmentRate, 0.4, 0.98) || !between(v4.p1.capitalOutputRatio, 1.5, 6)) {
       throw new Error('存档宏观读数越界');
     }

@@ -1,3 +1,4 @@
+import { worldTier } from './worldPremises';
 import { clockView, indicatorTrend } from './simulationClock';
 import { rankEditorialTopics, factionOverview } from './factionDynamics';
 import { buildEditorialDrafts } from './propagandaDesk';
@@ -134,7 +135,7 @@ export function stageLamps(s:V4State):QualitativeStatusLamp[]{
   const lamps:QualitativeStatusLamp[]=[];
   function add(group:QualitativeStatusLamp['group'],key:string,label:string,note:string,adverse=false,tier?:string,tone?:QualitativeStatusLamp['tone']){
     const value = values[key] ?? 0, n = adverse ? 100 - value : value;
-    lamps.push({group,key,label:dispatchText(label),briefNote:dispatchText(note),trend:indicatorTrend(s,key,value),      tierText:dispatchText(tier??(value<30?'低位':value<55?'中等':value<75?'较高':'高位')),
+    lamps.push({group,key,label:dispatchText(label),briefNote:dispatchText(note),trend:indicatorTrend(s,key,value),      tierText:dispatchText(tier??worldTier(value)),
       tone:tone??(n<30?'danger':n<55?'amber':n<75?'calm':'bright')});
   }
   if(s.clock.stage==='act3b'&&s.climax){

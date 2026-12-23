@@ -404,7 +404,9 @@ export function runMonteCarlo(n = 20, start = 1) {
   const countries=listCountries();
   const checkpoints = countries.map(c=>{
     const trace=traceCountry(c.id);
-    const year=trace.find(x=>x.days*24===YEAR);
+    // Thirteen decisions may end before the first calendar year after cadence changes.
+    const year=trace.find(x=>x.days*24===YEAR) ??
+      traceCountry(c.id,1,Math.ceil(YEAR/STAGE_HOURS.act3a)+2).find(x=>x.days*24===YEAR);
     const act2=trace.find(x=>x.stage==='act2')?.turn;
     if (trace.length!==13 || !year || trace[0].net<=0 || trace.some(x=>x.localActive<2*x.centralActive))
       throw new Error(c.codeName+' 年度财政、名册或逐期记录异常');

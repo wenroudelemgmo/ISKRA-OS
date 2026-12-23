@@ -108,6 +108,7 @@ export function advanceOrganization(s: V4State, work: LineEffort, dt: number, pa
   const { targets } = nationalOrgReadiness(s);
   const saturation = (size:number,target:number,limit:number) =>
     cap((limit - size / target) / (limit - 1));
+  const serviceRadius=(s.nationalScale.adultPopulation/cfg.referenceAdults)**cfg.serviceRadiusExponent;
   for (const step of naturalSteps(o.lastUpdatedHour,dt)) {
     const days = step.length / DAY, m = totalMembers(o);
     const lost = flow(o,'exit',o.helpers * -Math.expm1(-(cfg.exitBase + cfg.exitFatigue * fatigue ** 2 + cfg.exitUnpaid * gap) * (1 - .25 * cap(relief)) * days),o.helpers);
@@ -115,12 +116,15 @@ export function advanceOrganization(s: V4State, work: LineEffort, dt: number, pa
     // 已覆盖人口不再重复触达。接近支持者上限时，日净增连续趋零。
     const headroom = Math.max(0, capacity - o.helpers);
     const reach = contacts * headroom / Math.max(1,capacity) * saturation(o.helpers,targets.helpers,cfg.helperSaturation);
-    const incoming = flow(o,'outreach',(o.helpers + 2 * m) * Math.expm1(reach * days),Math.min(arena.nonaligned, headroom));
+    // Registration/contact throughput, not compound interest on every existing helper.
+    const contactBase = Math.min(o.helpers+2*m, serviceRadius*cfg.contactDeskCapacity + 2*Math.min(m,serviceRadius*cfg.memberDeskCapacity));
+    const incoming = flow(o,'outreach',contactBase * Math.expm1(reach * days),Math.min(arena.nonaligned, headroom));
     const matureLeaders = Math.max(0, o.branchLeaders - trainees(o,'professional'));
     const review = flow(o,'review', matureLeaders * cfg.reviewPerLeaderDay * days * (.35 + .65 * cap(work.intel_audit_discipline)),o.helpers);
     // review 已按在岗人数、实付工作和小时尾数累计；再用期初整数上限会吞掉短班结转的名额。
     const cellRoom = Math.max(0, cellCapacityMembers(o) - (m - professionals(o) - o.branchLeaders));
-    const conversion = joinRate * saturation(m,targets.members,cfg.memberSaturation);
+    const overload = Math.max(0,m / (serviceRadius*cfg.memberDeskCapacity)-1);
+    const conversion = joinRate * saturation(m,targets.members,cfg.memberSaturation) / (1+overload**1.4);
     const intake = flow(o,'join',m * Math.expm1(conversion * days), Math.min(o.helpers, review, cellRoom, Math.max(0,Math.floor(capacity / 2) - m)));
     arena.nonaligned -= incoming; o.helpers += incoming - intake; recruited += incoming; joined += intake;
     if (intake) {

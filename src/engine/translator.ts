@@ -1,3 +1,4 @@
+import {dispatchScope, WORLD_BANDS} from './worldPremises';
 import templates from '../../data/narrative/translator_templates.json';
 import type { ActiveEventCardView, ClientViewModel, IntelReportItem, QualitativeDossierEntry, QualitativeStatusLamp, SimulationState, V4State, V4TurnOrders } from '../../data/schema/data_contract';
 import { aggregateByClass, aggregateByOccupation, ideologies } from './classMatrix';
@@ -29,8 +30,11 @@ const tier = (v: number, low: string, mid: string, high: string) => v < 33 ? low
 const statusNames = { regime_held: '旧署把持', contested: '双方拉锯', strike_paralyzed: '罢工停摆', committee_controlled: '委员会接管' };
 const personnel = { active: '在岗', hiding: '潜伏', arrested: '被捕', expelled: '除名', defected: '变节' };
 function signal(key: string, label: string, v: number, words: [string,string,string], briefNote: string, positive = false): QualitativeStatusLamp {
-  return { key, label, tierText: tier(v,...words), briefNote,
-    tone: positive ? (v >= 66 ? 'bright' : v < 33 ? 'amber' : 'calm') : (v >= 65 ? 'danger' : v < 33 ? 'calm' : 'amber') };
+  const tierText = !positive && ['prices','outflow','treasury'].includes(key)
+    ? (v < WORLD_BANDS.middle ? words[0] : v < WORLD_BANDS.high ? words[1] : words[2])
+    : tier(v,...words);
+  return { key, label, tierText, briefNote,
+    tone: positive ? (v >= 66 ? 'bright' : v < 33 ? 'amber' : 'calm') : (v >= WORLD_BANDS.high ? 'danger' : v < WORLD_BANDS.middle ? 'calm' : 'amber') };
 }
 const flagLabels = new Map<string,string>();
 for (const event of events) for (const c of event.choices) {
@@ -351,7 +355,7 @@ export function buildActiveEvents(s: SimulationState, period?: ReturnType<typeof
           title: qualitative(e.title),
           sender: qualitative(e.sourceSender),
           engineLabel: ENGINE_LABELS[e.engine],
-          summary: qualitative(e.summary),
+          summary: '【'+dispatchScope(e.id)+'】'+qualitative(e.summary),
           declinePreview: (() => {
             const dp = declinePreviewFor(e);
             return { severity: dp.severity, riskLabel: qualitative(dp.riskLabel), riskNote: qualitative(dp.riskNote) };
@@ -391,7 +395,7 @@ export function buildActiveEvents(s: SimulationState, period?: ReturnType<typeof
   return s.activeEventIds.filter(id => eventAllowed(s, eventById.get(id)!)).map(id => {
     const e = eventById.get(id)!;
     return {
-      id, ...eventTrack(e), title: qualitative(e.title), sender: qualitative(e.sourceSender), engineLabel: ENGINE_LABELS[e.engine], summary: qualitative(e.summary),
+      id, ...eventTrack(e), title: qualitative(e.title), sender: qualitative(e.sourceSender), engineLabel: ENGINE_LABELS[e.engine], summary: '【'+dispatchScope(e.id)+'】'+qualitative(e.summary),
       choices: e.choices.map(c => {
         const gap = prepScore(s, c.rule) - (c.rule.threshold ?? 0);
         return { id: c.id, label: qualitative(c.label), stanceHint: qualitative(c.stanceHint),

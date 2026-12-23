@@ -1,0 +1,187 @@
+{
+  "EV_P5_PARL_12": {
+    "inflationRate": 75,
+    "spontaneity": 55
+  },
+  "EV_V9_A3_02": {
+    "inflationRate": 75,
+    "capitalFlight": 55
+  },
+  "EV_P1_PSEUDO_PARLIAMENT": {
+    "inflationRate": 55,
+    "debtStress": 55
+  },
+  "EV_M05_SHORT_VIDEO_OPIATE": {
+    "inflationRate": 55
+  },
+  "EV_C2_20_SAN_HEAT_TO_SHELLS": {
+    "inflationRate": 55
+  },
+  "EV_P4_05": {
+    "inflationRate": 55
+  },
+  "EV_M4_19": {
+    "inflationRate": 55
+  },
+  "EV_M4_23": {
+    "inflationRate": 55
+  },
+  "EV_P5_PARL_04": {
+    "inflationRate": 55
+  },
+  "EV_P5_POLICY_03": {
+    "inflationRate": 55
+  },
+  "EV_P6_P1_22": {
+    "inflationRate": 55
+  },
+  "EV_V9_A2_09": {
+    "inflationRate": 55
+  },
+  "EV_P1_FATIGUE_DESPAIR": {
+    "inflationRate": 30
+  },
+  "EV_C_WEL_GUILD_FREEZE": {
+    "inflationRate": 30,
+    "spontaneity": 55
+  },
+  "EV_M4_32": {
+    "inflationRate": 55
+  },
+  "EV_V9_A2_13": {
+    "inflationRate": 30
+  },
+  "EV_C2_15_REN_VOICE_ROOM_BAN": {
+    "inflationRate": 30
+  },
+  "EV_P5_PARL_18": {
+    "economicCrisis": 55,
+    "spontaneity": 55
+  },
+  "EV_V9_A12_05": {
+    "debtStress": 55
+  },
+  "EV_V9_A2_07": {
+    "capitalFlight": 55,
+    "debtStress": 55
+  },
+  "EV_C_FIN_WAREHOUSE_IDENTITY": {
+    "spontaneity": 55
+  },
+  "EV_V9_A3_01": {
+    "spontaneity": 55
+  },
+  "EV_V9_A3_10": {
+    "spontaneity": 55,
+    "bourgeoisChaos": 55
+  },
+  "EV_C2_01_MID_WATER_PRIVATIZE": {
+    "debtStress": 55
+  },
+  "EV_P6_P1_08": {
+    "debtStress": 30
+  },
+  "EV_P4_13": {
+    "debtStress": 30,
+    "capitalFlight": 30
+  },
+  "EV_P5_PARL_10": {
+    "fiscalDeficit": 30
+  },
+  "EV_P1_WILDCAT_LOOTING": {
+    "economicCrisis": 30,
+    "spontaneity": 55
+  },
+  "EV_U13_SME_DEBT_ALLIANCE": {
+    "economicCrisis": 55
+  },
+  "EV_C_MID_PORT_PRIVATIZE": {
+    "debtStress": 55
+  },
+  "EV_C_REN_OIL_CRASH_YACHT": {
+    "fiscalDeficit": 30
+  },
+  "EV_C2_02_MID_HELI_INFLUENCER": {
+    "inflationRate": 30
+  },
+  "EV_C2_14_REN_ESPORTS_YOUTH": {
+    "economicCrisis": 30
+  },
+  "EV_M2_12_OFFSHORE_LEAK_FALLOUT": {
+    "bourgeoisChaos": 30
+  },
+  "EV_P4_06": {
+    "bourgeoisChaos": 55
+  },
+  "EV_M4_40": {
+    "spontaneity": 55
+  },
+  "EV_C4_07": {
+    "debtStress": 55
+  },
+  "EV_C4_10": {
+    "debtStress": 55
+  },
+  "EV_C4_12": {
+    "capitalFlight": 55
+  },
+  "EV_P4U_01": {
+    "spontaneity": 55
+  },
+  "EV_P4U_03": {
+    "capitalFlight": 55
+  },
+  "EV_P4U_05": {
+    "spontaneity": 55
+  },
+  "EV_P5_PARL_25": {
+    "spontaneity": 55
+  },
+  "EV_P5_BLOOD_01": {
+    "spontaneity": 55
+  },
+  "EV_P5_BLOOD_04": {
+    "spontaneity": 55
+  },
+  "EV_P5_BLOOD_06": {
+    "spontaneity": 55
+  },
+  "EV_P5_BLOOD_09": {
+    "spontaneity": 30
+  },
+  "EV_P6_P1_04": {
+    "economicCrisis": 55,
+    "spontaneity": 55
+  },
+  "EV_P6_P1_05": {
+    "debtStress": 30
+  },
+  "EV_P6_P1_16": {
+    "bourgeoisChaos": 30
+  },
+  "EV_P6_P1_19": {
+    "coupClock": 55
+  },
+  "EV_V9_A12_07": {
+    "fiscalDeficit": 30
+  },
+  "EV_V9_A2_06": {
+    "spontaneity": 30
+  },
+  "EV_V9_A2_08": {
+    "capitalFlight": 30
+  },
+  "EV_V9_A2_14": {
+    "economicCrisis": 30,
+    "spontaneity": 55
+  },
+  "EV_V9_A3_07": {
+    "bourgeoisChaos": 55
+  },
+  "EV_V9_A3_09": {
+    "capitalFlight": 55
+  },
+  "EV_V9_A3_12": {
+    "spontaneity": 55
+  }
+}

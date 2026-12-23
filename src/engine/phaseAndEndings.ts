@@ -88,11 +88,16 @@ export function consolidate(s: SimulationState, w: Effort, dt = QUARTER) {
   const remnant = 1.12 + domesticNetwork + mobilization + .14 * inertia + embargo / 185 + .16 * flight + g.foreignPenetration / 420;
   // 断供给旧商路留下空间。常规压力按时间积分，独立冲击的方差与时长成正比。
   const shortage = Math.max(0, 1 - q.cityMaintenance / 80);
-  const pressure = cfg.quarterlyPressure * remnant + cfg.shortagePressure * shortage + q.cadreCorruption / 28;
+  // Consistent essentials reduce everyday dissatisfaction; conversely shortages still add pressure.
+  const continuity = Math.max(0, Math.min(1,(q.cityMaintenance-55)/35)) *
+    Math.max(0, Math.min(1,(q.specialistUsability-35)/45));
+  const pressure = cfg.quarterlyPressure * remnant + cfg.shortagePressure * shortage + q.cadreCorruption / 28 - cfg.serviceContinuityCredit*continuity;
   const defense = 9.5 * supply + 4.8 * experts + 3.8 * staffed(w.rural_outreach) +
     3.2 * staffed(w.hub_factory_cells) + 4.8 * vigilance + farms / 24;
   const shock = (draw(s, 'consolidation') - .5) * cfg.quarterlyShock * Math.sqrt(h);
-  q.oldRemnantCounterattack = clamp(q.oldRemnantCounterattack + h * (pressure - defense) + shock);
+  // Pressure is a stock with turnover, not the unbounded sum of a constant monthly flow.
+  const decay=cfg.pressureDecay, blend=-Math.expm1(-decay*h);
+  q.oldRemnantCounterattack = clamp((1-blend)*q.oldRemnantCounterattack + (pressure-defense)*blend/decay + shock);
   if (s.schemaVersion !== 4) {
     const throughput = q.specialistUsability * .085 + g.foodSelfSufficiency * .05 + farms / 18 + 9 * supply - 2.5 * flight ** 2;
     q.cityMaintenance = clamp(q.cityMaintenance + h * (throughput - supplyLoss(s) - 8 - q.oldRemnantCounterattack / 9 - q.postWinRelaxation / 16));

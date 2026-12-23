@@ -95,8 +95,8 @@ function calculate(s: V4State, orders: V4TurnOrders, dt: number, catalog: EventC
   const reach = Math.sqrt(s.nationalScale.adultPopulation / balance.organization.referenceAdults);
   // 接管后征收半径随人口扩大，超过服务容量后边际回款递减，折算人数始终不超过实有人数。
   const collectible = (heads: number, reference: number) => {
-    const capacity = reference * reach;
-    return s.phase === 1 || heads <= capacity ? heads : Math.round(capacity * (2 * Math.sqrt(heads / capacity) - 1));
+    const capacity = (s.phase===1 ? reference*.40 : reference) * reach;
+    return heads <= capacity ? heads : Math.round(capacity * (2 * Math.sqrt(heads / capacity) - 1));
   };
   const effectivePayers = collectible(payers, 12000);
   const effectiveHelpers = collectible(org.helpers, 60000);

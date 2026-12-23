@@ -16,6 +16,7 @@
   "clock": { "act1": 2160, "act2": 720, "act3a": 72, "act3b": 6, "act4": 720 },
   "organization": {
     "referenceAdults": 36000000, "referenceMembers": 3600, "referenceHelpers": 36000, "referenceStaff": 14,
+    "serviceRadiusExponent": 0.22, "contactDeskCapacity": 15000, "memberDeskCapacity": 2400,
     "scaleExponent": 0.52, "coverageGoal": 0.56, "outreachCapacity": 0.04, "supportExponent": 1.35,
     "outreachBase": 0.0038, "outreachCrisis": 0.022, "joinBase": 0.005, "joinCrisis": 0.027,
     "exitBase": 0.00025, "exitFatigue": 0.003, "exitUnpaid": 0.002, "reviewPerLeaderDay": 2,
@@ -53,7 +54,7 @@
     "unpaidLoss": 8, "delayLoss": 6, "minimumMomentum": 12, "transferMomentum": 28,
     "minimumDomain": 48, "meanDomain": 62, "serviceLoss": 25, "expertLoss": 18, "consolidationMonths": 24 },
   "consolidation": {
-    "quarterlyPressure": 33, "quarterlyShock": 36, "shortagePressure": 12, "resistanceScale": 145,
+    "quarterlyPressure": 36, "serviceContinuityCredit": 6, "pressureDecay": 0.32, "quarterlyShock": 36, "shortagePressure": 12, "resistanceScale": 145,
     "specialistCapacityLoss": 14, "disciplineCapacityLoss": 8
   },
   "press": { "p1": 720, "uprising": 6, "p2": 720, "receiptTarget": 6, "repeatPenalty": 0.4, "reviewTarget": 4 },

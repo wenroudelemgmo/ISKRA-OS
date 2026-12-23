@@ -137,6 +137,16 @@
         "metric": "spontaneity",
         "op": ">=",
         "value": 30
+      },
+      {
+        "metric": "inflationRate",
+        "op": ">=",
+        "value": 55
+      },
+      {
+        "metric": "debtStress",
+        "op": ">=",
+        "value": 55
       }
     ],
     "choices": [
@@ -725,14 +735,19 @@
     "summary": "一家欠薪半年的代工厂主连夜卷款跑路，上千名愤怒的零工和失业青年自发涌上街头。由于缺乏统一组织和纠察，队伍很快演变成砸毁临街小面馆、哄抢便利店和焚烧私家车的混乱骚动。无政府派小号正在狂欢高喊“砸烂一切”，而小老板与白领吓得连夜发联名信恳求军警全面戒严。",
     "triggers": [
       {
-        "metric": "spontaneity",
-        "op": ">=",
-        "value": 48
-      },
-      {
         "metric": "undisciplinedRiotRisk",
         "op": ">=",
         "value": 38
+      },
+      {
+        "metric": "economicCrisis",
+        "op": ">=",
+        "value": 30
+      },
+      {
+        "metric": "spontaneity",
+        "op": ">=",
+        "value": 55
       }
     ],
     "choices": [
@@ -856,6 +871,11 @@
         "metric": "fatigue",
         "op": ">=",
         "value": 54
+      },
+      {
+        "metric": "inflationRate",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -1935,6 +1955,7 @@
         "id": "A",
         "label": "把跨海声援原件与码头工人自述译成通俗短片，铺满全城工厂与高校",
         "stanceHint": "放大国际无产阶级精神乘数·直击国内疲惫与敌营信心",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "political_exposure",
           "threshold": 42,
@@ -2273,7 +2294,7 @@
       {
         "metric": "cityMaintenance",
         "op": "<=",
-        "value": 75
+        "value": 55
       }
     ],
     "choices": [
@@ -2387,12 +2408,17 @@
     "cooldownTurns": 4,
     "weight": 20,
     "sourceSender": "粮食与后勤核算局",
-    "summary": "夺权后的第一个月，两种危险同时撞在一起：城里不少刚翻身的基层员工觉得“旧老板赶跑了，总该先歇歇脚、少干点活多发点福利”；乡下，被保留土地的大农场主却联合旧商会暗中囤积新粮，打算把城市饿上两个月坐等新政权自己垮台。",
+    "summary": "接管后的日子里，两种危险同时撞在一起：城里不少刚翻身的基层员工觉得“旧老板赶跑了，总该先歇歇脚、少干点活多发点福利”；乡下，被保留土地的大农场主却联合旧商会暗中囤积新粮，打算把城市饿上两个月坐等新政权自己垮台。",
     "triggers": [
       {
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "cityMaintenance",
+        "op": "<=",
+        "value": 60
       }
     ],
     "choices": [
@@ -2514,6 +2540,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "cadreCorruption",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -2748,6 +2779,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 3
+      },
+      {
+        "metric": "legalPresence",
+        "op": ">=",
+        "value": 25
       }
     ],
     "choices": [
@@ -3727,6 +3763,7 @@
         "id": "B",
         "label": "只在市政听证会递交《搬迁补贴建议书》，恳求长租巨头“少涨一点房租”",
         "stanceHint": "乞讨式改良·默认驱赶合法性只谈施舍额度",
+        "demandTier": "micro",
         "rule": {
           "checkWorkline": "legal_platform",
           "threshold": 36,
@@ -4447,14 +4484,14 @@
     "summary": "平台抽成翻倍、银行抽贷断流叠加税费倒查，全城餐馆、汽修铺与小型代工坊掀起惨烈倒闭潮。几百名濒临破产的本土小老板抱团成立“中小微自救商会”，私下托人递话：他们害怕大罢工砸烂店面，也听不惯“消灭一切私有制”，但同样恨透了吸干他们的垄断平台与大银行。他们试探着问：若局势剧变，能不能达成“只清算金融买办寡头、暂保守法小微生计”的中立默契？",
     "triggers": [
       {
-        "metric": "economicCrisis",
-        "op": ">=",
-        "value": 32
-      },
-      {
         "metric": "debtStress",
         "op": ">=",
         "value": 34
+      },
+      {
+        "metric": "economicCrisis",
+        "op": ">=",
+        "value": 55
       }
     ],
     "choices": [
@@ -4962,6 +4999,7 @@
         "id": "A",
         "label": "联合重卡司机公开原始调度单，组织互助队紧急调配柴油与应急电源进棚户区救急救命，同时发动全城工人向电力寡头总部问责",
         "stanceHint": "阶级铁证+雪中送炭·把刺骨严寒变成烧毁旧秩序的熊熊烈火",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "peripheral_mutual_aid",
           "threshold": 48,
@@ -5478,14 +5516,14 @@
     "summary": "维拉尼亚内阁连夜把全国吞吐量最大的圣克鲁斯深水港抵押给境外债主财团，换回一笔刚好够偿还下季利息的过桥贷款。交通部长在冷气礼堂里满面红光地宣称，这是“引入国际先进管理经验，割除国企低效毒瘤”。礼堂外，刚被外资接管方裁掉三成编制、改签日结外包合同的装卸工们，盯着墙上“联邦迈向现代化”的巨幅标语攥紧了撬棍。",
     "triggers": [
       {
-        "metric": "debtStress",
-        "op": ">=",
-        "value": 52
-      },
-      {
         "metric": "economicCrisis",
         "op": ">=",
         "value": 32
+      },
+      {
+        "metric": "debtStress",
+        "op": ">=",
+        "value": 55
       }
     ],
     "countryFilter": [
@@ -6380,7 +6418,7 @@
         "id": "D",
         "label": "给国会听证直播加装实时“游说献金跳表”弹幕插件，议员每拍一次桌就亮出他收了多少科技金主钱",
         "stanceHint": "低成本幽默解构·让两党演戏当场变成全民计数游戏",
-        "demandTier": "micro",
+        "demandTier": "technical",
         "rule": {
           "checkWorkline": "legal_platform",
           "threshold": 34,
@@ -6415,14 +6453,14 @@
     "summary": "阿特拉斯巨型物流仓的跨族裔工人好不容易凑齐签名准备投票建会，资方重金聘请的“反工会公关事务所”连夜出招：一边在工友群散播“新工会只偏袒无证移民、会砍掉本土老工人夜班津贴”，一边又暗中资助几名自由派基金会网红冲进声援会，硬逼罢工委员会把“涨薪与取消计时手环”往后挪，先吵三小时族裔代表配额与用词规范。眼看整座仓库就要吵成两半。",
     "triggers": [
       {
-        "metric": "spontaneity",
-        "op": ">=",
-        "value": 24
-      },
-      {
         "metric": "economicCrisis",
         "op": ">=",
         "value": 26
+      },
+      {
+        "metric": "spontaneity",
+        "op": ">=",
+        "value": 55
       }
     ],
     "countryFilter": [
@@ -6701,6 +6739,7 @@
         "id": "A",
         "label": "绕过僵尸工会，把外包工、移民夜班工与受创小配套厂学徒拧成跨厂联合停工委员会",
         "stanceHint": "突破工人贵族防线·把被扔下福利船的新无产者织成铁拳",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "hub_factory_cells",
           "threshold": 44,
@@ -6817,6 +6856,16 @@
         "metric": "rivalPartyChaos",
         "op": ">=",
         "value": 18
+      },
+      {
+        "metric": "inflationRate",
+        "op": ">=",
+        "value": 30
+      },
+      {
+        "metric": "spontaneity",
+        "op": ">=",
+        "value": 55
       }
     ],
     "countryFilter": [
@@ -6827,6 +6876,7 @@
         "id": "A",
         "label": "坚持打进大工会底层：在各厂车间发动反对派联署罢免领薪主席，把反冻薪变成公审社民工贼大会",
         "stanceHint": "绝不退出群众所在工会·就地掀翻黄色工会官僚",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "hub_factory_cells",
           "threshold": 48,
@@ -7085,6 +7135,11 @@
         "metric": "internationalTurmoil",
         "op": ">=",
         "value": 40
+      },
+      {
+        "metric": "fiscalDeficit",
+        "op": ">=",
+        "value": 30
       }
     ],
     "countryFilter": [
@@ -8285,6 +8340,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "specialistSabotageRisk",
+        "op": ">=",
+        "value": 30
       }
     ],
     "requireFlags": [
@@ -8589,6 +8649,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "postWinRelaxation",
+        "op": ">=",
+        "value": 30
       }
     ],
     "requireFlags": [
@@ -8742,6 +8807,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "oldRemnantCounterattack",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -8887,6 +8957,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "oldRemnantCounterattack",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -9185,6 +9260,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "cityMaintenance",
+        "op": "<=",
+        "value": 60
       }
     ],
     "choices": [
@@ -9288,7 +9368,7 @@
         "id": "D",
         "label": "先挑三个威信最高的自耕中农合作村试签“机耕换粮透明合同”，秋收前按周公示余粮归属打消疑虑",
         "stanceHint": "低成本样板破冰·用眼见为实的信用契约让全县中农自己打开种子袋",
-        "demandTier": "micro",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "rural_outreach",
           "threshold": 38,
@@ -9485,6 +9565,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "oldRemnantCounterattack",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -9631,6 +9716,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "specialistSabotageRisk",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -9776,6 +9866,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 2
+      },
+      {
+        "metric": "oldRemnantCounterattack",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -10070,6 +10165,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "cadreCorruption",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -10077,6 +10177,7 @@
         "id": "A",
         "label": "当场作废暗箱名单，实行全城公开积分抽签与社区工人代表现场复核，四名以权谋私的房管委员就地罢免并罚去棚户区修屋顶",
         "stanceHint": "动真格执行巴黎公社反特权铁律·宁撕破脸皮绝不寒千万家心",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "intel_audit_discipline",
           "threshold": 46,
@@ -10170,7 +10271,7 @@
         "id": "D",
         "label": "上线全城住房分配公开积分榜：每户工龄、现居面积与抽签号全网可查，异议三日内由街道工人代表复核",
         "stanceHint": "低成本阳光制度·既不冻结空房招怨又不留暗箱走后门缝隙",
-        "demandTier": "micro",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "peripheral_mutual_aid",
           "threshold": 38,
@@ -10872,6 +10973,11 @@
         "metric": "fatigue",
         "op": ">=",
         "value": 26
+      },
+      {
+        "metric": "inflationRate",
+        "op": ">=",
+        "value": 55
       }
     ],
     "choices": [
@@ -12521,6 +12627,7 @@
         "id": "C",
         "label": "迅速联动各区骨干骑手发起“全城安全下线自救行动”：统一截屏留证、同步关掉接单开关并向市民坦诚说明平台逼命扣款",
         "stanceHint": "有纪律零工集体停摆·用安全下线把算法定价权夺回劳动者手里",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "hub_factory_cells",
           "threshold": 44,
@@ -12841,14 +12948,14 @@
     "summary": "外资水务财团按主权债务重组协定接管维拉尼亚首都供水网不到半年，居民阶梯水价便连翻三倍。更绝的是，财团连夜在城南贫民窟与老职工社区加装物联网预付费智能水阀，系统检测到欠费满二十四小时便由云端一键远程锁死阀门。盛夏酷暑里，金融区豪华酒店喷泉与高尔夫草坪彻夜喷灌，贫民窟母亲却只能顶着烈日排队向黑水车高价买浑水。",
     "triggers": [
       {
-        "metric": "debtStress",
-        "op": ">=",
-        "value": 54
-      },
-      {
         "metric": "economicCrisis",
         "op": ">=",
         "value": 32
+      },
+      {
+        "metric": "debtStress",
+        "op": ">=",
+        "value": 55
       }
     ],
     "countryFilter": [
@@ -12915,6 +13022,7 @@
         "id": "C",
         "label": "在市政听证会递交温和请愿书，恳请水务财团给特困户发放“夏季微额补贴券”",
         "stanceHint": "温和改良哀求·承认水务私有化既成事实换一纸施舍",
+        "demandTier": "micro",
         "rule": {
           "checkWorkline": "legal_platform",
           "threshold": 36,
@@ -12985,6 +13093,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 2
+      },
+      {
+        "metric": "inflationRate",
+        "op": ">=",
+        "value": 30
       }
     ],
     "countryFilter": [
@@ -13267,6 +13380,7 @@
         "id": "A",
         "label": "顺着招标代码扒出城投高息举债、中标壳公司与欠薪总账对照表，借公交站牌二维码与离线文档撒满全城",
         "stanceHint": "铁账刺穿强科层债务景观·让宏大叙事在欠薪面前当场穿帮",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "political_exposure",
           "threshold": 46,
@@ -13656,6 +13770,7 @@
         "id": "A",
         "label": "把拒赔算法参数、总裁三千万薪酬单与断药病患账单做成全国巡展对照卡，串联医院护士与理赔客服吹哨",
         "stanceHint": "直刺金融霸权医疗命门·把冰冷代码还原成赤裸谋财害命",
+        "demandTier": "city_service",
         "rule": {
           "checkWorkline": "political_exposure",
           "threshold": 46,
@@ -13735,7 +13850,7 @@
         "id": "D",
         "label": "将拒赔模型的误判案例整理成州级保险监理合规举报包，动员全美数十家诊所账单员同步发起行政听证请求",
         "stanceHint": "低消耗专业侧翼·借诊所账单员的合规武器把自动拒赔算法卡进监管审查",
-        "demandTier": "political_small",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "legal_platform",
           "threshold": 38,
@@ -14103,6 +14218,7 @@
         "id": "C",
         "label": "把车企拿纳税人补贴回购股票推高高管期权的财务黑账公之于众，在议会广场发动外包青年问责集会",
         "stanceHint": "精准财务解剖戳穿绿色骗局·痛击社民内阁补贴双标",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "political_exposure",
           "threshold": 44,
@@ -14234,6 +14350,7 @@
         "id": "C",
         "label": "在议会听证会配合社民党推出温和“电价上限补贴案”，由国家举债替居民向能源商补齐高价差额",
         "stanceHint": "花纳税人举债替寡头保暴利·典型的福利改良输血",
+        "demandTier": "political_small",
         "rule": {
           "checkWorkline": "legal_platform",
           "threshold": 38,
@@ -14557,14 +14674,14 @@
     "summary": "为洗白国际口碑并包装王储“摩登科技领袖”形象，阿勒沙尔主权财富基金一掷数百亿美金，接连买下欧洲老牌足球豪门、顶级职业电竞联赛和全球奖金最高的电竞嘉年华主办权，首都满街巨屏滚动播放天价外援球星的灿烂微笑。然而在霓虹阴影下的咖啡馆与出租屋里，国内普通大学毕业生失业率飙上历史新高——没有王室亲戚和部族条子的普通青年，连国企油田文员面试门都进不去。",
     "triggers": [
       {
-        "metric": "economicCrisis",
-        "op": ">=",
-        "value": 24
-      },
-      {
         "metric": "debtStress",
         "op": ">=",
         "value": 36
+      },
+      {
+        "metric": "economicCrisis",
+        "op": ">=",
+        "value": 30
       }
     ],
     "countryFilter": [
@@ -14693,6 +14810,11 @@
         "metric": "enemyPanicUnity",
         "op": ">=",
         "value": 32
+      },
+      {
+        "metric": "inflationRate",
+        "op": ">=",
+        "value": 30
       }
     ],
     "countryFilter": [
@@ -15371,7 +15493,7 @@
       {
         "metric": "inflationRate",
         "op": ">=",
-        "value": 30
+        "value": 55
       }
     ],
     "countryFilter": [
@@ -15638,6 +15760,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "cityMaintenance",
+        "op": "<=",
+        "value": 60
       }
     ],
     "requireFlags": [
@@ -15676,6 +15803,7 @@
         "id": "B",
         "label": "紧急动员各区网格员与机房老技工，先把医院、变电站与冷链切回本地局域网纸电双轨保底，再分批重写接口",
         "stanceHint": "城市保供优先止血·用土洋结合先保住救命与吃饭不熄火",
+        "demandTier": "city_service",
         "rule": {
           "checkWorkline": "city_supply_defense",
           "threshold": 48,
@@ -15916,6 +16044,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "newLaborDiscipline",
+        "op": "<=",
+        "value": 70
       }
     ],
     "choices": [
@@ -16057,6 +16190,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "cadreCorruption",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -16064,6 +16202,7 @@
         "id": "A",
         "label": "顶住旧科层阻挠全城强制上线，除极少数国防安全项外一切采购与津贴实时可查、一键发起基层质询",
         "stanceHint": "把核算权力交到亿万手机屏上·让暗箱吃回扣无处遁形",
+        "demandTier": "city_service",
         "rule": {
           "checkWorkline": "specialist_oversight",
           "threshold": 46,
@@ -16198,6 +16337,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "cityMaintenance",
+        "op": "<=",
+        "value": 60
       }
     ],
     "choices": [
@@ -16342,6 +16486,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "cityMaintenance",
+        "op": "<=",
+        "value": 60
       }
     ],
     "choices": [
@@ -16489,6 +16638,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "cityMaintenance",
+        "op": "<=",
+        "value": 60
       }
     ],
     "choices": [
@@ -16782,6 +16936,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "cadreCorruption",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -16927,6 +17086,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "specialistUsability",
+        "op": "<=",
+        "value": 65
       }
     ],
     "choices": [
@@ -17216,6 +17380,16 @@
         "metric": "turn",
         "op": ">=",
         "value": 2
+      },
+      {
+        "metric": "story.offshore_trust_leaked",
+        "op": ">=",
+        "value": 1
+      },
+      {
+        "metric": "bourgeoisChaos",
+        "op": ">=",
+        "value": 30
       }
     ],
     "requireFlags": [
@@ -17286,6 +17460,7 @@
         "id": "C",
         "label": "响应在野党提出的“跨党派反腐特别调查听证会”，派代表入席共同呼吁组建廉洁技术内阁",
         "stanceHint": "替在野党背书当廉政花瓶·把危机怒火重新导回议会换届老套路",
+        "demandTier": "political_small",
         "rule": {
           "checkWorkline": "legal_platform",
           "threshold": 38,
@@ -17359,6 +17534,11 @@
     "triggers": [
       {
         "metric": "turn",
+        "op": ">=",
+        "value": 1
+      },
+      {
+        "metric": "story.shadowban_manual_leaked",
         "op": ">=",
         "value": 1
       }
@@ -17505,6 +17685,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 2
+      },
+      {
+        "metric": "story.rent_abs_exposed",
+        "op": ">=",
+        "value": 1
       }
     ],
     "requireFlags": [
@@ -17794,6 +17979,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 6
+      },
+      {
+        "metric": "peripheralCoverage",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -17940,6 +18130,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 2
+      },
+      {
+        "metric": "story.deepfake_debunked",
+        "op": ">=",
+        "value": 1
       }
     ],
     "requireFlags": [
@@ -18084,6 +18279,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "story.cloud_cut_survived",
+        "op": ">=",
+        "value": 1
       }
     ],
     "requireFlags": [
@@ -18126,6 +18326,7 @@
         "id": "B",
         "label": "动员全城变电站、地铁与公立医院同步启动备用应急值班网兜底，即使出现短时闪断也确保民生供水供电零中断",
         "stanceHint": "以最高等级城市保供护航核心割接·宁可多耗人手也要万无一失",
+        "demandTier": "city_service",
         "rule": {
           "checkWorkline": "city_supply_defense",
           "threshold": 46,
@@ -18242,6 +18443,7 @@
         "id": "A",
         "label": "坚定支持并全城铺开离线与线上双轨终端表决，把“公职平薪、全民开源核账、随时撤换”正式写入最高宪章并立时生效",
         "stanceHint": "把公社铁律铸进现代数字制度·从根子上斩断新官僚复辟链",
+        "demandTier": "city_service",
         "rule": {
           "checkWorkline": "intel_audit_discipline",
           "threshold": 48,
@@ -18274,6 +18476,7 @@
         "id": "B",
         "label": "先在所有大型工厂、枢纽港站与社区医院落实表决并试行“公开听证+任期中期评议”，再向全市行政机关逐步推开",
         "stanceHint": "从劳动者最集中的基层实体先钉死制度·稳步推进减少旧科层剧烈反弹",
+        "demandTier": "city_service",
         "rule": {
           "checkWorkline": "hub_factory_cells",
           "threshold": 46,
@@ -18762,6 +18965,7 @@
         "id": "A",
         "label": "拒绝认罪求饶，把被告席改造成全国政治审判台——逐项亮出医保黑账并同步组织各厂工友有序旁听声援",
         "stanceHint": "法庭变讲台·以被告身份反向审判整个腐败机器",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "political_exposure",
           "threshold": 48,
@@ -18883,6 +19087,11 @@
         "metric": "spontaneity",
         "op": ">=",
         "value": 26
+      },
+      {
+        "metric": "inflationRate",
+        "op": ">=",
+        "value": 55
       }
     ],
     "choices": [
@@ -18995,7 +19204,7 @@
     "cooldownTurns": 9,
     "weight": 22,
     "sourceSender": "总枢纽决战协调组",
-    "summary": "旧议会已经彻底变成瘫痪的废话作坊：外面港口停摆、变电站和冷链仓纷纷挂出工人代表委员会牌子、卫戍连队连夜拒绝领发镇压弹药，议会厅里执政党与中派还在为一份毫无约束力的“国家对话委员会章程”争吵第七轮标点符号。有人劝我们留在议席上继续辩论以防被扣上“破坏宪政”帽子；更有老同志急电提醒：决战转折已至，必须用一份字字千钧的简短声明当众退场，把全部议员直接派进工厂和兵营！",
+    "summary": "多方来信批评旧议会陷入争执：外面港口停摆、变电站和冷链仓纷纷挂出工人代表委员会牌子、卫戍连队连夜拒绝领发镇压弹药，议会厅里执政党与中派还在为一份毫无约束力的“国家对话委员会章程”争吵第七轮标点符号。有人劝我们留在议席上继续辩论以防被扣上“破坏宪政”帽子；更有老同志急电提醒：决战转折已至，必须用一份字字千钧的简短声明当众退场，把全部议员直接派进工厂和兵营！",
     "triggers": [
       {
         "metric": "spontaneity",
@@ -19005,7 +19214,7 @@
       {
         "metric": "bourgeoisChaos",
         "op": ">=",
-        "value": 42
+        "value": 55
       }
     ],
     "requireFlags": [
@@ -19920,6 +20129,11 @@
         "metric": "debtStress",
         "op": ">=",
         "value": 30
+      },
+      {
+        "metric": "capitalFlight",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -20122,7 +20336,7 @@
         "id": "D",
         "label": "发动临街修鞋铺、餐馆老板与楼上租客联手拍摄“空置商铺吃灰实景图”，集体在市政减税公示期提出反对听证意见",
         "stanceHint": "极低风险程序阻击·用满街空铺的铁证卡死地产卡特尔的减税游说算盘",
-        "demandTier": "micro",
+        "demandTier": "community_service",
         "rule": {
           "checkWorkline": "legal_platform",
           "threshold": 36,
@@ -20397,6 +20611,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "cityMaintenance",
+        "op": "<=",
+        "value": 60
       }
     ],
     "choices": [
@@ -20517,6 +20736,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "oldRemnantCounterattack",
+        "op": ">=",
+        "value": 30
       }
     ],
     "requireFlags": [
@@ -20788,6 +21012,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 2
+      },
+      {
+        "metric": "cadreCorruption",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -21247,6 +21476,7 @@
         "id": "C",
         "label": "把三百亿救首富与砍孩子午餐两页预算原文并排贴满校门口、菜市场与车间墙，发动全城家长与工人跨阶层追责",
         "stanceHint": "一针见血的预算对照·用最朴素的账本劈碎财政谎言",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "political_exposure",
           "threshold": 46,
@@ -21395,7 +21625,7 @@
         "id": "D",
         "label": "把“空气树林”卫星坐标与重复抵押林权号整理成开源核查包，交由环保社团和社区业主集体申请听证撤销附加费",
         "stanceHint": "低消耗专业拆穿·借真心环保青年之手砸烂碳汇卡特尔的伪绿招牌",
-        "demandTier": "micro",
+        "demandTier": "community_service",
         "rule": {
           "checkWorkline": "intel_audit_discipline",
           "threshold": 38,
@@ -21996,6 +22226,7 @@
         "id": "B",
         "label": "在公益跑起点和全城医院门口广传“成本几十块、卖你两万八、换层糖衣续专利”对照账单，当众剥下慈善画皮",
         "stanceHint": "辛辣讽刺直刺伪善心脏·一举撕碎巨头公益滤镜",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "political_exposure",
           "threshold": 44,
@@ -22964,6 +23195,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 2
+      },
+      {
+        "metric": "story.wellness_spy_exposed",
+        "op": ">=",
+        "value": 1
       }
     ],
     "requireFlags": [
@@ -23237,14 +23473,14 @@
     "summary": "菜价与房租连年飙升，普通工薪家庭连买盒牛奶都要比价三家。就在这节骨眼上，手握七位数年薪与终身补贴的央行行长，专机飞抵阿尔卑斯雪山豪华温泉度假村出席全球金融论坛。他在壁炉与香槟杯前语重心长地对着连线镜头训诫本国百姓：“普通家庭必须勇敢接受实际生活水平下降，劳动者要展现宏观大局观、主动克制加薪诉求，否则将引爆危险的工资物价螺旋！”",
     "triggers": [
       {
-        "metric": "inflationRate",
-        "op": ">=",
-        "value": 22
-      },
-      {
         "metric": "economicCrisis",
         "op": ">=",
         "value": 28
+      },
+      {
+        "metric": "inflationRate",
+        "op": ">=",
+        "value": 55
       }
     ],
     "choices": [
@@ -23623,7 +23859,7 @@
         "id": "D",
         "label": "在工业园公告栏竖起“塌厂追责第548天倒计时牌”，逐笔公示蓝丝带委员会的香槟茶歇报销与厂主转移机床清单",
         "stanceHint": "极低消耗持续盯防·不陪中派开清谈会，用冷冰冰的天数和账单把假调查钉在耻辱柱上",
-        "demandTier": "micro",
+        "demandTier": "community_service",
         "rule": {
           "checkWorkline": "political_exposure",
           "threshold": 36,
@@ -23815,14 +24051,14 @@
     "summary": "菜篮子价格与房租连续三个月飙升，眼看街头与工厂食堂怨气就要烧穿锅盖。午夜过后，由同一家能源与地产财团控股的三大新闻集团和主流热搜榜却仿佛听见发令枪，齐刷刷撤下全部通胀、裁员和欠薪专题，连播七十二小时“顶流歌星离婚录音与文化阵营互撕”大戏——演播室嘉宾吵得唾沫横飞，连菜场大妈手机弹窗都被顶流八卦塞得密不透风。",
     "triggers": [
       {
-        "metric": "inflationRate",
-        "op": ">=",
-        "value": 22
-      },
-      {
         "metric": "spontaneity",
         "op": ">=",
         "value": 24
+      },
+      {
+        "metric": "inflationRate",
+        "op": ">=",
+        "value": 55
       }
     ],
     "choices": [
@@ -24421,6 +24657,7 @@
         "id": "B",
         "label": "联合高校社团、青年码农与外卖站办起“一杯平价冰美式算薪局”，把工资单、房租账和加班时长晒成全城青年生活实录",
         "stanceHint": "用幽默接地气的线下串联把年轻白领与蓝领的共同怨气聚到一张桌上",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "economic_agitation",
           "threshold": 38,
@@ -24518,6 +24755,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 2
+      },
+      {
+        "metric": "story.blue_ribbon_exposed",
+        "op": ">=",
+        "value": 1
       }
     ],
     "requireFlags": [
@@ -24769,7 +25011,7 @@
         "id": "D",
         "label": "联合民权律所与独立网安研究员向议会司法委员会提交“步态识别误判率与违宪无证盘查技术听证包”，把条例拖进漫长复审",
         "stanceHint": "低消耗技术拖延·用硬核误判实测数据把安防寡头的快车道立法卡死在委员会里",
-        "demandTier": "political_small",
+        "demandTier": "technical",
         "rule": {
           "checkWorkline": "legal_platform",
           "threshold": 38,
@@ -25104,14 +25346,14 @@
     "summary": "房租暴涨叠加城郊大批合租房遭暴力清退的当口，几家头部公关公司接了地产商与市政形象办的大单，一夜之间在短视频平台放出上百位精致网红的探房短片：柔光滤镜配慵懒爵士乐，盛赞没有窗户、转身撞墙的“六平米极简太空舱公寓”是“断舍离先锋生活方式、摆脱物质束缚的精神自由”，视频左下角还不忘挂上九百块一只的折叠香薰灯链接。",
     "triggers": [
       {
-        "metric": "inflationRate",
-        "op": ">=",
-        "value": 24
-      },
-      {
         "metric": "debtStress",
         "op": ">=",
         "value": 32
+      },
+      {
+        "metric": "inflationRate",
+        "op": ">=",
+        "value": 55
       }
     ],
     "choices": [
@@ -25253,6 +25495,7 @@
         "id": "A",
         "label": "连夜把六百页枯燥法条拆成一页“砍谁饭碗、救谁坏账”的红黑对照账，抢在返工首日贴满全城医院、电站与大厂打卡口",
         "stanceHint": "撕开“共克财政时艰”的跨党派遮羞布·趁全民返工炸响反紧缩第一声惊雷",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "political_exposure",
           "threshold": 46,
@@ -25496,7 +25739,7 @@
         "id": "D",
         "label": "动员社区老人、主妇与律协帮手按规划法逐条提出“绿地率、急救半径与无障碍听证复核”，用合法程序把财团拍卖硬生生卡死",
         "stanceHint": "极低风险程序拖延·既不收开发商滑梯残羹也不硬撞保安，用市政规划红线拖垮圈地算盘",
-        "demandTier": "micro",
+        "demandTier": "community_service",
         "rule": {
           "checkWorkline": "legal_platform",
           "threshold": 36,
@@ -25829,6 +26072,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 2
+      },
+      {
+        "metric": "story.treasury_corridor_leaked",
+        "op": ">=",
+        "value": 1
       }
     ],
     "requireFlags": [
@@ -25984,6 +26232,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 2
+      },
+      {
+        "metric": "story.yacht_pact_leaked",
+        "op": ">=",
+        "value": 1
       }
     ],
     "requireFlags": [
@@ -26305,14 +26558,14 @@
     "summary": "眼看各工业区、港口与云机房罢工潮连点成片，内阁与大财团终于撕下自由法治的温情面纱，把一份《关键基建与公共秩序紧急法案》直接推进议会快车道限期四十八小时表决：凡涉及电网、大港、物流、云计算、公交或公立医院的跨厂联合停工，一律剥夺罢工豁免权，组织者按“危害国家经济安全罪”判处重刑，资方无须法院许可即可直接开除并冻结工会资金！防暴车队与宪兵已在议会大道外列阵待命。",
     "triggers": [
       {
-        "metric": "spontaneity",
-        "op": ">=",
-        "value": 42
-      },
-      {
         "metric": "enemyPanicUnity",
         "op": ">=",
         "value": 36
+      },
+      {
+        "metric": "spontaneity",
+        "op": ">=",
+        "value": 55
       }
     ],
     "requireFlags": [
@@ -27002,7 +27255,7 @@
         "id": "D",
         "label": "协助受损中小配套厂主与熟练技工共同起草《反母公司恶意转移专利与转嫁绿电债》听证卷宗，精准分化中小实业与垄断母公司",
         "stanceHint": "低成本精准统战·既不附和煤电右翼也不替母公司背锅，把受损小厂主拉到反垄断阵线",
-        "demandTier": "micro",
+        "demandTier": "technical",
         "rule": {
           "checkWorkline": "interparty_diplomacy",
           "threshold": 38,
@@ -27327,14 +27580,14 @@
     "summary": "东溟两座工业重镇的城投融资平台因隐性债务集中到期，被上级化债专班紧急冻结一般财政运转账户。通报庄严承诺“坚决守住公开债绝不违约的金融底线”——银行与券商持有的城投债息分文不差准点入账，而当地三千名公交司机、社区公立校代课教师和保洁员已连续四个月分文未发，十多条早高峰线路陆续停摆，车队和校门口却挂起“顾大局讲奉献”横幅。",
     "triggers": [
       {
-        "metric": "debtStress",
-        "op": ">=",
-        "value": 46
-      },
-      {
         "metric": "economicCrisis",
         "op": ">=",
         "value": 22
+      },
+      {
+        "metric": "debtStress",
+        "op": ">=",
+        "value": 55
       }
     ],
     "countryFilter": [
@@ -27755,7 +28008,7 @@
     "cooldownTurns": 8,
     "weight": 20,
     "sourceSender": "维拉尼亚财政与公用事业暗哨",
-    "summary": "主权外汇见底之际，由国际货币机构、境外债主银团与信用评级巨鳄组成的“三驾马车”审查团飞抵维拉尼亚首都五星酒店，当面拍出一纸紧缩最后通牒：内阁必须在三十天内取消居民电价与燃气补贴、将国家电网与城际铁路打包卖给外资财团，否则下笔救命贷款免谈。财政部长擦着冷汗对着镜头宣称：“这是为了保住国家信用、刮骨疗毒。”",
+    "summary": "主权债务偿付引发争议之际，由国际货币机构、境外债主银团与信用评级巨鳄组成的“三驾马车”审查团飞抵维拉尼亚首都五星酒店，当面拍出一纸紧缩最后通牒：内阁必须在三十天内取消居民电价与燃气补贴、将国家电网与城际铁路打包卖给外资财团，否则下笔救命贷款免谈。财政部长擦着冷汗对着镜头宣称：“这是为了保住国家信用、刮骨疗毒。”",
     "triggers": [
       {
         "metric": "debtStress",
@@ -27946,6 +28199,7 @@
         "id": "B",
         "label": "立即在空厂门外架起社区大锅饭、托儿篷与集体讨薪登记站，把上万断粮失业工友稳住并防止滑向无序绝望",
         "stanceHint": "外围互助稳盘·烧经费接住失业潮、把散落女工织成坚实基层网",
+        "demandTier": "city_service",
         "rule": {
           "checkWorkline": "peripheral_mutual_aid",
           "threshold": 44,
@@ -28037,17 +28291,17 @@
     "cooldownTurns": 8,
     "weight": 19,
     "sourceSender": "维拉尼亚央行与商贸监听组",
-    "summary": "本币急剧贬值下，维拉尼亚央行设立“重要民生与设备进口官方平价美元配额”。情报线截获的银行批文却撕开荒诞黑幕：几家本土金融与出口寡头用虚构十倍报价的空壳进口发票，成批按官方低价套走央行美元，转头倒卖黑市或汇入海外私人账户坐赚翻倍暴利；而真正进口面粉、食用油与婴儿奶粉的中小杂货商一美元也批不到，被迫吃进黑市高价汇，超市主食一夜翻倍。",
+    "summary": "进口商报告外汇结算吃紧时，维拉尼亚央行设立“重要民生与设备进口官方平价美元配额”。情报线截获的银行批文却撕开荒诞黑幕：几家本土金融与出口寡头用虚构十倍报价的空壳进口发票，成批按官方低价套走央行美元，转头倒卖黑市或汇入海外私人账户坐赚翻倍暴利；而真正进口面粉、食用油与婴儿奶粉的中小杂货商一美元也批不到，被迫吃进黑市高价汇，超市主食一夜翻倍。",
     "triggers": [
-      {
-        "metric": "capitalFlight",
-        "op": ">=",
-        "value": 24
-      },
       {
         "metric": "inflationRate",
         "op": ">=",
         "value": 24
+      },
+      {
+        "metric": "capitalFlight",
+        "op": ">=",
+        "value": 55
       }
     ],
     "countryFilter": [
@@ -28058,6 +28312,7 @@
         "id": "A",
         "label": "把寡头虚构发票套汇的海关提单与央行审批编号全城公开，联合中小粮油商与主妇工人要求冻结寡头外汇实行民生直供",
         "stanceHint": "把通货膨胀真凶钉在耻辱柱上·借反买办套利促成工农与中小商户同盟",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "political_exposure",
           "threshold": 48,
@@ -28478,6 +28733,7 @@
         "id": "A",
         "label": "尊重普通信众朴素信仰绝不羞辱教义，连夜腾出互助点接住被驱逐家庭，同时把“驱逐令与精品广场招商图”贴满老街市集",
         "stanceHint": "严格区分虔诚穷人与寄生教产资本·用雪中送炭配铁账撕碎伪善面具",
+        "demandTier": "community_service",
         "rule": {
           "checkWorkline": "peripheral_mutual_aid",
           "threshold": 46,
@@ -29471,14 +29727,14 @@
     "summary": "十二座主力工厂委员会与全城公交、地铁乘务支部联合挂出“全城劳动者协调委员会”牌子，现场签发通勤保供与片区护厂公章，市民遇事干脆越过市政热线直奔联席委。内阁连夜召开紧急吹风会，威胁天亮前颁布紧急接管令强行解散协调会并冻结全部联名账户。",
     "triggers": [
       {
-        "metric": "spontaneity",
-        "op": ">=",
-        "value": 52
-      },
-      {
         "metric": "bourgeoisChaos",
         "op": ">=",
         "value": 42
+      },
+      {
+        "metric": "spontaneity",
+        "op": ">=",
+        "value": 55
       }
     ],
     "choices": [
@@ -29738,14 +29994,14 @@
     "summary": "午夜首都机场上演荒诞一幕：四十多架寡头私人公务机把滑行道堵成铁龙争抢起飞时刻，贵宾通道挤满拎着加密硬盘、金条和外籍护照的财团高管与部长亲属；与此同时，大额跨境清算网关警报狂响，数百亿本该兜底社保、医保与电厂燃料的专项资金正借离岸壳公司疯狂冲关出境！",
     "triggers": [
       {
-        "metric": "capitalFlight",
-        "op": ">=",
-        "value": 42
-      },
-      {
         "metric": "bourgeoisChaos",
         "op": ">=",
         "value": 38
+      },
+      {
+        "metric": "capitalFlight",
+        "op": ">=",
+        "value": 55
       }
     ],
     "choices": [
@@ -30007,17 +30263,17 @@
     "cooldownTurns": 8,
     "weight": 22,
     "sourceSender": "工业区通信与网格技术组",
-    "summary": "全城政治总罢工进入最后倒计时，三大电信运营商与云平台老总却同内政部签下紧急协定：只要明晨重点厂区拉闸停产，当局便立刻切断全市移动基站、封死主流社交群组与云端协同文档，用彻底信息黑箱逼各区孤军崩溃。车间里已有年轻工人犯嘀咕：“手机一变砖，咱们连隔壁厂动没动手都不知道！”",
+    "summary": "数个行业正在讨论联合停工，是否会扩大到全城仍未定，三大电信运营商与云平台老总却同内政部签下紧急协定：只要明晨重点厂区拉闸停产，当局便立刻切断全市移动基站、封死主流社交群组与云端协同文档，用彻底信息黑箱逼各区孤军崩溃。车间里已有年轻工人犯嘀咕：“手机一变砖，咱们连隔壁厂动没动手都不知道！”",
     "triggers": [
-      {
-        "metric": "spontaneity",
-        "op": ">=",
-        "value": 48
-      },
       {
         "metric": "enemyPanicUnity",
         "op": ">=",
         "value": 44
+      },
+      {
+        "metric": "spontaneity",
+        "op": ">=",
+        "value": 55
       }
     ],
     "choices": [
@@ -30539,7 +30795,7 @@
       {
         "metric": "cityMaintenance",
         "op": "<=",
-        "value": 82
+        "value": 55
       }
     ],
     "choices": [
@@ -30913,6 +31169,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "cadreCorruption",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -30920,6 +31181,7 @@
         "id": "A",
         "label": "全力护航基层公开罢免表决，拆掉小食堂门禁、当众撤换涉事委员并由原选区补选，全区公职配房与薪金彻底晒账",
         "stanceHint": "把“随时可撤换”从条文落成真刀·斩断新特权萌芽",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "intel_audit_discipline",
           "threshold": 46,
@@ -30948,6 +31210,7 @@
         "id": "B",
         "label": "顺势在全城铺开非党市民评议轮值制，规定各区食堂账目与公租房摇号须由社区和车间代表共同锁钥监票",
         "stanceHint": "把个案问责拓展成全城外围监督网·堵死暗箱复燃空间",
+        "demandTier": "city_service",
         "rule": {
           "checkWorkline": "peripheral_mutual_aid",
           "threshold": 46,
@@ -31157,6 +31420,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "cityMaintenance",
+        "op": "<=",
+        "value": 60
       }
     ],
     "choices": [
@@ -31280,6 +31548,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "oldRemnantCounterattack",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -31524,6 +31797,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "cityMaintenance",
+        "op": "<=",
+        "value": 70
       }
     ],
     "choices": [
@@ -31608,7 +31886,7 @@
         "id": "D",
         "label": "在每个菜市与商业街口设立晨间平价兑换公示牌，派社区财务联络员现场替早点铺和修鞋摊即时结算新券面粉与五金货款",
         "stanceHint": "低耗精准稳市井·不用大水漫灌也不搞强迫开门，靠现场即时兑货让个体摊主亲眼见底气",
-        "demandTier": "micro",
+        "demandTier": "city_service",
         "rule": {
           "checkWorkline": "intel_audit_discipline",
           "threshold": 38,
@@ -31930,6 +32208,7 @@
         "id": "B",
         "label": "由各厂技工代表与留用财务专家联席核算优先项，先压实电网、冷链、供暖和公交专款并留足应急池，再按季晒账稳步扩福利",
         "stanceHint": "量入为出配透明核算·手脑共治守住财政底盘与民生大盘",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "specialist_oversight",
           "threshold": 46,
@@ -32031,6 +32310,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "legalPresence",
+        "op": ">=",
+        "value": 25
       }
     ],
     "choices": [
@@ -32277,6 +32561,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "fiscalDeficit",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -32400,6 +32689,11 @@
         "metric": "economicCrisis",
         "op": ">=",
         "value": 14
+      },
+      {
+        "metric": "inflationRate",
+        "op": ">=",
+        "value": 55
       }
     ],
     "choices": [
@@ -32519,6 +32813,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "inflationRate",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -32646,6 +32945,7 @@
         "id": "A",
         "label": "联合同遭绞杀的左翼小资民主派与独立工团代表召开跨区听证，用畸形选区切分图向全民扒光“算术民主”骗局",
         "stanceHint": "利用敌营挤压拉宽反寡头阵线·用直观地图撕破选举体面",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "interparty_diplomacy",
           "threshold": 42,
@@ -32759,6 +33059,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 2
+      },
+      {
+        "metric": "legalPresence",
+        "op": ">=",
+        "value": 25
       }
     ],
     "choices": [
@@ -32820,6 +33125,7 @@
         "id": "C",
         "label": "直接甩开官办委员会，发动各厂工友自建平行公开调查团，抢先把欠薪与工伤卷宗投影到议会外墙",
         "stanceHint": "另起炉灶正面硬刚·气势凌厉但极其考验揭露与群众底座",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "political_exposure",
           "threshold": 46,
@@ -32916,6 +33222,7 @@
         "id": "B",
         "label": "迎着爱国大棒正面投票否决，并顺手曝光中派后台“延迟三年换赞成”的羞耻交易，发动全城反军备反延退联名",
         "stanceHint": "反帝国主义必反机会主义·一箭双雕钉死寡头与中派双簧",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "political_exposure",
           "threshold": 40,
@@ -33008,6 +33315,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "legalPresence",
+        "op": ">=",
+        "value": 25
       }
     ],
     "choices": [
@@ -33088,7 +33400,7 @@
         "id": "D",
         "label": "暂不签任何合并金库或禁罢工条约，只就“房租封顶与整治警暴”两项议题发出逐案联合听证倡议，先看对方敢不敢真向房东财团动刀",
         "stanceHint": "低成本试金石策略·既不关门骂人也不融化原则，用具体民生议案现场检验小资民主派成色",
-        "demandTier": "micro",
+        "demandTier": "political_small",
         "rule": {
           "checkWorkline": "interparty_diplomacy",
           "threshold": 36,
@@ -33126,6 +33438,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 2
+      },
+      {
+        "metric": "fiscalDeficit",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -33133,6 +33450,7 @@
         "id": "A",
         "label": "严守信仰自由绝不攻击普通信众，却把教区信托控股高价私营药企、外包后砍掉免费产科床位的密约贴满全城与乡村",
         "stanceHint": "遵循列宁宗教策略·团结信教劳动者、精准打击上层教权与资本合流",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "political_exposure",
           "threshold": 42,
@@ -33244,6 +33562,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 2
+      },
+      {
+        "metric": "parliamentaryArenaHeat",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -33278,6 +33601,7 @@
         "id": "B",
         "label": "拉拢独立程序员、记者协会与自由职业白领召开技术听证，甩出内政部向数据贩子高价采购监控工具的合同清单",
         "stanceHint": "借技术铁证扩大反监控同盟·撕破“数据合规”的法治画皮",
+        "demandTier": "technical",
         "rule": {
           "checkWorkline": "political_exposure",
           "threshold": 42,
@@ -33363,12 +33687,22 @@
     "cooldownTurns": 5,
     "weight": 19,
     "sourceSender": "议会走廊快报组",
-    "summary": "物价失控与国企贪腐引爆全城公愤，反对党团联合提起对现内阁的不信任动议，眼看只差区区七票便能把财阀内阁拉下马！表决前夜却传来急报：白天在广场拍桌怒骂内阁的温和“中派”社民党高层，刚刚被财政部私下许诺保住其工联会基金的免税额度，准备明早记名表决时集体“突发急性肠胃炎”缺席放水，暗保内阁惊险过关！",
+    "summary": "物价失控已引发多地抗议，几家国企的账目也引起争议，具体事项仍待审计，反对党团联合提起对现内阁的不信任动议，眼看只差区区七票便能把财阀内阁拉下马！表决前夜却传来急报：白天在广场拍桌怒骂内阁的温和“中派”社民党高层，刚刚被财政部私下许诺保住其工联会基金的免税额度，准备明早记名表决时集体“突发急性肠胃炎”缺席放水，暗保内阁惊险过关！",
     "triggers": [
       {
         "metric": "bourgeoisChaos",
         "op": ">=",
         "value": 14
+      },
+      {
+        "metric": "inflationRate",
+        "op": ">=",
+        "value": 75
+      },
+      {
+        "metric": "spontaneity",
+        "op": ">=",
+        "value": 55
       }
     ],
     "choices": [
@@ -33613,6 +33947,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 2
+      },
+      {
+        "metric": "fiscalDeficit",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -33730,6 +34069,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "parliamentaryArenaHeat",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -33983,6 +34327,7 @@
         "id": "A",
         "label": "鲜明亮出“彻底取消商业秘密、向全体纳税劳动者公开每笔采购与债务合同”纲领，抢先把工业城已泄出的天价采购单贴满广场",
         "stanceHint": "遵循《大难临头，出路何在？》铁律·撕开商业秘密这张最大腐败遮羞布",
+        "demandTier": "community_service",
         "rule": {
           "checkWorkline": "political_exposure",
           "threshold": 42,
@@ -34100,9 +34445,14 @@
         "value": 24
       },
       {
+        "metric": "economicCrisis",
+        "op": ">=",
+        "value": 55
+      },
+      {
         "metric": "spontaneity",
         "op": ">=",
-        "value": 26
+        "value": 55
       }
     ],
     "choices": [
@@ -34428,6 +34778,7 @@
         "id": "C",
         "label": "联合同样被扫地出门的左翼小资民主派与觉醒基层议员，在工业区广场与各厂同步召开“人民公开听证大会”",
         "stanceHint": "利用执政阵营撕裂扩大反独裁战线·把内阁行政专制钉成众矢之的",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "interparty_diplomacy",
           "threshold": 46,
@@ -34495,6 +34846,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 2
+      },
+      {
+        "metric": "surveillanceHeat",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -34732,6 +35088,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 2
+      },
+      {
+        "metric": "fiscalDeficit",
+        "op": ">=",
+        "value": 40
       }
     ],
     "choices": [
@@ -35594,6 +35955,7 @@
         "id": "B",
         "label": "马上请来同情劳工的公益注册会计师与街坊媒体赶到门前全程录像围观，把“财团逃税百亿不管、专抄街角科普小书店”演成全城公关反杀",
         "stanceHint": "以公开透明反将查税一军·借市民围观压住便衣越界搜查",
+        "demandTier": "community_service",
         "rule": {
           "checkWorkline": "legal_platform",
           "threshold": 44,
@@ -35681,6 +36043,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 2
+      },
+      {
+        "metric": "surveillanceHeat",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -36291,6 +36658,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 2
+      },
+      {
+        "metric": "peripheralCoverage",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -36409,6 +36781,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 2
+      },
+      {
+        "metric": "leakBetrayalRisk",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -36527,6 +36904,11 @@
         "metric": "economicCrisis",
         "op": ">=",
         "value": 18
+      },
+      {
+        "metric": "inflationRate",
+        "op": ">=",
+        "value": 55
       }
     ],
     "choices": [
@@ -36650,6 +37032,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "peripheralCoverage",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -36769,6 +37156,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 3
+      },
+      {
+        "metric": "peripheralCoverage",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -37010,6 +37402,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "specialistUsability",
+        "op": "<=",
+        "value": 65
       }
     ],
     "choices": [
@@ -37138,6 +37535,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "cadreCorruption",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -37170,6 +37572,7 @@
         "id": "B",
         "label": "绝不护短！严格按巴黎公社原则召开全区公开罢免与退赃大会，当众摘帽撤职、追回特权物资并全城晒账",
         "stanceHint": "动真格立下防腐铁碑·让每个掌权干部都真切感到群众随时能撤掉自己",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "intel_audit_discipline",
           "threshold": 46,
@@ -37196,6 +37599,7 @@
         "id": "C",
         "label": "不仅公开罢免该主管，更借此把全城十二座保供仓库一律接入“社区主妇代表+装卸工双随机巡查”透明台账",
         "stanceHint": "化个案丑闻为全城防蛀制度·既清贪官又把物资生命线焊死在阳光下",
+        "demandTier": "city_service",
         "rule": {
           "checkWorkline": "city_supply_defense",
           "threshold": 48,
@@ -37260,6 +37664,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "cityMaintenance",
+        "op": "<=",
+        "value": 60
       }
     ],
     "choices": [
@@ -37384,6 +37793,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "postWinRelaxation",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -39256,6 +39670,7 @@
         "id": "A",
         "label": "立即开放应急互助基金、邻里房租托底与社区课后热饭堂，兜住受连坐家庭的房贷宽限与孩子学费，并把“跨部门联合惩戒函”印成海报贴满全城社区与校园！",
         "stanceHint": "用实打实的阶级互助接住每个颤抖的家·把连坐丑闻变成全民公愤",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "peripheral_mutual_aid",
           "threshold": 44,
@@ -40355,6 +40770,7 @@
         "id": "B",
         "label": "联合公益律师协会、法学院师生与反垄断记者起底网红律师团天价代理费来源，动员全城志愿律师免费分摊应诉并声讨恶意滥诉",
         "stanceHint": "以法界与白领统战反围剿商业打手·把财团围猎变成法治公信崩塌秀",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "interparty_diplomacy",
           "threshold": 42,
@@ -40603,6 +41019,7 @@
         "id": "A",
         "label": "把五名骨干提前托人带出的《法庭最后陈述》原稿印遍全国工厂、高校与海外工会，同步曝光“剥夺阅卷权+官派律师替法庭唱赞歌”密审闹剧，发动有纪律的法院外静默守夜！",
         "stanceHint": "把秘密反恐法庭变成审判统治者的公开讲台·让五位战友的声音震彻全城车间",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "political_exposure",
           "threshold": 46,
@@ -41404,6 +41821,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 2
+      },
+      {
+        "metric": "spontaneity",
+        "op": ">=",
+        "value": 55
       }
     ],
     "choices": [
@@ -41438,6 +41860,7 @@
         "id": "B",
         "label": "当场退席抵制这场拖延木偶戏，四十八小时内联合受伤工人、急诊护士与泄露无线电录音的基层警员召开全城露天“人民真相公审听证会”！",
         "stanceHint": "不陪老爷在空调房里扯十八个月皮·把真相裁判权直接夺回工人与市民自己手里",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "political_exposure",
           "threshold": 44,
@@ -41570,6 +41993,7 @@
         "id": "B",
         "label": "直接动员全市自来水厂泵站、管网维修班与公立医院医护骨干发表联合声明，宣布拒绝配合私募财团清产移交，并公开曝光十余名投赞成票议员家属的医疗基金持股名单！",
         "stanceHint": "把公共基础设施握在劳动者手里·让资本就算买下公章也接不走一根水管一张病床",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "hub_factory_cells",
           "threshold": 44,
@@ -41806,6 +42230,7 @@
         "id": "A",
         "label": "手举倒闭工厂血泪欠薪条与破产前夜发出的千万“高管留任奖”凭证冲上议会与全城工业区算总账，发起“工伤欠薪排第一、银行食利排最后”全民风暴！",
         "stanceHint": "用最直白的饭碗算账戳穿“市场顺位”掠夺本质·把破产法辩论燃成工人与小包工头共同怒潮",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "economic_agitation",
           "threshold": 40,
@@ -41938,6 +42363,7 @@
         "id": "A",
         "label": "绝不下跪、绝不交一分屈辱罚金！趁议会切麦前的最后九十秒把最要命的寡头黑账原件一口气吼进全国直播，随后带着被封杀的讲稿走进各大工厂大门与街头继续讲！",
         "stanceHint": "宁失资产阶级议会麦克风也不折革命脊梁·把禁言封口变成全城传颂的战斗檄文",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "political_exposure",
           "threshold": 44,
@@ -42369,6 +42795,7 @@
         "id": "B",
         "label": "趁全国怨声沸腾，迅速在工业区、写字楼外与城乡结合部搭起“保养老、护工伤”跨代联防大会，把濒临超龄的老工人、被透支的年轻白领和无社保进城农工拧成一股绳！",
         "stanceHint": "抓住最能打通老中青与城乡痛点的共同议题·把国会辩论转化为遍地开花的基层组织网络",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "peripheral_mutual_aid",
           "threshold": 42,
@@ -42462,14 +42889,14 @@
     "summary": "钢铁总厂罢工委员长在审讯室“突发心梗”身亡，家属掀开白布看见满身电击淤伤，消息如野火瞬间点燃整条工业带。清晨六点，十万名穿蓝色工装的钢铁、港口与物流工人自发佩戴白花，沉默护送灵车穿过主干道，誓要经过市政广场。高架桥下，内政部连夜架起三道刀片铁丝网，百余名全副武装的机动特警与水炮车横列路口，喇叭反复威胁“五分钟内不散即以冲击要害论处”。人群前排已有年轻人捡起路边砖块，空气绷得像随时崩断的钢缆！",
     "triggers": [
       {
-        "metric": "spontaneity",
-        "op": ">=",
-        "value": 36
-      },
-      {
         "metric": "enemyPanicUnity",
         "op": ">=",
         "value": 28
+      },
+      {
+        "metric": "spontaneity",
+        "op": ">=",
+        "value": 55
       }
     ],
     "choices": [
@@ -42873,6 +43300,11 @@
         "metric": "economicCrisis",
         "op": ">=",
         "value": 20
+      },
+      {
+        "metric": "spontaneity",
+        "op": ">=",
+        "value": 55
       }
     ],
     "choices": [
@@ -42909,6 +43341,7 @@
         "id": "B",
         "label": "趁惨案余痛直插城郊上百家轻工代工厂，组织女工联手逐厂排查焊死逃生门、拒绝锁门加班并成立跨厂安全纠察互助网",
         "stanceHint": "化悲痛为组织防线·把“保命开铁门”变成点燃整片轻工带的硬抓手",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "hub_factory_cells",
           "threshold": 44,
@@ -42935,6 +43368,7 @@
         "id": "C",
         "label": "只组织一场全城蜡烛祈福与慈善募捐夜，把精力全部放在呼吁“严惩这名无良私企老板个人”",
         "stanceHint": "道德哀悼替代阶级追责·杀一只替罪羊老板，保住整条血汗外包链",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "peripheral_mutual_aid",
           "threshold": 36,
@@ -43134,14 +43568,14 @@
     "summary": "北郊煤矿透水血案遇难矿工尸骨未寒，内政部却把讨要说法的矿工家属定性为“聚众闹事”连夜驱离。次日早高峰七点整，震惊全城的一幕毫无征兆地发生了：全市六条地铁主干线与四十余条公交线路的司机集体把列车和巴士整齐停靠在站台与停车场，拉好手刹、挂上黑纱，既不喊口号也不堵路口，发起一场震耳欲聋的“无预告沉默停运”！金融城写字楼瞬间空了一半，官媒立刻怒斥司机“绑架无辜通勤市民”，企图煽动迟到白领痛骂交通工人！",
     "triggers": [
       {
-        "metric": "spontaneity",
-        "op": ">=",
-        "value": 32
-      },
-      {
         "metric": "economicCrisis",
         "op": ">=",
         "value": 28
+      },
+      {
+        "metric": "spontaneity",
+        "op": ">=",
+        "value": 55
       }
     ],
     "choices": [
@@ -43542,6 +43976,11 @@
         "metric": "debtStress",
         "op": ">=",
         "value": 36
+      },
+      {
+        "metric": "spontaneity",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -45317,14 +45756,19 @@
     "summary": "全城动荡达到沸点，内政部连夜下令启用云算中心的集群算力，准备对全城通信基站实施精准封网并冻结罢工工人的电子钱包。机房内部支部紧急来电：云端总部已启动远程清库脚本，但只要拉下物理外网闸刀并接管本地调度台，整座算力中心就能反过来服务于劳动者代表委员会！",
     "triggers": [
       {
-        "metric": "spontaneity",
-        "op": ">=",
-        "value": 50
-      },
-      {
         "metric": "bourgeoisChaos",
         "op": ">=",
         "value": 40
+      },
+      {
+        "metric": "economicCrisis",
+        "op": ">=",
+        "value": 55
+      },
+      {
+        "metric": "spontaneity",
+        "op": ">=",
+        "value": 55
       }
     ],
     "requireFlags": [
@@ -45470,7 +45914,7 @@
       {
         "metric": "debtStress",
         "op": ">=",
-        "value": 24
+        "value": 30
       }
     ],
     "choices": [
@@ -45654,7 +46098,7 @@
         "id": "B",
         "label": "派律师团与同情议员在听证会上死磕修正案，要求改扣大股东与高管分红",
         "stanceHint": "议会合法斗争·高消耗抢占舆论高地并暴露权贵护短嘴脸",
-        "demandTier": "political_big",
+        "demandTier": "political_small",
         "rule": {
           "checkWorkline": "legal_platform",
           "threshold": 50,
@@ -46674,7 +47118,7 @@
         "id": "B",
         "label": "走进议会听证会现场提出“取消全部豁免+工人代表进厂核查”硬核修正案",
         "stanceHint": "借合法讲台进攻·逼中派在亿万观众面前亲手投下反对票",
-        "demandTier": "political_big",
+        "demandTier": "political_small",
         "rule": {
           "checkWorkline": "legal_platform",
           "threshold": 48,
@@ -47500,7 +47944,7 @@
   },
   {
     "id": "EV_P6_P1_19",
-    "title": "戒严令下达瞬间：广场封锁线的枪口朝向",
+    "title": "局部管制与紧急议案：全国是否戒严仍待核实",
     "phase": 1,
     "minAct": 3,
     "maxAct": 3,
@@ -47509,7 +47953,7 @@
     "cooldownTurns": 9,
     "weight": 22,
     "sourceSender": "前线兵运指挥组",
-    "summary": "总危机彻底爆发，总统签署紧急戒严令，命令卫戍团连夜开赴市中心广场驱散集结的数万罢工工人。黑压压的运兵车停在路障前百米处，扩音器里师长嘶吼着下达装弹指令，前排年轻士兵的手却在发抖——对面人群里站着和他们父兄一模一样的工装身影。历史就在这三分钟里分岔！",
+    "summary": "议员来信称，广场周边已实行临时管制，现场职工和当班人员对这项命令有争议。是否扩大为全国戒严，内阁仍在讨论；尚未发布相应的全国公报。",
     "triggers": [
       {
         "metric": "spontaneity",
@@ -47520,6 +47964,11 @@
         "metric": "bourgeoisChaos",
         "op": ">=",
         "value": 42
+      },
+      {
+        "metric": "coupClock",
+        "op": ">=",
+        "value": 55
       }
     ],
     "requireFlags": [
@@ -47766,7 +48215,7 @@
         "id": "D",
         "label": "向农业部与议会提交反垄断听证申请，要求彻查农资贷变相兼并耕地",
         "stanceHint": "合法渠道牵制·在体制内留档取证但难解春耕远火",
-        "demandTier": "political_small",
+        "demandTier": "micro",
         "rule": {
           "checkWorkline": "legal_platform",
           "threshold": 38,
@@ -47960,7 +48409,7 @@
       {
         "metric": "inflationRate",
         "op": ">=",
-        "value": 24
+        "value": 55
       }
     ],
     "requireFlags": [
@@ -48896,7 +49345,7 @@
         "id": "D",
         "label": "趁机扩大社区互助义诊与平价常用药团购站，用群众自我服务对冲看病难",
         "stanceHint": "扎根民生办实事·把焦头烂额的病患家庭凝聚到互助网络周围",
-        "demandTier": "field_normal",
+        "demandTier": "community_service",
         "rule": {
           "checkWorkline": "peripheral_mutual_aid",
           "threshold": 44,
@@ -49053,6 +49502,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "cityMaintenance",
+        "op": "<=",
+        "value": 60
       }
     ],
     "choices": [
@@ -49527,7 +49981,7 @@
         "id": "B",
         "label": "采取分片区逐站稳步并网策略，每接通一片就组织社区代表现场核算电价并公开账本",
         "stanceHint": "低耗稳扎稳打·宁慢三天不冒全城黑灯风险，顺带赢下民心",
-        "demandTier": "micro",
+        "demandTier": "city_service",
         "rule": {
           "checkWorkline": "city_supply_defense",
           "threshold": 44,
@@ -49631,6 +50085,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "cadreCorruption",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -49774,6 +50233,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "story.p6_p2_open_audit",
+        "op": ">=",
+        "value": 1
       }
     ],
     "requireFlags": [
@@ -49843,7 +50307,7 @@
         "id": "C",
         "label": "把此案搬上工人代表听证会公开辩论，由全区职工现场投票决定科长与副主任去留",
         "stanceHint": "人民公审官僚反扑·把监督权直接交还到劳动者手里",
-        "demandTier": "political_big",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "political_exposure",
           "threshold": 48,
@@ -50215,6 +50679,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "cityMaintenance",
+        "op": "<=",
+        "value": 60
       }
     ],
     "choices": [
@@ -50353,6 +50822,11 @@
     "triggers": [
       {
         "metric": "turn",
+        "op": ">=",
+        "value": 1
+      },
+      {
+        "metric": "story.p6_p2_intl_corridor",
         "op": ">=",
         "value": 1
       }
@@ -50497,6 +50971,11 @@
     "triggers": [
       {
         "metric": "turn",
+        "op": ">=",
+        "value": 1
+      },
+      {
+        "metric": "story.p6_p2_intl_smuggle_trap",
         "op": ">=",
         "value": 1
       }
@@ -50789,6 +51268,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "cityMaintenance",
+        "op": "<=",
+        "value": 60
       }
     ],
     "choices": [
@@ -51222,6 +51706,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "oldRemnantCounterattack",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -51364,6 +51853,11 @@
     "triggers": [
       {
         "metric": "turn",
+        "op": ">=",
+        "value": 1
+      },
+      {
+        "metric": "story.p6_p2_transparent_ledger",
         "op": ">=",
         "value": 1
       }
@@ -51660,6 +52154,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "cityMaintenance",
+        "op": "<=",
+        "value": 60
       }
     ],
     "choices": [
@@ -51781,6 +52280,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "oldRemnantCounterattack",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -51901,6 +52405,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "cityMaintenance",
+        "op": "<=",
+        "value": 70
       }
     ],
     "choices": [
@@ -52020,6 +52529,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "newLaborDiscipline",
+        "op": "<=",
+        "value": 70
       }
     ],
     "choices": [
@@ -52139,6 +52653,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "newLaborDiscipline",
+        "op": "<=",
+        "value": 70
       }
     ],
     "choices": [
@@ -52259,8 +52778,8 @@
     "triggers": [
       {
         "metric": "consolidationTurnsSurvived",
-        "op": ">=",
-        "value": 2
+        "op": "==",
+        "value": 12
       }
     ],
     "choices": [
@@ -52268,7 +52787,7 @@
         "id": "A",
         "label": "毅然取消奢华庆典，召开全城直播的“成绩黑账双晒与现场质询大会”，把省下的庆典经费全投给医院与冬暖",
         "stanceHint": "无产阶级政权的真底气·不怕晒短板才配称人民公仆",
-        "demandTier": "political_big",
+        "demandTier": "public_forum",
         "rule": {
           "checkWorkline": "political_exposure",
           "threshold": 48,
@@ -52957,7 +53476,7 @@
       {
         "metric": "debtStress",
         "op": ">=",
-        "value": 35
+        "value": 55
       }
     ],
     "countryFilter": [
@@ -53252,6 +53771,11 @@
         "metric": "economicCrisis",
         "op": ">=",
         "value": 16
+      },
+      {
+        "metric": "fiscalDeficit",
+        "op": ">=",
+        "value": 30
       }
     ],
     "requireFlags": [
@@ -54117,6 +54641,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 2
+      },
+      {
+        "metric": "fatigue",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -54550,6 +55079,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 2
+      },
+      {
+        "metric": "story.v9_a12_rent_clash_active",
+        "op": ">=",
+        "value": 1
       }
     ],
     "requireFlags": [
@@ -54840,6 +55374,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 2
+      },
+      {
+        "metric": "surveillanceHeat",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -55875,9 +56414,14 @@
         "value": 42
       },
       {
+        "metric": "capitalFlight",
+        "op": ">=",
+        "value": 55
+      },
+      {
         "metric": "debtStress",
         "op": ">=",
-        "value": 36
+        "value": 55
       }
     ],
     "countryFilter": [
@@ -56011,6 +56555,11 @@
         "metric": "spontaneity",
         "op": ">=",
         "value": 34
+      },
+      {
+        "metric": "capitalFlight",
+        "op": ">=",
+        "value": 30
       }
     ],
     "countryFilter": [
@@ -56142,7 +56691,7 @@
       {
         "metric": "inflationRate",
         "op": ">=",
-        "value": 16
+        "value": 55
       }
     ],
     "choices": [
@@ -56546,7 +57095,7 @@
     "cooldownTurns": 9,
     "weight": 18,
     "sourceSender": "多党统战联络组",
-    "summary": "眼看旧内阁支持率崩盘，议会第二大党“社会改良同盟”党魁连夜发来闭门圆桌邀约，提议联合组建“救亡温和联盟”共进看守内阁，许诺分出劳工副部长与两个地方行政席位——但白纸黑字附带一条硬门槛：我方必须立即解散各厂工人纠察队，将基层防卫权全权移交“中立治安委员会”。",
+    "summary": "在野党声称旧内阁已失去支持，但没有独立民调佐证，议会第二大党“社会改良同盟”党魁连夜发来闭门圆桌邀约，提议联合组建“救亡温和联盟”共进看守内阁，许诺分出劳工副部长与两个地方行政席位——但白纸黑字附带一条硬门槛：我方必须立即解散各厂工人纠察队，将基层防卫权全权移交“中立治安委员会”。",
     "triggers": [
       {
         "metric": "bourgeoisChaos",
@@ -56711,6 +57260,11 @@
         "metric": "spontaneity",
         "op": ">=",
         "value": 34
+      },
+      {
+        "metric": "inflationRate",
+        "op": ">=",
+        "value": 30
       }
     ],
     "countryFilter": [
@@ -56834,17 +57388,17 @@
     "cooldownTurns": 8,
     "weight": 16,
     "sourceSender": "中央组织与纪律委员会",
-    "summary": "危机发酵点燃了全城怒火，过去两个月申请入党与加入外围小组的人数翻了一番。不少区委为了冲人数来者不拒，连几个刚破产的小老板、热衷拍视频博眼球的投机写手甚至来历不明的闲散人员都被仓促拉进核心群，支部的政治水平与守密规矩肉眼可见地滑坡。中央执委会上爆发了激烈路线争论！",
+    "summary": "危机发酵点燃了全城怒火，若干区委报告最近申请入党与加入外围小组的人数上升，全城增幅仍待核实。不少区委为了冲人数来者不拒，连几个刚破产的小老板、热衷拍视频博眼球的投机写手甚至来历不明的闲散人员都被仓促拉进核心群，支部的政治水平与守密规矩肉眼可见地滑坡。中央执委会上爆发了激烈路线争论！",
     "triggers": [
-      {
-        "metric": "spontaneity",
-        "op": ">=",
-        "value": 36
-      },
       {
         "metric": "economicCrisis",
         "op": ">=",
         "value": 38
+      },
+      {
+        "metric": "spontaneity",
+        "op": ">=",
+        "value": 55
       }
     ],
     "choices": [
@@ -57227,14 +57781,14 @@
         "value": 3
       },
       {
-        "metric": "spontaneity",
-        "op": ">=",
-        "value": 48
-      },
-      {
         "metric": "bourgeoisChaos",
         "op": ">=",
         "value": 45
+      },
+      {
+        "metric": "spontaneity",
+        "op": ">=",
+        "value": 55
       }
     ],
     "choices": [
@@ -57390,6 +57944,16 @@
         "metric": "economicCrisis",
         "op": ">=",
         "value": 54
+      },
+      {
+        "metric": "inflationRate",
+        "op": ">=",
+        "value": 75
+      },
+      {
+        "metric": "capitalFlight",
+        "op": ">=",
+        "value": 55
       }
     ],
     "choices": [
@@ -58200,7 +58764,7 @@
       {
         "metric": "bourgeoisChaos",
         "op": ">=",
-        "value": 46
+        "value": 55
       }
     ],
     "requireFlags": [
@@ -58521,6 +59085,11 @@
         "metric": "bourgeoisChaos",
         "op": ">=",
         "value": 45
+      },
+      {
+        "metric": "capitalFlight",
+        "op": ">=",
+        "value": 55
       }
     ],
     "choices": [
@@ -58663,7 +59232,7 @@
     "cooldownTurns": 6,
     "weight": 20,
     "sourceSender": "议会走廊急报员",
-    "summary": "面对各大枢纽全面停摆，四分五裂的垂死内阁突然在电视黄金档抛出“看守联合政府”方案与《全国政治大赦法案》：许诺立即释放此前被捕的罢工骨干，并向我方及温和工会让出劳工、福利与邮政三个内阁席位——但国防、内政与财政仍牢牢攥在旧将领与银行家手里，且附加一条铁前提：立刻取消总罢工并解散全部工厂调度委员会。",
+    "summary": "面对来自多个班组的停工报告，各地实际范围仍在核对，四分五裂的垂死内阁突然在电视黄金档抛出“看守联合政府”方案与《全国政治大赦法案》：许诺立即释放此前被捕的罢工骨干，并向我方及温和工会让出劳工、福利与邮政三个内阁席位——但国防、内政与财政仍牢牢攥在旧将领与银行家手里，且附加一条铁前提：立刻取消总罢工并解散全部工厂调度委员会。",
     "triggers": [
       {
         "metric": "act",
@@ -58671,14 +59240,14 @@
         "value": 3
       },
       {
-        "metric": "bourgeoisChaos",
-        "op": ">=",
-        "value": 46
-      },
-      {
         "metric": "spontaneity",
         "op": ">=",
-        "value": 48
+        "value": 55
+      },
+      {
+        "metric": "bourgeoisChaos",
+        "op": ">=",
+        "value": 55
       }
     ],
     "choices": [
@@ -58996,7 +59565,7 @@
       {
         "metric": "spontaneity",
         "op": ">=",
-        "value": 52
+        "value": 55
       }
     ],
     "choices": [
@@ -59474,6 +60043,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "specialistSabotageRisk",
+        "op": ">=",
+        "value": 30
       }
     ],
     "choices": [
@@ -59616,6 +60190,11 @@
     "triggers": [
       {
         "metric": "turn",
+        "op": ">=",
+        "value": 1
+      },
+      {
+        "metric": "story.v9_p2_chem_audit_done",
         "op": ">=",
         "value": 1
       }
@@ -60192,6 +60771,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "cityMaintenance",
+        "op": "<=",
+        "value": 60
       }
     ],
     "choices": [
@@ -60706,6 +61290,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "story.v9_p2_canteen_audit_logged",
+        "op": ">=",
+        "value": 1
       }
     ],
     "requireFlags": [
@@ -61044,7 +61633,7 @@
         "id": "C",
         "label": "在积分账本之外公开增设“急重症与危房坍塌二十四小时急救通道”，由医护代表与工人代表联署复核、事后全城公示明细，兼顾公平与救命效率",
         "stanceHint": "制度刚性与人道弹性结合·既堵死后门又不让危重病人卡在死程序里",
-        "demandTier": "political_small",
+        "demandTier": "city_service",
         "rule": {
           "checkWorkline": "legal_platform",
           "threshold": 46,
@@ -61124,6 +61713,11 @@
         "metric": "turn",
         "op": ">=",
         "value": 1
+      },
+      {
+        "metric": "cityMaintenance",
+        "op": "<=",
+        "value": 60
       }
     ],
     "choices": [
