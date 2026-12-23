@@ -22,8 +22,8 @@ it('全库：非时间前提、非空区间、可计算人力和时长；普遍�
   if(/物价失控|物价脱缰/.test(e.title+e.summary))expect(req[e.id]?.inflationRate,e.id).toBeGreaterThanOrEqual(75);
   for(const c of e.choices){choices++;const v=periodDemand(s,c.demand!,720);expect(Object.values(v).every(n=>Number.isSafeInteger(n)&&n>=0),e.id+'.'+c.id).toBe(true);expect(v.durationHours).toBeGreaterThan(0);}
  }
- expect([events.length,choices]).toEqual([459,1836]);
-});
+ expect([events.length,choices]).toEqual([1759,7036]);
+}, 15000);
 it('七国 × 声明式前提：低于门槛的卡在筛选、前端和旧存档不可见，刚好到线不被误杀',()=>{
  for(const c of listCountries())for(const[id,criteria]of Object.entries(req)){
   const e=events.find(x=>x.id===id)!;
@@ -63,7 +63,7 @@ it('公共听证与单纯递交申请分级，同规模多年存档与新局共�
  const s=createInitialState('middle_income_semi_periphery',1);
  const base=getEventChoiceDemand('EV_P5_PARL_20','C').demand;
  const opening=periodDemand(s,base,720);
- expect(opening).toMatchObject({members:54,helpers:144,professionalStaff:2,durationHours:30});
+ expect(opening).toMatchObject({members:36,helpers:96,professionalStaff:2,durationHours:30});
  s.resources.members=583;const mid=periodDemand(s,base,720);expect(mid.members).toBeGreaterThan(opening.members);
  s.resources.members=6000;expect(periodDemand(s,base,720).members).toBeGreaterThan(mid.members);
  expect(getEventChoiceDemand('EV_U07_SLUM_DEMOLITION','B').demand.members).toBeLessThan(base.members);

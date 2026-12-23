@@ -2,6 +2,9 @@ import { pathToFileURL } from 'node:url';
 import { InvariantError } from '../src/engine/invariants';
 import { MONTH, YEAR, STAGE_HOURS, stepHours } from '../src/engine/simulationClock';
 import { buildActiveEvents } from '../src/engine/translator';
+import { eventCatalog, periodDemand } from '../src/engine/eventDeployment';
+import { responseCost } from '../src/engine/operatingBudget';
+import { computeWorklineEffectiveness } from '../src/engine/stanceSystem';
 class SimulationTimeout extends Error {}
 import {
   activeProfessionals, availableWorkforce, buildClientView, createDefaultOrders, createInitialState,
@@ -157,8 +160,9 @@ export function strategyOrders(state: SimulationState, strategy: Strategy): Turn
   let spareM = limitM, spareH = limitH, spareK = eventStaff;
   const W = s.nationalScale.medianMonthlyIncome;
   const freeCashPool = Math.max(0, s.resources.funds - s.finance.restrictedCash);
-  const cashFloor = (s.phase === 2 ? 15 : s.act >= 3 ? 12 : 32) * W;
-  let spareCash = Math.max(0, Math.floor((freeCashPool - cashFloor) * 0.45));
+  const fixed=s.lastBudget?.monthlyCommitments??12*W;
+  const cashFloor = Math.max(8*W,fixed*(s.phase===2?.55:s.act>=3?.45:1.25));
+  let spareCash = Math.max(0, Math.floor((freeCashPool - cashFloor) * (s.act===3?.12:.36)));
   const urgencyOf = (id:string) => {
     const track=classifyEventTrack(eventById.get(id)!);
     return track==='crackdown'?3:track==='parliament'?2:1;
@@ -181,27 +185,28 @@ export function strategyOrders(state: SimulationState, strategy: Strategy): Turn
       if (card && card.choices.length) {
         const sorted = [...card.choices].sort((a, b) => {
           const score=(c:typeof a)=>{
-            const d=card.responseRequirements!.find(r=>r.choiceId===c.id)!.demand;
+            const {demand:d,estimatedCost}=card.responseRequirements!.find(r=>r.choiceId===c.id)!;
             const shortage=d.members>spareM||d.helpers>spareH||d.professionalStaff>spareK;
-            const cashShort = d.fixedCost > spareCash;
+            const cashShort = (estimatedCost??d.fixedCost) > spareCash;
             // 准备度与偏好合计最多 8 分，不能抵消路线代价与缺员/缺钱代价的差额。
-            return (rankAssessment[c.prepAssessment]??0)*2-Number(isBadRoute(c))*14-Number(shortage)*5-Number(cashShort)*6+
+            return (rankAssessment[c.prepAssessment]??0)*2-Number(isBadRoute(c))*14-Number(shortage)*5-Number(cashShort)*8-
+              (s.turn===1?0:Math.min(3,(estimatedCost??d.fixedCost)/Math.max(W,spareCash)))+
               Number(balanced[name]===c.id)+Number(/独立|核实|公开账|交叉核|揭露|监督|轮值|保障供给/.test(c.label));
           };
           return score(b)-score(a);
         });
         const best = sorted[0];
-        const d = card.responseRequirements!.find(r => r.choiceId === best.id)!.demand;
+        const req = card.responseRequirements!.find(r => r.choiceId === best.id)!;
+        const d=req.demand, cost=req.estimatedCost??d.fixedCost;
         // 极硬核门槛下的财政与兵力克制：严防为接昂贵急件把全党现金花空拖垮脱产津贴；反扑轨道宁可多花也要挡住收网
         const isCrackdown = urgencyOf(id) === 3;
-        const bankruptRisk = freeCashPool < cashFloor + d.fixedCost && d.fixedCost > 1.6 * W && !isCrackdown;
-        const tooExpensive = bankruptRisk || (d.fixedCost > spareCash && d.fixedCost > 2.2 * W && pending.length > 1 && !isCrackdown);
+        const tooExpensive = cost > Math.max(spareCash, isCrackdown ? freeCashPool*.27 : W);
         if (!tooExpensive) {
           pick = best.id;
           spareM = Math.max(0, spareM - d.members);
           spareH = Math.max(0, spareH - d.helpers);
           spareK = Math.max(0, spareK - d.professionalStaff);
-          spareCash = Math.max(0, spareCash - d.fixedCost);
+          spareCash = Math.max(0, spareCash - cost);
         }
       } else {
         pick = balanced[name] ?? 'A';
@@ -221,6 +226,10 @@ export function strategyOrders(state: SimulationState, strategy: Strategy): Turn
     }
   }
 
+  if(strategy==='辩证列宁' && s.turn>3){
+    const load=freeCashPool/Math.max(W,fixed);
+    reserveRatio=Math.max(reserveRatio,load<1?.62:load<3?.47:.3);
+  }
   const reserveMembers = Math.max(Math.floor(avail.members*reserveRatio),limitM-spareM);
   const reserveHelpers = Math.max(Math.floor(avail.helpers*reserveRatio),limitH-spareH);
   o.reserveMembers=reserveMembers; o.reserveHelpers=reserveHelpers;
@@ -235,7 +244,7 @@ export function strategyOrders(state: SimulationState, strategy: Strategy): Turn
     const helpers = i === priority.length - 1 ? remH : Math.min(remH, Math.round((remH / left) * Math.min(1.5, weight)));
     // 每条缺少中央负责人的线先补一名地方骨干，避免余数全压在末位。
     const localStaff = strategy === '辩证列宁'
-      ? Number(i >= activeCentral && remLocal > 0)
+      ? Math.ceil(remLocal / left)
       : Math.floor(remLocal / left);
     o.allocations[id] = {
       cadreAssigned: i < activeCentral,
@@ -287,7 +296,7 @@ export function strategyOrders(state: SimulationState, strategy: Strategy): Turn
 
 const mainCountry: CountryArchetypeId = 'middle_income_semi_periphery';
 
-export function play(strategy: Strategy, seed: number, country: CountryArchetypeId = mainCountry, maxTurns = 280) {
+export function play(strategy: Strategy, seed: number, country: CountryArchetypeId = mainCountry, maxTurns = 280, observe?: (s:V4State)=>void) {
   let s = createInitialState(country, seed);
   const opened = new Map<string,number>();
   while (!s.ending && s.turn <= maxTurns) {
@@ -307,6 +316,7 @@ export function play(strategy: Strategy, seed: number, country: CountryArchetype
       throw new Error(`急件越界 ${country} ${seed} 第${prev}周期`);
     }
     s = stepTurn(s, strategyOrders(s, strategy));
+    observe?.(s);
     if (strategy === '辩证列宁' && s.organization.local.active <= s.organization.centralActive)
       throw new Error('地方专职倒挂 '+country+' '+seed+' T'+prev);
     if ((!s.ending && s.turn !== prev + 1) ||
@@ -325,7 +335,20 @@ export function play(strategy: Strategy, seed: number, country: CountryArchetype
   return s;
 }
 
-function batch(country: CountryArchetypeId, strategy: Strategy, n: number, start: number) {
+function liquidity(s:V4State) {
+  const b=s.lastBudget!;
+  const free=s.resources.funds-s.finance.restrictedCash;
+  const fixed=b.monthlyCommitments;
+  const due=s.finance.obligations.filter(x=>x.dueAtHour<=s.clock.elapsedHours+MONTH).reduce((t,x)=>t+x.amount,0);
+  return {free, runway:+(Math.max(0,free-due)/Math.max(1,fixed)).toFixed(2)};
+}
+function median(values:number[]) {
+  const a=values.sort((x,y)=>x-y);
+  return a.length?+(0.5*(a[Math.floor((a.length-1)/2)]+a[Math.floor(a.length/2)])).toFixed(2):null;
+}
+export function batch(country: CountryArchetypeId, strategy: Strategy, n: number, start: number) {
+  const mid:number[]=[], late:number[]=[], midCash:number[]=[], lateCash:number[]=[];
+  let peakCash=0;
   let centralArrests=0, annualSamples=0, annualInRange=0;
   const annualMembers:number[]=[], annualHelpers:number[]=[];
   const counts = Object.fromEntries(endings.map(id => [id, 0])) as Record<EndingId, number>;
@@ -337,7 +360,12 @@ function batch(country: CountryArchetypeId, strategy: Strategy, n: number, start
   const errors: string[] = [];
   for (let seed = start; seed < start + n; seed++) {
     try {
-      const s = play(strategy, seed, country);
+      const s = play(strategy, seed, country,280,x=>{
+        const {free,runway}=liquidity(x);
+        peakCash=Math.max(peakCash,x.resources.funds);
+        if(x.phase===2){late.push(runway);lateCash.push(free)}
+        else if(x.act===2){mid.push(runway);midCash.push(free)}
+      });
       centralArrests+=s.cadreRoster.filter(c=>c.status==='arrested').length;
       const year=s.history.find(h=>h.elapsedHours===YEAR);
       if(year && year.members!==undefined && year.helpers!==undefined){
@@ -375,6 +403,7 @@ function batch(country: CountryArchetypeId, strategy: Strategy, n: number, start
   return {
     国家: listCountries().find(c => c.id === country)!.codeName,
     策略: strategy,
+    二幕月数:median(mid),重建月数:median(late),二幕自由金:median(midCash),重建自由金:median(lateCash),现金峰值:peakCash,
     局数: n,
     ...counts,
     第三幕: window,
@@ -439,6 +468,7 @@ export function runMonteCarlo(n = 20, start = 1) {
   const main=rows.find(r=>r.国家===countries.find(c=>c.id===mainCountry)!.codeName&&r.策略==='辩证列宁')!;
   const route=summary.find(r=>r.策略==='辩证列宁')!;
   const correct=rows.filter(r=>r.策略==='辩证列宁');
+  console.table(rows.map(({国家,策略,二幕月数,重建月数,二幕自由金,重建自由金,现金峰值})=>({国家,策略,二幕月数,重建月数,二幕自由金,重建自由金,现金峰值})));
   console.log('维拉尼亚第360天',main.年度样本,'局，党员范围',main.一年党员,'帮手范围',main.一年帮手,'两项达标',main.年度达标,
     '七国主线终局中央在押合计',correct.reduce((sum,r)=>sum+r.中央在押,0));
   if(n>=20 && (main.年度样本!==n || main.年度达标/n<.9 || !correct.some(r=>r.中央在押>0)))
@@ -461,6 +491,9 @@ export function traceCountry(country = mainCountry, seed = 1, periods = 13) {
     for (const a of s.enemyOps.recentActions) counters.add(a.id);
     rows.push({
       turn:s.turn, days:s.clock.elapsedHours/24, act:s.act, stage:s.clock.stage,
+      prices:+s.p1.inflationRate!.toFixed(1),...(s.lastBudget?liquidity(s):{}),
+      operating:s.lastBudget?.operatingNet,events:s.lastBudget?.expenses.emergencyResponses,
+      checks:uprisingChecks(s),
       members:s.resources.members, helpers:org.helpers, centralActive:org.centralActive,
       localActive:org.local.active, branchLeaders:org.branchLeaders,
       maxHeat:+Math.max(0,...s.cadreRoster.map(c=>c.exposureHeat)).toFixed(1),
@@ -476,7 +509,25 @@ export function traceCountry(country = mainCountry, seed = 1, periods = 13) {
   return rows;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  if (process.argv.includes('--trace')) {
-    for (const c of listCountries()) console.log(JSON.stringify({country:c.codeName, rows:traceCountry(c.id)}));
+  if(process.argv.includes('--cases')) {
+    const s=createInitialState(mainCountry,1);
+    const c=s.cadreRoster[0];
+    c.specialty='political_exposure'; c.competence=95;
+    for(const local of [1,2,3,4]){
+      const plan={hours:720,reservations:[{id:'political_exposure',hours:720,professionalStaff:1+local,centralIds:[c.id],members:17,newcomers:0,helpers:133}]} as NonNullable<V4State['workforcePlan']>;
+      console.log(local,computeWorklineEffectiveness(s,plan,{political_exposure:1,infrastructure:1}).political_exposure);
+    }
+    s.act=2;s.resources.members=3600;s.organization.helpers=36000;
+    const seen=new Set<string>();
+    for(const e of eventCatalog.values())for(const c of e.choices){
+      if(e.minAct!==1||!c.demandTier||seen.has(c.demandTier))continue;
+      seen.add(c.demandTier);
+      const d=periodDemand(s,c.demand!,720);
+      console.log(c.demandTier,e.id,c.id,d.members,d.helpers,d.professionalStaff,responseCost(d,1));
+    }
+  } else if (process.argv.includes('--trace')) {
+    for (const c of listCountries()) console.log(JSON.stringify({country:c.codeName, rows:traceCountry(c.id,1,24)}));
+  } else if(process.argv.includes('--sample')) {
+    for(const c of listCountries()) console.log(JSON.stringify(batch(c.id,'辩证列宁',Number(process.argv[3]??20),Number(process.argv[4]??1))));
   } else runMonteCarlo();
 }

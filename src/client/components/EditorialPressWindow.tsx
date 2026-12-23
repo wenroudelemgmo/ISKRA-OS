@@ -68,11 +68,11 @@ const CHANNELS: Array<{
 ];
 
 const STAGE_ERA_LABEL: Record<SimulationStage, string> = {
-  act1: '第一幕 · 建网启蒙',
-  act2: '第二幕 · 议会与危机交锋',
-  act3a: '第三幕A · 决断前夜',
-  act3b: '第三幕B · 交接号外',
-  act4: '第四幕 · 建设与监督',
+  act1: '建网启蒙',
+  act2: '议会与危机交锋',
+  act3a: '决断前夜',
+  act3b: '交接号外',
+  act4: '建设与监督',
 };
 
 export const EditorialPressWindow: React.FC<EditorialPressWindowProps> = ({
@@ -314,7 +314,7 @@ export const EditorialPressWindow: React.FC<EditorialPressWindowProps> = ({
             <div className="inset-panel" style={{ marginBottom: 10 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
                 <div style={{ fontWeight: 700, fontSize: 12, color: '#f1f5f9' }}>
-                  一、切换本期形势选题（随阶段推进、敌情反扑与议会交锋动态轮换）
+                  一、本期选题（据最新来报和议会动议拟定）
                 </div>
                 {backlogDrafts.length > 0 && (
                   <button
@@ -325,7 +325,7 @@ export const EditorialPressWindow: React.FC<EditorialPressWindowProps> = ({
                       setShowAllBacklog((v) => !v);
                     }}
                   >
-                    {showAllBacklog ? '仅看本期形势推荐单' : `展开本阶段备选题库 (+${backlogDrafts.length})`}
+                    {showAllBacklog ? '仅看本期推荐稿' : `展开其余备选稿（${backlogDrafts.length} 篇）`}
                   </button>
                 )}
               </div>

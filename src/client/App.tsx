@@ -16,7 +16,7 @@ import {
   compressAllocations,
   createDefaultOrders,
   createInitialState,
-  deserializeState,
+  formatTimeStep,
   isEditorialTopicEligible,
   listCountries,
   pressAgenda,
@@ -28,8 +28,7 @@ import { BootAndBriefing } from '@client/components/BootAndBriefing';
 import { DesktopShell } from '@client/components/DesktopShell';
 import { soundManager } from '@client/audio/soundManager';
 
-const SAVE_STORAGE_KEY = 'iskra_os_saved_state_v4';
-const LEGACY_SAVE_KEY = 'iskra_os_saved_state_v2';
+import { confirmImport, exportRecord, inspectRecord, readRecord, saveRecord, type SaveResult } from './saveRecords';
 
 const ALL_WORKLINES: WorklineId[] = [
   'political_exposure',
@@ -47,11 +46,11 @@ const ALL_WORKLINES: WorklineId[] = [
 ];
 
 const STAGE_TRANSITION_NOTICE: Record<SimulationStage, string> = {
-  act1: '进入第一幕 · 地下筑网与国情摸底（按季推进）',
-  act2: '⚡ 局势升温：进入第二幕 · 危机发酵与多方角逐（按月推进）',
-  act3a: '★ 决战窗口逼近：进入第三幕A（节奏收紧为每 3 日一次，时刻盯紧军警与保密红线）',
-  act3b: '🔥 全党转入第三幕B · 交接之夜（每 6 小时攻坚一班，共 3–5 轮昼夜决断！）',
-  act4: '🚩 权力移交完成：进入第四幕 · 24 个月保供巩固与新秩序建设（按月推进）',
+  act1: '地下筑网与国情摸底',
+  act2: '局势升温 · 危机发酵，多方角逐',
+  act3a: '决断在即 · 留意军警与联络安全',
+  act3b: '交接之夜 · 逐班核对回报',
+  act4: '权力移交完成 · 进入二十四个月保供巩固期',
 };
 
 function emptyAllocations(): Record<WorklineId, WorklineAllocation> {
@@ -194,14 +193,25 @@ export const App: React.FC = () => {
   const [simState, setSimState] = useState<V4State | null>(null);
   const [orders, setOrders] = useState<TurnOrders | null>(null);
   const [hasSavedGame, setHasSavedGame] = useState<boolean>(false);
+  const [recordError, setRecordError] = useState('');
+  const [protectedRaw, setProtectedRaw] = useState<string | null>(null);
+  const [session, setSession] = useState(0);
   const [stageBanner, setStageBanner] = useState<string | null>(null);
   const [pressConfirmedSig, setPressConfirmedSig] = useState<string>('');
 
   useEffect(() => {
     try {
-      setHasSavedGame(Boolean(localStorage.getItem(SAVE_STORAGE_KEY) || localStorage.getItem(LEGACY_SAVE_KEY)));
+      const raw = readRecord(localStorage);
+      setHasSavedGame(raw !== null);
+      if (raw !== null) {
+        try { inspectRecord(raw); }
+        catch (err) {
+          setProtectedRaw(raw);
+          setRecordError('读取失败，原件已保留。' + recordReason(err));
+        }
+      }
     } catch {
-      setHasSavedGame(false);
+      setRecordError('浏览器未开放本地存储，值班期间请导出本地备份。');
     }
   }, []);
 
@@ -228,46 +238,98 @@ export const App: React.FC = () => {
     setPressConfirmedSig('');
   };
 
+  function recordReason(err: unknown) {
+    return err instanceof Error && /[\u4e00-\u9fff]/.test(err.message)
+      ? err.message : '记录结构不完整或浏览器拒绝访问。';
+  }
+
+  const openRecord = (raw: string, importing: boolean) => {
+    const record = inspectRecord(raw);
+    const { state: loaded, orders: defaults } = record;
+    const stage: EditorialStage = loaded.phase === 2 ? 'p2' : loaded.clock.stage === 'act3b' ? 'uprising' : 'p1';
+    if (!defaults.editorialTopic || TOPIC_PROFILE[defaults.editorialTopic]?.stage !== stage ||
+      !isEditorialTopicEligible(loaded, defaults.editorialTopic)) {
+      defaults.editorialTopic = pressAgenda(loaded).recommendedEditorialTopics[0];
+    }
+    defaults.editorialChannel = loaded.lastEditorialChannel ?? 'encrypted_mirror';
+    defaults.reserveMembers = 0;
+    defaults.reserveHelpers = 0;
+    const ready = syncNamedCadreOrders(loaded, defaults);
+    if (importing) {
+      const result = confirmImport(record, prompt => window.confirm(prompt));
+      if (!result) return;
+      if (!result.ok) {
+        setRecordError(result.error!);
+        return;
+      }
+    }
+    setSession(v => v + 1);
+    setHasSavedGame(true);
+    setProtectedRaw(null);
+    setRecordError('');
+    setSimState(loaded);
+    setOrders(ready);
+    setStageBanner(null);
+    setPressConfirmedSig('');
+  };
+
   const handleResumeSaved = () => {
+    let raw: string | null = null;
     try {
-      const raw = localStorage.getItem(SAVE_STORAGE_KEY) ?? localStorage.getItem(LEGACY_SAVE_KEY);
-      if (!raw) return;
-      const loaded = deserializeState(raw);
-      const defaults = createDefaultOrders(loaded);
-      const stage: EditorialStage = loaded.phase === 2 ? 'p2' : loaded.clock.stage === 'act3b' ? 'uprising' : 'p1';
-      if (
-        !defaults.editorialTopic ||
-        TOPIC_PROFILE[defaults.editorialTopic]?.stage !== stage ||
-        !isEditorialTopicEligible(loaded, defaults.editorialTopic)
-      ) {
-        defaults.editorialTopic = pressAgenda(loaded).recommendedEditorialTopics[0];
-      }
-      defaults.editorialChannel = loaded.lastEditorialChannel ?? 'encrypted_mirror';
-      defaults.reserveMembers = 0;
-      defaults.reserveHelpers = 0;
-      setSimState(loaded);
-      setOrders(syncNamedCadreOrders(loaded, defaults));
-      setStageBanner(null);
-      setPressConfirmedSig('');
-    } catch {
-      try {
-        localStorage.removeItem(SAVE_STORAGE_KEY);
-        localStorage.removeItem(LEGACY_SAVE_KEY);
-      } catch {
-        // ignore
-      }
-      setHasSavedGame(false);
+      raw = readRecord(localStorage);
+      if (raw === null) throw new Error('未找到值班记录。');
+      openRecord(raw, false);
+    } catch (err) {
+      if (raw !== null) setProtectedRaw(raw);
+      setRecordError('读取失败，未改动原件。' + recordReason(err));
     }
   };
 
-  const handleSaveGame = () => {
-    if (!simState) return;
+  const handleImport = async (file: File) => {
     try {
-      localStorage.setItem(SAVE_STORAGE_KEY, serializeState(simState));
-      setHasSavedGame(true);
-    } catch {
-      // 忽略存储配额异常
+      openRecord(await file.text(), true);
+    } catch (err) {
+      setRecordError('导入失败，未改动原件。' + recordReason(err));
     }
+  };
+
+  const exportOriginal = () => {
+    try {
+      const raw = protectedRaw ?? readRecord(localStorage);
+      if (raw === null) throw new Error('未找到值班记录。');
+      exportRecord(raw, '火种原始存档副本');
+    } catch (err) { setRecordError('导出失败。' + recordReason(err)); }
+  };
+
+  const exportCurrent = () => {
+    if (!simState) return;
+    try { exportRecord(serializeState(simState)); }
+    catch (err) { setRecordError('未能导出本地副本。' + recordReason(err)); }
+  };
+
+  const persist = (state: V4State, automatic: boolean): SaveResult => {
+    if (protectedRaw !== null && (automatic || !window.confirm('原记录未能读取。请先导出原始副本。仍要覆盖原记录吗？'))) {
+      const error = '原记录未能读取，自动保存已暂停。请导出备份。';
+      setRecordError(error);
+      return { ok: false, error };
+    }
+    const result = saveRecord(state);
+    if (result.ok) {
+      setProtectedRaw(null);
+      setHasSavedGame(true);
+    }
+    setRecordError(result.error ?? '');
+    return result;
+  };
+
+  const handleSaveGame = (): SaveResult => simState
+    ? persist(simState, false) : { ok: false, error: '尚无值班记录。' };
+
+  const returnToMenu = () => {
+    setSimState(null);
+    setOrders(null);
+    setStageBanner(null);
+    setPressConfirmedSig('');
   };
 
   // 将某名职业革命家加入目标工作线核心小组（不踢掉同线已有其他骨干；worklineId=null 表示撤回机动待命）
@@ -381,7 +443,7 @@ export const App: React.FC = () => {
   };
 
   const handleEndTurn = (): { ok: true } | { ok: false; error: string } => {
-    if (!simState || !orders) return { ok: false, error: '当前没有进行中的推演档案。' };
+    if (!simState || !orders) return { ok: false, error: '当前没有进行中的值班记录。' };
     try {
       const prevStage = simState.clock.stage;
       const sanitized = syncNamedCadreOrders(simState, orders);
@@ -389,7 +451,7 @@ export const App: React.FC = () => {
       setSimState(nextState);
 
       if (nextState.clock.stage !== prevStage && !nextState.ending) {
-        const bannerText = STAGE_TRANSITION_NOTICE[nextState.clock.stage];
+        const bannerText = STAGE_TRANSITION_NOTICE[nextState.clock.stage] + ' · ' + formatTimeStep(nextState.clock.stage);
         setStageBanner(bannerText);
         window.setTimeout(() => {
           setStageBanner((cur) => (cur === bannerText ? null : cur));
@@ -426,12 +488,7 @@ export const App: React.FC = () => {
       };
       setOrders(syncNamedCadreOrders(nextState, mergedNext));
       setPressConfirmedSig('');
-      try {
-        localStorage.setItem(SAVE_STORAGE_KEY, serializeState(nextState));
-        setHasSavedGame(true);
-      } catch {
-        // ignore storage quota
-      }
+      persist(nextState, true);
       return { ok: true };
     } catch (err) {
       const message = err instanceof Error ? err.message : '指令校验未通过，请检查筹款额度或人手分配。';
@@ -446,6 +503,9 @@ export const App: React.FC = () => {
         hasSavedGame={hasSavedGame}
         onStartGame={handleStartGame}
         onResumeSaved={handleResumeSaved}
+        recordError={recordError}
+        onImport={handleImport}
+        onExportOriginal={hasSavedGame ? exportOriginal : undefined}
       />
     );
   }
@@ -461,6 +521,7 @@ export const App: React.FC = () => {
       }}
     >
     <DesktopShell
+      key={session}
       simState={simState}
       view={view}
       orders={orders}
@@ -510,16 +571,22 @@ export const App: React.FC = () => {
       }
       onEndTurn={handleEndTurn}
       onSaveGame={handleSaveGame}
-      onBackToMenu={() => {
-        setSimState(null);
-        setOrders(null);
-        setStageBanner(null);
-        setPressConfirmedSig('');
-      }}
+      onImport={handleImport}
+      onExport={exportCurrent}
+      onBackToMenu={returnToMenu}
       onRestartSame={() =>
         handleStartGame(simState.countryId, Math.floor(100000 + Math.random() * 9000000))
       }
     />
+    {recordError && <div role="alert" className="record-alert">
+      {recordError}
+      <button className="retro-btn small" data-sfx="none" onClick={exportCurrent}>导出存档（JSON）</button>
+      {protectedRaw !== null && <button className="retro-btn small" data-sfx="none" onClick={exportOriginal}>导出原始存档副本</button>}
+      <button className="retro-btn small" data-sfx="none" onClick={() => {
+        if (window.confirm('尚未保存的进度将丢失，确定返回选卷处？')) returnToMenu();
+      }}>不保存并返回</button>
+      <button className="retro-btn small" data-sfx="none" onClick={() => setRecordError('')}>关闭</button>
+    </div>}
     </ClientErrorBoundary>
   );
 };

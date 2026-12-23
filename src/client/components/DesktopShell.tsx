@@ -23,6 +23,7 @@ import { UrgentInboxWindow } from '@client/components/UrgentInboxWindow';
 import { CadreRosterWindow } from '@client/components/CadreRosterWindow';
 import { EditorialPressWindow } from '@client/components/EditorialPressWindow';
 import { PostGameDebriefModal } from '@client/components/PostGameDebriefModal';
+import { RecordFiles, type SaveResult } from '../saveRecords';
 import {
   CadreRosterIcon,
   PressDeskIcon,
@@ -64,7 +65,9 @@ interface DesktopShellProps {
   onResetAllocations: () => void;
   onAutoDistribute: () => void;
   onEndTurn: () => { ok: true } | { ok: false; error: string };
-  onSaveGame: () => void;
+  onSaveGame: () => SaveResult;
+  onImport: (file: File) => void;
+  onExport: () => void;
   onBackToMenu: () => void;
   onRestartSame: () => void;
 }
@@ -132,6 +135,8 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
   onAutoDistribute,
   onEndTurn,
   onSaveGame,
+  onImport,
+  onExport,
   onBackToMenu,
   onRestartSame,
 }) => {
@@ -385,7 +390,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
     if (nr.components.staff < 1) scaleGaps.push('脱产骨干');
     if (nr.components.coverage < 1) scaleGaps.push('各地民生行业覆盖(补农区/公开民生线)');
     return [
-      { key: 'window', label: '全国危机窗口', ok: c.window, hint: c.window ? undefined : '需推进至第三幕全国危机成熟' },
+      { key: 'window', label: '全国危机窗口', ok: c.window, hint: c.window ? undefined : '全国危机尚未成熟' },
       { key: 'scale', label: '全国党员与骨干规模', ok: c.scale, hint: c.scale ? undefined : `缺：${scaleGaps.join('、') || '持续壮大组织'}` },
       { key: 'organization', label: '跨区组织动员力', ok: c.organization, hint: c.organization ? undefined : '强化枢纽工厂、外围互助与地下网' },
       { key: 'awareness', label: '群众政治自觉', ok: c.awareness, hint: c.awareness ? undefined : '加强全面政治揭露与党报理论专刊' },
@@ -546,6 +551,12 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
     }
   };
 
+  const saveAndNotify = () => {
+    const result = onSaveGame();
+    if (result.ok) showToast('值班记录已保存');
+    else showToast(result.error ?? '保存失败，请导出本地备份。');
+    return result.ok;
+  };
   const fastStage = view.stage === 'act3a' || view.stage === 'act3b';
 
   const phaseHint =
@@ -666,25 +677,26 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
           <button
             type="button"
             className="retro-btn small"
-            onClick={() => { soundManager.play('confirm'); onSaveGame(); showToast('当前进度已封存。'); }}
+            data-sfx="none"
+            onClick={saveAndNotify}
           >
-            封存
+            保存
           </button>
           <button
             type="button"
             className={`retro-btn small ${confirmBackToMenu ? 'danger' : ''}`}
-            title="返回国家选择界面（自动封存后再切换，防止丢失进度）"
+            data-sfx="none"
+            title="保存值班记录后返回国家选择界面"
             onClick={() => {
               if (!confirmBackToMenu) {
                 soundManager.play('alert');
                 setConfirmBackToMenu(true);
-                showToast('再次点击「确认换卷」将自动封存并返回开局界面');
+                showToast('再次点击「确认换卷」将保存记录并返回选卷处');
                 return;
               }
               soundManager.play('click');
               setConfirmBackToMenu(false);
-              onSaveGame();
-              onBackToMenu();
+              if (saveAndNotify()) onBackToMenu();
             }}
           >
             {confirmBackToMenu ? '确认换卷' : '换案卷'}
@@ -950,7 +962,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
             onAutoDistribute={() => {
               setTasksCheckedTurn(view.turn);
               onAutoDistribute();
-              showToast('已按当前阶段均衡排布主力工作线，并保留机动兵力应对急件。');
+              showToast('已按目前局势重新排班。急件优先，请核对各线实际出勤。');
             }}
             onToggleBeginClimax={() => {
               setTasksCheckedTurn(view.turn);
@@ -1101,7 +1113,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
 
         {startMenuOpen && (
           <div className="start-menu-popup" onMouseDown={(e) => e.stopPropagation()}>
-            <div className="start-menu-header">ISKRA-OS // 程序列表</div>
+            <div className="start-menu-header">ISKRA-OS // 值班目录</div>
             <div className="start-menu-list">
               {desktopApps.map((app) => (
                 <button
@@ -1143,18 +1155,11 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
               >
                 <span>切换三窗平铺布局</span>
               </button>
-              <button
-                type="button"
-                className="start-menu-item"
-                onClick={() => {
-                  soundManager.play('confirm');
-                  setStartMenuOpen(false);
-                  onSaveGame();
-                  showToast('当前加密密卷已封存至本地。');
-                }}
-              >
-                <span>封存当前进度</span>
+              <button type="button" data-sfx="none" className="start-menu-item"
+                onClick={() => { setStartMenuOpen(false); saveAndNotify(); }}>
+                <span>保存值班记录</span>
               </button>
+              <RecordFiles onImport={onImport} onExport={onExport} />
             </div>
           </div>
         )}
@@ -1219,6 +1224,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
               <button
                 key={lv}
                 type="button"
+                data-sfx="none"
                 aria-label={`音量档位 ${lv}`}
                 className={`volume-pip-btn ${!muted && volumeLevel >= lv ? 'active' : ''}`}
                 onClick={() => {
@@ -1231,6 +1237,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
             ))}
             <button
               type="button"
+              data-sfx="none"
               className="retro-btn small"
               style={{ height: 20, padding: '0 6px', fontSize: 10.5 }}
               title="立刻播放终端电传试音，核验扬声器发声"

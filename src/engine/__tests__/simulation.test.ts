@@ -90,23 +90,7 @@ import type {
 const initial = (seed = 1) => createInitialState('middle_income_semi_periphery', seed);
 const blank = (s: SimulationState) => strategyOrders(s, '躺平拖延');
 
-const forbidden = /MVP|测试|原型|系统|参数|作为|AI|玩家|游戏提示|[%％]|\/\s*100|油印|发传单|军列/;
-const allowedNumericPath = /^(?:(?:mobileRemaining|eventLockedWorkforce|worklineOverbooked)\.(?:professionalStaff|members|helpers)|workforceBreakdown\.(?:rosterMembers|rosterHelpers|rosterCentral|rosterLocal|availableMembers|availableHelpers|availableCentral|availableLocal|standingMembers|standingHelpers|standingCentral|standingLocal|standingDeployedMembers|standingDeployedHelpers|standingDeployedLocal|eventLockedMembers|eventLockedHelpers|eventLockedCentral|eventLockedLocal|freeCentral|freeLocal|mobileMembers|mobileHelpers)|lastBudgetSummary\.(?:turn|periodDays|openingCash|totalIncome|eventGrants|payableTotal|plannedPayment|unpaidObligations|lostServices|eventAdjustment|closingCash|(?:eventCashLogs|tagCashLogs)\.\d+\.amount)|worklinePreviews\.[a-z_]+\.(?:powerLevel|cadreCount|matchedSpecialtyCount|deployedMembers|deployedHelpers|deployedLocalStaff)|stancePreviews\.[a-z_]+\.intensity|lastTurnSummary\.turn|turn|phase|act|maxRecommendedWorklines|resources\.(?:cadres|members|helpers|funds)|hardLedger\.(?:ourDonorGroups|rivalCentristDonorGroups|ourUndergroundNodes|lostContactCount)|channelFeed\.\d+\.turn|dualDossier\.(?:byClass|byOccupation)\.\d+\.moodLevel|(?:editorialArchive\.\d+|latestEditorial)\.(?:turn|issueNumber|publishedAtHour|verifiedReports)|clock\.(?:elapsedHours|decisionIndex|stageEnteredAtHour|lastStepHours)|orgSummary\.(?:formalMembers|helpers|professionalStaff|branchLeaders|training|centralActive|localActive|trainingBranch|trainingProfessional|cellCapacityMembers|cellSubjectMembers|availablePromotionSeats|vettingCapacityPerPeriod|promotableLeaderPool|secretCoreLinesCovered|secretCoreLinesTotal|available\.(?:professionalStaff|members|helpers))|budgetPreview\.(?:openingCash|restrictedCash|spendableCash|projectedSpendableCash|meta\.(?:periodDays|staffCount|centralCount|localCount|monthlyStipendPerStaff|profTrainees|branchTrainees|obligatoryReliefHeads|upfrontIncome|deferredIncome)|fundingLimits\.(?:armed_expropriation|foreign_covert_aid|crisis_donation|wartime_voucher)|payableTotal|plannedPayment|unpaidObligations|projectedClosingCash|income\.(?:dues|helperDonations|legalBusiness|sympathizers|eventGrants|emergency)|expenses\.(?:professionalStaff|supportedStaff|fieldAllowance|worklineMaterials|infrastructure|relief|emergencyResponses|training|debtService|campaigns|worklines\.[a-z_]+))|standingOrders\.(?:reserveMembers|reserveHelpers|allocations\.[a-z_]+\.(?:members|helpers|localStaff|hours))|climaxView\.round|activeEvents\.\d+\.responseRequirements\.\d+\.(?:estimatedCost|demand\.(?:professionalStaff|members|helpers|durationHours|fixedCost)))$/;
-
-function auditView(view: ReturnType<typeof buildClientView>) {
-  function visit(node: unknown, path: string) {
-    if (typeof node === 'number' && (path.startsWith('ending.') ? !Number.isFinite(node) : !allowedNumericPath.test(path) || !Number.isSafeInteger(node))) {
-      throw new Error('未公开的读数：' + path + ' = ' + node);
-    }
-    if (typeof node === 'string' && forbidden.test(node)) {
-      throw new Error('稿件漏校：' + path + ' ' + node);
-    }
-    if (node && typeof node === 'object') {
-      for (const [k, v] of Object.entries(node)) visit(v, path ? path + '.' + k : k);
-    }
-  }
-  visit(view, '');
-}
+import {auditView, forbidden} from '../viewAudit';
 
 function checkMatrix(s: SimulationState) {
   expect(Object.keys(s.popGroups)).toHaveLength(15);
@@ -119,7 +103,10 @@ function checkMatrix(s: SimulationState) {
     expect(Math.min(...v)).toBeGreaterThanOrEqual(0);
     expect(v.reduce((a, b) => a + b, 0)).toBeCloseTo(100, 10);
   }
-  expect(s.p1.profitRate).toBeCloseTo((1 - s.p1.wageShare) / s.p1.capitalOutputRatio, 12);
+  const utilization=s.p1.capacityUtilization??1;
+  expect(utilization).toBeGreaterThan(0);
+  expect(utilization).toBeLessThanOrEqual(1);
+  expect(s.p1.profitRate).toBeCloseTo((1 - s.p1.wageShare)*utilization / s.p1.capitalOutputRatio, 12);
   expect(() => serializeState(s)).not.toThrow();
 }
 
@@ -597,6 +584,7 @@ describe('v5 预算、交接与救济回归', () => {
   it('六小时动员按同一班次预留、支付和核销三种原定时长的急件', () => {
     const s = makeReadyAct3A();
     const rows = [['EV_P1_PSEUDO_PARLIAMENT','B',18],['EV_P1_POLICE_LONG_LINE','C',24],['EV_P1_FLEX_EMPLOYMENT','C',36]] as const;
+    s.resources.funds=600000; // 三项并行，按成熟组织报价备足现金
     for(const [id] of rows) Object.assign(s.p1,hardClaims[id]);
     s.activeEventIds = rows.map(([id])=>id);
     s.eventInstances = rows.map(([eventId])=>({ id:eventId,eventId,openedAtHour:0,expiresAtHour:72 }));
@@ -673,6 +661,7 @@ describe('3. 自动耦合财务系统与无免费午餐约束', () => {
     const rich = initial(2);
     const broke = initial(2);
     broke.resources.funds = 0;
+    broke.finance.donationAdvance=rich.finance.donationAdvance=200000;
     const o = createDefaultOrders(broke);
     o.allocations.political_exposure.members = 60;
     o.allocations.hub_factory_cells.members = 60;
@@ -744,8 +733,8 @@ describe('4. 多线并行斗争姿态与协调过载', () => {
 
 describe('5. 现代急件全量核验、多选实兵处置与超时后果', () => {
   it('全部急件逐一核验触发指标、国别旗标、效果安全与活局零泄露', () => {
-    expect(compiled).toHaveLength(459);
-    expect(eventCatalog.size).toBe(459);
+    expect(compiled).toHaveLength(1759);
+    expect(eventCatalog.size).toBe(1759);
     expect([...eventCatalog.keys()]).toEqual(compiled.map(e => e.id));
     expect(compiled.every(e => e.choices.length >= 4)).toBe(true);
     expect(eventById.size).toBe(events.length);
@@ -783,7 +772,7 @@ describe('5. 现代急件全量核验、多选实兵处置与超时后果', () =
         }
       }
     }
-  }, 25000);
+  }, 120000);
 
   it('七国专属急件均已扩容至每国至少 9 件，且伪造跨国急件无法生效', () => {
     const scoped = events.filter(e => e.countryFilter);
@@ -838,13 +827,17 @@ describe('5. 现代急件全量核验、多选实兵处置与超时后果', () =
       s.parliament.nonaligned += s.organization.helpers;
       s.organization.helpers = s.resources.helpers = 0;
     } else if (ratio < 1) {
-      // 将目标需求按 0.58 下限后，求使 availableWorkforce.helpers = Math.floor(scaledDemand.helpers * ratio) 的精确总帮手数
-      const scaledH = Math.max(4, Math.round(baseDemandA.helpers * 0.58));
-      const targetHelpers = Math.floor(scaledH * ratio);
       const rate = 0.18 * (1 - Math.min(1, s.p1.fatigue / 100) * 0.55);
-      let needTotalHelpers = Math.floor(targetHelpers / rate);
-      while (Math.floor(needTotalHelpers * rate) > targetHelpers) needTotalHelpers--;
-      while (Math.floor((needTotalHelpers + 1) * rate) <= targetHelpers) needTotalHelpers++;
+      let needTotalHelpers = s.organization.helpers;
+      for (let iter = 0; iter < 12; iter++) {
+        const scaledH = periodDemand({ ...s, organization: { ...s.organization, helpers: needTotalHelpers } }, baseDemandA, QUARTER).helpers;
+        const targetHelpers = Math.round(scaledH * ratio);
+        let next = Math.floor(targetHelpers / rate);
+        while (Math.floor(next * rate) > targetHelpers) next--;
+        while (Math.floor((next + 1) * rate) <= targetHelpers) next++;
+        if (next === needTotalHelpers) break;
+        needTotalHelpers = next;
+      }
       const diffH = s.organization.helpers - needTotalHelpers;
       if (diffH > 0) {
         s.organization.helpers -= diffH;
@@ -1211,11 +1204,12 @@ describe('9. 政治经济学边界、延迟隐患、旧档无损迁移与宏观�
     }
   });
 
-  it('国际周期、封锁压力、财政悬崖与数字暗战协同传导', () => {
+  it('国际周期、封锁压力、平滑财政约束与数字暗战协同传导', () => {
     const a = initial(), b = initial();
     a.p1.fiscalDeficit = 64.99;
     b.p1.fiscalDeficit = 65;
-    expect(fiscalCapacity(a)).toBe(1);
+    expect(fiscalCapacity(a)).toBeGreaterThan(fiscalCapacity(b));
+    expect(fiscalCapacity(a)-fiscalCapacity(b)).toBeLessThan(.001);
     expect(fiscalCapacity(b)).toBeLessThan(1);
     const w = Object.fromEntries(lines.map(k => [k, 0.5])) as Record<typeof lines[number], number>;
     advanceGroups(a, w, 1, QUARTER);
@@ -1457,6 +1451,7 @@ describe('v5 报刊、急件与结转后效果', () => {
 
   it('真实急件的组织力变更在两次推导后仍有基层存量支撑', () => {
     const s = makeReadyAct3A(), eventId='EV_M4_40';
+    s.resources.funds=600000;
     s.eventInstances=[{id:'bill',eventId,openedAtHour:0,expiresAtHour:72}]; s.activeEventIds=[eventId];
     const control = stepTurn(s,{}), next = stepTurn(s,{eventResponses:{bill:{choiceIds:['A']}}});
     expect(next.recentResolvedLogs[0].outcomeGrade).toBe('prepared_win');
@@ -1977,7 +1972,7 @@ describe('v5 组织、驻点、反扑与定性回执',()=>{
       expect(regIn, c.id).toBeGreaterThan(bp.payableTotal);
       if (c.id === 'middle_income_semi_periphery') {
         const price=1+.36*(sc.p1.inflationRate??0)/100+.22*sc.p1.economicCrisis/100;
-        expect(bp.expenses.professionalStaff).toBe(Math.ceil((4*.56+11*.30)*3*price*sc.nationalScale.medianMonthlyIncome));
+        expect(bp.expenses.professionalStaff).toBe(Math.ceil((4*.56+11*.33)*3*price*sc.nationalScale.medianMonthlyIncome));
         expect(bp.meta!.monthlyStipendPerStaff).toBeLessThan(3500);
       }
     }

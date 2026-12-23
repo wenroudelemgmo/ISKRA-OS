@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { CountryArchetypeId, CountryTemplate } from '@data/schema/data_contract';
-import { TerminalIcon, LockIcon } from '@client/components/RetroIcons';
+import { TerminalIcon } from '@client/components/RetroIcons';
+import { RecordFiles } from '../saveRecords';
 import { soundManager } from '@client/audio/soundManager';
 
 interface BootAndBriefingProps {
@@ -8,6 +9,9 @@ interface BootAndBriefingProps {
   hasSavedGame: boolean;
   onStartGame: (countryId: CountryArchetypeId, seed: number) => void;
   onResumeSaved: () => void;
+  onImport: (file: File) => void;
+  onExportOriginal?: () => void;
+  recordError: string;
 }
 
 export const BootAndBriefing: React.FC<BootAndBriefingProps> = ({
@@ -15,6 +19,9 @@ export const BootAndBriefing: React.FC<BootAndBriefingProps> = ({
   hasSavedGame,
   onStartGame,
   onResumeSaved,
+  onImport,
+  onExportOriginal,
+  recordError,
 }) => {
   const defaultCountry = countries.find((c) => c.mvpRecommended)?.id ?? countries[0]?.id ?? 'middle_income_semi_periphery';
   const [selectedId, setSelectedId] = useState<CountryArchetypeId>(defaultCountry);
@@ -49,11 +56,12 @@ export const BootAndBriefing: React.FC<BootAndBriefingProps> = ({
                   color: '#cbd5e1',
                 }}
               >
-                现代多变量政治推演终端
+                火种值班终端
               </span>
             </div>
             <p style={{ margin: 0, color: '#a8b7c7', maxWidth: 760, lineHeight: 1.65 }}>
-              你坐镇政党中枢，面对真假参半的基层密报、自动核算的财务账本、议会法案博弈与统治阶级主动反扑。工作线排班自动沿用、底层态势精密联动——你的操作极其简洁：<strong>批急件 → 核定工作线 → 签发党报头版 → 推进局势</strong>。推翻旧内阁只是中场，打赢交接之夜并熬过 24 个月保供巩固才算稳住新天。
+              待签急件与态势简报已送达。请先核对基层来信和收支总账，再按以下顺序交班。
+              <strong>批急件 → 核定工作线 → 签发党报头版 → 推进局势</strong>。交接之后，仍须守住二十四个月的城市供应。
             </p>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-end' }}>
@@ -61,23 +69,20 @@ export const BootAndBriefing: React.FC<BootAndBriefingProps> = ({
               <button
                 type="button"
                 className="retro-btn amber"
-                onClick={() => {
-                  soundManager.play('confirm');
-                  onResumeSaved();
-                }}
+                data-sfx="none"
+                onClick={onResumeSaved}
               >
-                <LockIcon size={13} /> 恢复上次加密存档
+                载入上次值班记录
               </button>
             )}
-            <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: '#748596' }}>
-              四幕变速：按季 → 按月 → 3日 → 6小时攻坚 → 按月巩固
-            </div>
+            <RecordFiles onImport={onImport} onExport={onExportOriginal} original={!!recordError} />
+            {recordError && <div role="alert" className="record-error">{recordError}</div>}
           </div>
         </div>
 
         <div style={{ marginBottom: 10, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
           <div style={{ fontWeight: 700, color: '#e2e8f0', fontSize: 14 }}>
-            选择国家情报档案（不同现代国情决定主力阶层、经济危机路径与核心陷阱）
+            调阅国家情报档案
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'var(--font-mono)', fontSize: 12 }}>
             <span style={{ color: '#94a3b8' }}>卷宗编号:</span>
@@ -144,7 +149,7 @@ export const BootAndBriefing: React.FC<BootAndBriefingProps> = ({
                         color: '#86efac',
                       }}
                     >
-                      新手推荐
+                      首次值班建议
                     </span>
                   )}
                 </div>
@@ -194,10 +199,10 @@ export const BootAndBriefing: React.FC<BootAndBriefingProps> = ({
                   style={{ padding: '10px 24px', fontSize: 14 }}
                   onClick={handleLaunch}
                 >
-                  ▶ 接入加密终端 · 启动推演
+                  ▶ 打开卷宗 · 开始值班
                 </button>
                 <span style={{ fontSize: 11, color: '#94a3b8', textAlign: 'center' }}>
-                  简洁四步：批急件 → 核定工作线 → 签发报刊 → 推进局势
+                  每次交班后尝试在本机保存，请定期导出副本。
                 </span>
               </div>
             </div>

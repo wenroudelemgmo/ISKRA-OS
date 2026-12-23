@@ -49,7 +49,7 @@ export function advanceParty(s:V4State,o:V4TurnOrders,w:Effort,a:StanceOutcome,d
   const audit=w.intel_audit_discipline, aid=w.peripheral_mutual_aid, net=w.underground_network, retreat=levels.strategic_retreat;
   p.partyRuleMode=o.partyRuleMode??p.partyRuleMode;
   const central=p.partyRuleMode==='formal_centralism';
-  for(const id of lines)p.preparedness[id]=persist(p.preparedness[id],.91,w[id]*18);
+  for(const id of lines)p.preparedness[id]=persist(p.preparedness[id],.91,w[id]*23);
   p.legalPresence=persist(p.legalPresence,.96,w.legal_platform*(9+6*levels.legal_public_agitation));
   p.undergroundResilience=persist(p.undergroundResilience,.96,10*net+3*retreat+3*levels.clandestine_buildup);
   const coreCov = secretCoreCoverage(s);

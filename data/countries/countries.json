@@ -2,6 +2,12 @@
   {
     "id": "middle_income_semi_periphery",
     "codeName": "维拉尼亚联邦",
+    "nationalDemographics": {"total":4750,"adults":3600,"laborForce":2440,"employed":2246,"unemployed":194,"outsideLaborForce":2310,"sectors":[184,453,1609],"employmentStatus":[1544,95,574,33],"occupations":[558,698,509,481]},
+    "industryResources": [
+      {"kind":"food","product":"谷物与肉食","role":"内陆农区·口粮与创汇","importDependence":28,"bufferMonths":2.4,"impact":"出口旺季会挤占冷链车位，先核对城区仓储和到货班次。"},
+      {"kind":"energy","product":"成品燃油","role":"沿海炼厂·城乡货运","importDependence":34,"bufferMonths":1.5,"impact":"炼厂检修时，短驳和菜价最先受影响。"},
+      {"kind":"industry","product":"汽车与农机","role":"工业带·农业配件","importDependence":45,"bufferMonths":2.1,"impact":"外汇吃紧会拖慢修配，安排技工跟进关键零件。"}
+    ],
     "nationalScale": { "adultPopulation": 36000000, "laborForce": 24400000, "urbanLaborForce": 16900000, "strategicWorkforce": 1950000, "administrativeRegions": 24, "medianMonthlyIncome": 4600 },
     "initialOrg": { "members": 420, "helpers": 2600, "localStaff": 11, "branchLeaders": 25, "startingCash": 598000 },
     "archetypeLabel": "中等收入复合 / 半外围国",
@@ -134,6 +140,12 @@
   {
     "id": "emerging_bureaucratic",
     "codeName": "东溟共和国",
+    "nationalDemographics": {"total":15005,"adults":12000,"laborForce":8580,"employed":8179,"unemployed":401,"outsideLaborForce":6425,"sectors":[1865,2571,3743],"employmentStatus":[5034,345,2085,715],"occupations":[1049,1230,1561,4339]},
+    "industryResources": [
+      {"kind":"food","product":"稻麦与饲料","role":"河谷产区·主粮与养殖","importDependence":16,"bufferMonths":4.8,"impact":"饲料进口收缩时，肉蛋供应比主粮更早吃紧。"},
+      {"kind":"energy","product":"原油与燃气","role":"沿海接卸站·化工和货运","importDependence":68,"bufferMonths":2.4,"impact":"到港延误会牵连公路运输，优先保住配送班次。"},
+      {"kind":"industry","product":"机电制成品","role":"沿海制造带·出口订单","importDependence":27,"bufferMonths":1.9,"impact":"海外订单收缩时，装配厂工时先降，留意临时工生计。"}
+    ],
     "nationalScale": { "adultPopulation": 120000000, "laborForce": 85800000, "urbanLaborForce": 58100000, "strategicWorkforce": 9800000, "administrativeRegions": 36, "medianMonthlyIncome": 5400 },
     "initialOrg": { "members": 440, "helpers": 2650, "localStaff": 13, "branchLeaders": 26, "startingCash": 540000 },
     "archetypeLabel": "新兴工业与强科层国家",
@@ -266,6 +278,12 @@
   {
     "id": "financial_hegemon",
     "codeName": "阿特拉斯联邦",
+    "nationalDemographics": {"total":11471,"adults":9000,"laborForce":5870,"employed":5656,"unemployed":214,"outsideLaborForce":5601,"sectors":[89,1094,4473],"employmentStatus":[5312,131,207,6],"occupations":[2939,1310,802,605]},
+    "industryResources": [
+      {"kind":"food","product":"玉米与大豆","role":"平原粮带·食品加工","importDependence":6,"bufferMonths":5.2,"impact":"干线货运受阻时，产地余粮无法填补城区货架。"},
+      {"kind":"energy","product":"油气","role":"内陆油田·发电与供热","importDependence":12,"bufferMonths":3.2,"impact":"管道中断会拖累区域供暖，核对备用燃料。"},
+      {"kind":"industry","product":"医疗器材与电子元件","role":"港区及都市服务业·医疗与结算","importDependence":65,"bufferMonths":1.6,"impact":"金融和服务收入难以替代缺件，先盘点医院耗材。"}
+    ],
     "nationalScale": { "adultPopulation": 90000000, "laborForce": 58700000, "urbanLaborForce": 49000000, "strategicWorkforce": 4700000, "administrativeRegions": 42, "medianMonthlyIncome": 16500 },
     "initialOrg": { "members": 390, "helpers": 2400, "localStaff": 12, "branchLeaders": 24, "startingCash": 1650000 },
     "archetypeLabel": "金融与科技霸权核心国",
@@ -398,6 +416,12 @@
   {
     "id": "welfare_industrial",
     "codeName": "莱茵工业同盟",
+    "nationalDemographics": {"total":6238,"adults":5200,"laborForce":3330,"employed":3228,"unemployed":102,"outsideLaborForce":2908,"sectors":[39,852,2337],"employmentStatus":[2960,124,134,10],"occupations":[1522,875,546,285]},
+    "industryResources": [
+      {"kind":"food","product":"乳品与谷物","role":"河谷农场·城市食品","importDependence":23,"bufferMonths":2.8,"impact":"加工厂和零售商同时依赖冷藏，优先保障冷库用电。"},
+      {"kind":"energy","product":"天然气","role":"跨境管网·工业热源及供暖","importDependence":88,"bufferMonths":2.1,"impact":"替代热源改造需时，寒潮时须协调工厂与住宅供热。"},
+      {"kind":"industry","product":"机械与化工","role":"河港工业带·零部件与肥料","importDependence":41,"bufferMonths":2.7,"impact":"上游停产会传至中小工厂，留足维修件和肥料。"}
+    ],
     "nationalScale": { "adultPopulation": 52000000, "laborForce": 33300000, "urbanLaborForce": 27500000, "strategicWorkforce": 3900000, "administrativeRegions": 16, "medianMonthlyIncome": 13800 },
     "initialOrg": { "members": 380, "helpers": 2350, "localStaff": 12, "branchLeaders": 24, "startingCash": 1380000 },
     "archetypeLabel": "高端制造与福利帝国",
@@ -530,6 +554,12 @@
   {
     "id": "rentier_theocracy",
     "codeName": "阿勒沙尔王国",
+    "nationalDemographics": {"total":2513,"adults":1800,"laborForce":1110,"employed":1066,"unemployed":44,"outsideLaborForce":1403,"sectors":[29,246,791],"employmentStatus":[1012,37,15,2],"occupations":[435,230,241,160]},
+    "industryResources": [
+      {"kind":"food","product":"小麦与食用油","role":"海港仓库·进口主粮","importDependence":83,"bufferMonths":3.4,"impact":"油价上涨虽可增收，粮船延误仍会推高食品价格。"},
+      {"kind":"energy","product":"油气与炼化","role":"荒漠油区·财政租金和淡化供电","importDependence":3,"bufferMonths":5.1,"impact":"出口收入难替代供电，优先安排淡化厂备用电源。"},
+      {"kind":"industry","product":"淡水设备","role":"海滨淡化厂·城市用水","importDependence":72,"bufferMonths":1.4,"impact":"滤膜零件断供会缩短检修周期，保留技术班组。"}
+    ],
     "nationalScale": { "adultPopulation": 18000000, "laborForce": 11100000, "urbanLaborForce": 8400000, "strategicWorkforce": 990000, "administrativeRegions": 12, "medianMonthlyIncome": 7800 },
     "initialOrg": { "members": 320, "helpers": 1750, "localStaff": 8, "branchLeaders": 20, "startingCash": 1092000 },
     "archetypeLabel": "资源食利 / 王室或神权国家",
@@ -662,8 +692,14 @@
   {
     "id": "dependent_comprador",
     "codeName": "卡拉帕自由邦",
+    "nationalDemographics": {"total":4669,"adults":2600,"laborForce":1790,"employed":1693,"unemployed":97,"outsideLaborForce":2879,"sectors":[798,206,689],"employmentStatus":[588,17,621,467],"occupations":[308,160,170,1055]},
+    "industryResources": [
+      {"kind":"food","product":"玉米与茶叶","role":"高地小农·粮食与现金作物","importDependence":21,"bufferMonths":1.7,"impact":"旱季余粮减少时，协调集市存粮与城市调运。"},
+      {"kind":"energy","product":"柴油","role":"港区油库·公路运输与灌溉","importDependence":91,"bufferMonths":0.9,"impact":"燃料紧张会同时影响水泵和货车，先核算两地缺口。"},
+      {"kind":"industry","product":"纺织与轻工","role":"城区作坊·日用品","importDependence":58,"bufferMonths":1.2,"impact":"中间品延误会使临工停工，安排互助和临时周转。"}
+    ],
     "nationalScale": { "adultPopulation": 26000000, "laborForce": 17900000, "urbanLaborForce": 9700000, "strategicWorkforce": 1100000, "administrativeRegions": 21, "medianMonthlyIncome": 2300 },
-    "initialOrg": { "members": 340, "helpers": 2150, "localStaff": 9, "branchLeaders": 21, "startingCash": 494500 },
+    "initialOrg": { "members": 340, "helpers": 2150, "localStaff": 9, "branchLeaders": 21, "startingCash": 342000 },
     "archetypeLabel": "发展不充分 / 宗法与外资附庸国",
     "mvpRecommended": false,
     "difficultyNote": "外资矿区/港口/代工“飞地”剥削与广大农村封建地租并存；核心方向：将反外资买办与反地租绑在一起，靠少数咽喉枢纽工人带起庞大农村贫雇农。",
@@ -794,6 +830,12 @@
   {
     "id": "sanctioned_fortress",
     "codeName": "北境防卫国",
+    "nationalDemographics": {"total":5120,"adults":4200,"laborForce":2710,"employed":2488,"unemployed":222,"outsideLaborForce":2410,"sectors":[346,621,1521],"employmentStatus":[1954,51,386,97],"occupations":[934,492,585,477]},
+    "industryResources": [
+      {"kind":"food","product":"谷物与油籽","role":"南部农区·城市粮源及外销","importDependence":9,"bufferMonths":4.1,"impact":"仓储充足时仍需维持铁路装卸，防止城市缺粮。"},
+      {"kind":"energy","product":"燃气与燃油","role":"内陆管网·供热与运输","importDependence":51,"bufferMonths":1.8,"impact":"冬季进口不稳，分区核对热源与运输能力。"},
+      {"kind":"industry","product":"钢材和工业原料","role":"矿区与重工业带·设备修造","importDependence":32,"bufferMonths":2.6,"impact":"专用零件替代期长，保留维修班和备件库存。"}
+    ],
     "nationalScale": { "adultPopulation": 42000000, "laborForce": 27100000, "urbanLaborForce": 19800000, "strategicWorkforce": 3550000, "administrativeRegions": 30, "medianMonthlyIncome": 4100 },
     "initialOrg": { "members": 410, "helpers": 2500, "localStaff": 10, "branchLeaders": 26, "startingCash": 779000 },
     "archetypeLabel": "战时 / 长期制裁封闭堡垒",

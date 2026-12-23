@@ -235,6 +235,9 @@ export interface CadreProfile {
 }
 
 export interface InternationalState {
+  shock?: 'normal'|'demand'|'supply'|'credit';
+  shockUntil?: number;
+  shockStrength?: number;
   globalCapitalCycle: number; // -50(深度衰退)..+50(短暂繁荣)
   hegemonPressure: number;    // 0..100 外部霸权金融/制裁/干涉压力
   foreignLaborWave: number;   // 0..100 国际无产阶级声援浪潮
@@ -291,6 +294,8 @@ export interface NationalParameters {
 }
 
 export interface CountryTemplate {
+  nationalDemographics: import('../../src/engine/nationalProfile').NationalDemographics;
+  industryResources: import('../../src/engine/nationalProfile').IndustryResource[];
   id: CountryArchetypeId;
   codeName: string;       // 架空国名
   archetypeLabel: string; // 7类现代国家类型名
@@ -716,6 +721,7 @@ export interface QualitativeCadreView {
 }
 
 export interface ClientViewModel {
+  nationalProfile: import('../../src/engine/nationalProfile').NationalProfile;
   turn: number;
   dateLabel: string;
   act: GameAct;
@@ -810,6 +816,9 @@ export interface EnemyCounterState {
   provocateurDepth:number; recentActions:EnemyCounterAction[];
 }
 export interface WorklinePreviewItem {
+  localEfficiency: string;
+  regionalBreadth: string;
+  sustainedDepth: string;
   powerLevel:0|1|2|3|4; powerLabel:string; effectSummary:string; bottleneckWarning:string|null; focusRegionLabel:string|null;
   cadreCount?: number; matchedSpecialtyCount?: number; crowdingWarning?: string | null;
   deployedMembers?: number; deployedHelpers?: number; deployedLocalStaff?: number;
@@ -900,6 +909,11 @@ export interface BudgetMeta {
   activeGrantLabels: string[];
 }
 export interface BudgetPreview {
+  operatingNet: number;
+  runwayMonths: number;
+  monthlyCommitments: number;
+  openingRestricted: number;
+  principalRepaid: number;
   fundingLimits?: Record<EmergencyFundingKind, number>;
   spendableCash?: number;
   projectedSpendableCash?: number;
@@ -920,6 +934,11 @@ export interface BudgetSettlement extends BudgetPreview {
   tagCashLogs?: EventCashLogItem[];
 }
 export interface LastBudgetSummaryView {
+  operatingNet: number;
+  runwayMonths: number;
+  restrictedCash: number;
+  spendableCash: number;
+  principalRepaid: number;
   turn: number;
   periodDays: number;
   openingCash: number;
@@ -1007,7 +1026,7 @@ export interface ClimaxState {
 export interface ClimaxOrder { domain: DomainId; focus: 'handover' | 'continuity' | 'confidence' }
 export type EventDemandTier = 'micro' | 'political_small' | 'political_big' | 'technical' | 'field_normal' | 'field_intense' | 'public_forum' | 'community_service' | 'city_service';
 export type EventDeclineSeverity = 'mild' | 'moderate' | 'severe';
-export interface EventResourceDemand extends WorkforceAvailability { scope?: 'public_forum'|'community_service'|'city_service'; durationHours: number; fixedCost: number }
+export interface EventResourceDemand extends WorkforceAvailability { scope?: EventDemandTier; durationHours: number; fixedCost: number }
 export interface EventResponsePlan { choiceIds: string[]; priority?: number; declined?: boolean }
 export type ResolutionGrade = 'full_success' | 'partial_success' | 'failed' | 'backfire' | 'expired' | 'declined' | 'superseded';
 export interface EventExpirationRule { effects: Record<string, number>; narrative: string; flags?: Record<string, boolean | number | string> }
@@ -1123,4 +1142,5 @@ export interface ActiveEventCardView {
 }
 export interface Phase1State {
   parliamentaryArenaHeat?: number;
+  capacityUtilization?: number;
 }

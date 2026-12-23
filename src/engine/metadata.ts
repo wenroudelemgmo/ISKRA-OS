@@ -15,17 +15,22 @@ import templates from '../../data/narrative/translator_templates.json';
 
 // 外来稿件、旧档和急件在呈现时统一校对，协议标识符不改写。
 export function dispatchText(text: string) {
-  return text.replace(/全新 AI 排班系统/g, '全自动排班表').replace(/系统性公共利益/g, '关乎国计的公共利益')
+  return text.replace(/【(?:单一事件|已登记故事后续|已核日历|当事方说法|议案与议程|领域来报|已核局势)】/g,'')
+    .replace(/(危机读数为|供给|物价压力|财政缺口|资本外逃|封锁压力为|戒严压力达到|外部施压|列强裂痕|记为)\s+(\d+)(?![\d万亿人元%％])/g,
+      (_,name,n)=>name.replace('危机读数为','危机程度')+(+n<35?'偏低':+n<65?'中等':'偏高'))
+    .replace(/累计 \d+ 点让步/g,'接连让步')
+    .replace(/第[一二三四]幕[AB]?\s*·\s*/g,'').replace(/第三幕B交接之夜|第三幕B/g,'交接之夜')
+    .replace(/全新 AI 排班系统/g, '全自动排班表').replace(/系统性公共利益/g, '关乎国计的公共利益')
     .replace(/系统提示/g, '柜台挂出告示').replace(/系统日志/g, '值班记录').replace(/系统架构师/g, '调度工程师')
     .replace(/系统隔三差五/g, '机房隔三差五').replace(/清算系统/g, '清算网').replace(/支付系统/g, '支付网')
     .replace(/硬按了起义开关/g, '仓促下达起义令').replace(/王室作为奢华地标修建的/g, '王室耗资兴建的')
     .replace(/欢迎作为普通外围帮手协作/g, '欢迎参加外围互助').replace(/测试建制内讧/g, '探明建制派裂痕')
     .replace(/第?二阶段/g, '接管后').replace(/第?一阶段/g, '接管前').replace(/回合/g, '周期')
-    .replace(/系统/g, '网络').replace(/作为/g, '以').replace(/原型/g, '旧例').replace(/测试/g, '核验')
+    .replace(/原型/g, '旧例').replace(/测试/g, '核验')
     .replace(/参数/g, '账目').replace(/MVP/g, '首选').replace(/AI/g, '自动化')
     .replace(/[+-]?\d+(?:\.\d+)?\s*(?:[%％]|\/\s*100\b)/g, raw => {
       const n = Math.abs(parseFloat(raw));
-      return n < 10 ? '少许' : n < 35 ? '一部分' : n < 65 ? '近半' : '大半';
+      return (raw.startsWith('-')?'减少':raw.startsWith('+')?'增加':'')+(n < 10 ? '少许' : n < 35 ? '一部分' : n < 65 ? '近半' : '大半');
     }).replace(/玩家/g,'值班员').replace(/游戏提示/g,'值班通告').replace(/油印/g,'印刷')
     .replace(/发传单/g,'分送简报').replace(/军列/g,'军需列车').replace(/[%％]|\/\s*100\b/g,'');
 }

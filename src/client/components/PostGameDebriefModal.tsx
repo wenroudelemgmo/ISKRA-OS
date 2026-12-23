@@ -35,15 +35,19 @@ const VERDICT_META: Record<
   { label: string; color: string; bg: string }
 > = {
   decisive_asset: { label: '决定性优势', color: '#4ade80', bg: 'rgba(74, 222, 128, 0.12)' },
-  fatal_drag: { label: '暗中致命拖拽', color: '#f87171', bg: 'rgba(248, 113, 113, 0.14)' },
-  turning_point: { label: '关键转折变量', color: '#fbbf24', bg: 'rgba(251, 191, 36, 0.14)' },
+  fatal_drag: { label: '重大损失', color: '#f87171', bg: 'rgba(248, 113, 113, 0.14)' },
+  turning_point: { label: '关键转折', color: '#fbbf24', bg: 'rgba(251, 191, 36, 0.14)' },
 };
+
+const levels = ['低', '较低', '中等', '较高', '高'];
+const band = (n: number) => Math.min(4, Math.max(0, Math.floor(n / 20)));
+const reading = (n: number) => levels[band(n)];
 
 const HistoryCurveChart: React.FC<{ history: TurnHistoryPoint[] }> = ({ history }) => {
   if (history.length < 2) {
     return (
       <div className="inset-panel" style={{ color: '#94a3b8', fontSize: 12 }}>
-        本局周期数较短，暂无多周期曲线。
+        尚无连续两期的记录。
       </div>
     );
   }
@@ -59,13 +63,13 @@ const HistoryCurveChart: React.FC<{ history: TurnHistoryPoint[] }> = ({ history 
   const maxIdx = Math.max(1, history.length - 1);
 
   const toX = (idx: number) => padL + (idx / maxIdx) * innerW;
-  const toY = (val: number) => padT + innerH - (Math.max(0, Math.min(100, val)) / 100) * innerH;
+  const toY = (level: number) => padT + innerH - (level / 4) * innerH;
 
   return (
     <div className="inset-panel" style={{ padding: 10 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
         <span style={{ fontWeight: 700, fontSize: 12.5, color: '#e2e8f0' }}>
-          暗箱历史曲线全解密（纵轴 0–100，共 {history.length} 决策周期）
+          历期形势对照（共 {history.length} 期）
         </span>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', fontSize: 11 }}>
           {CHART_SERIES.map((s) => (
@@ -78,13 +82,13 @@ const HistoryCurveChart: React.FC<{ history: TurnHistoryPoint[] }> = ({ history 
       </div>
 
       <svg viewBox={`0 0 ${width} ${height}`} style={{ width: '100%', height: 'auto', display: 'block' }}>
-        {[0, 25, 50, 75, 100].map((v) => {
+        {levels.map((label, v) => {
           const y = toY(v);
           return (
             <g key={v}>
               <line x1={padL} y1={y} x2={width - padR} y2={y} stroke="#23303d" strokeDasharray="3 3" />
               <text x={padL - 6} y={y + 4} textAnchor="end" fontSize="10" fill="#64748b" fontFamily="monospace">
-                {v}
+                {label}
               </text>
             </g>
           );
@@ -92,7 +96,7 @@ const HistoryCurveChart: React.FC<{ history: TurnHistoryPoint[] }> = ({ history 
 
         {CHART_SERIES.map((s) => {
           const pts = history
-            .map((h, i) => `${toX(i).toFixed(1)},${toY(Number(h[s.key] ?? 0)).toFixed(1)}`)
+            .map((h, i) => `${toX(i).toFixed(1)},${toY(band(Number(h[s.key] ?? 0))).toFixed(1)}`)
             .join(' ');
           return (
             <polyline
@@ -119,7 +123,7 @@ const HistoryCurveChart: React.FC<{ history: TurnHistoryPoint[] }> = ({ history 
               fill="#64748b"
               fontFamily="monospace"
             >
-              T{h.turn}
+              {h.turn}期
             </text>
           );
         })}
@@ -152,10 +156,10 @@ export const PostGameDebriefModal: React.FC<PostGameDebriefModalProps> = ({
           }}
         >
           <div className="os-window-title">
-            <span>绝密复盘档案已解密 // DECLASSIFIED_AUTOPSY.log</span>
+            <span>党史档案馆 · 值班总账</span>
             <span className="os-window-subtitle">
-              {countryName} · 共历 {debrief.turnsPlayed} 周期
-              {totalDays !== null ? `（约 ${totalDays} 日）` : ''} · {isWin ? `彻底胜利 · 完胜第 ${debrief.finalAct} 幕` : `止步第 ${debrief.finalAct} 幕`}
+              {countryName} · 共历 {debrief.turnsPlayed} 期
+              {totalDays !== null ? `（约 ${totalDays} 日）` : ''} · {isWin ? '巩固期届满' : '值班结束'}
             </span>
           </div>
         </header>
@@ -177,7 +181,7 @@ export const PostGameDebriefModal: React.FC<PostGameDebriefModalProps> = ({
           </div>
 
           <h3 style={{ margin: '0 0 8px 0', fontSize: 14, color: '#f1f5f9' }}>
-            一、暗箱成败因果解剖（平时隐藏在幕后的真实推手）
+            一、转折前后的三份记录
           </h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 7, marginBottom: 14 }}>
             {debrief.causalAutopsy.map((item, idx) => {
@@ -202,26 +206,26 @@ export const PostGameDebriefModal: React.FC<PostGameDebriefModalProps> = ({
           </div>
 
           <h3 style={{ margin: '0 0 6px 0', fontSize: 14, color: '#f1f5f9' }}>
-            二、终局完整解密数值总账
+            二、归档时的形势判断
           </h3>
           <div className="metric-chip-grid">
             {[
-              { k: '经济危机指数 E1', v: `${m.economicCrisis.toFixed(1)}` },
-              { k: '资本利润率 r', v: `${(m.profitRate * 100).toFixed(1)}%` },
-              { k: '群众自发性 P1', v: `${m.spontaneity.toFixed(1)}` },
-              { k: '群众自觉性 P2', v: `${m.consciousness.toFixed(1)}` },
-              { k: '群众疲惫度 P3', v: `${m.fatigue.toFixed(1)}` },
-              { k: '党内纯洁度 O1', v: `${m.partyPurity.toFixed(1)}` },
-              { k: '党内团结度 O2', v: `${m.partyUnity.toFixed(1)}` },
-              { k: '有效组织动员 X1', v: `${m.effectiveOrgPower.toFixed(1)}` },
-              { k: '无纪律打砸风险 X2', v: `${m.undisciplinedRiotRisk.toFixed(1)}` },
-              { k: '内部泄密风险 X4', v: `${m.leakBetrayalRisk.toFixed(1)}` },
-              { k: '国际无产阶级支持率', v: `${m.internationalProletariatSupport.toFixed(1)}` },
+              { k: '经济危机', v: reading(m.economicCrisis) },
+              { k: '资本利润', v: m.profitRate < 0.1 ? '低迷' : m.profitRate < 0.2 ? '平稳' : '丰厚' },
+              { k: '群众自发性', v: reading(m.spontaneity) },
+              { k: '群众自觉性', v: reading(m.consciousness) },
+              { k: '群众疲惫', v: reading(m.fatigue) },
+              { k: '党内纯洁', v: reading(m.partyPurity) },
+              { k: '党内团结', v: reading(m.partyUnity) },
+              { k: '组织动员', v: reading(m.effectiveOrgPower) },
+              { k: '街头失控风险', v: reading(m.undisciplinedRiotRisk) },
+              { k: '内部泄密风险', v: reading(m.leakBetrayalRisk) },
+              { k: '国际工人声援', v: reading(m.internationalProletariatSupport) },
               ...(m.cityMaintenance !== null
                 ? [
-                    { k: '接管后·城市维持 X5', v: `${m.cityMaintenance.toFixed(1)}` },
-                    { k: '接管后·专家可用 X3', v: `${(m.specialistUsability ?? 0).toFixed(1)}` },
-                    { k: '接管后·干部腐化度', v: `${(m.cadreCorruption ?? 0).toFixed(1)}` },
+                    { k: '接管后·城市维持', v: reading(m.cityMaintenance) },
+                    { k: '接管后·专家可用', v: reading(m.specialistUsability ?? 0) },
+                    { k: '接管后·干部腐化', v: reading(m.cadreCorruption ?? 0) },
                   ]
                 : []),
             ].map((chip) => (
@@ -234,12 +238,26 @@ export const PostGameDebriefModal: React.FC<PostGameDebriefModalProps> = ({
             ))}
           </div>
 
-          <h3 style={{ margin: '14px 0 8px 0', fontSize: 14, color: '#f1f5f9' }}>三、全周期变量演化曲线</h3>
+          <h3 style={{ margin: '14px 0 8px 0', fontSize: 14, color: '#f1f5f9' }}>三、形势变迁</h3>
           <HistoryCurveChart history={debrief.history} />
+          {debrief.history.some(h => h.cash != null || h.members != null) && (
+            <details className="inset-panel" style={{ marginTop: 8 }}>
+              <summary>各期结余与人手（旧卷缺项以横线标明）</summary>
+              <div className="scroll-pane" style={{ maxHeight: 185, overflow: 'auto' }}>
+                <table style={{ width: '100%', fontVariantNumeric: 'tabular-nums', textAlign: 'right' }}>
+                  <thead><tr><th>期数</th><th>现金（元）</th><th>中央在岗</th><th>在册党员</th><th>帮手</th></tr></thead>
+                  <tbody>{debrief.history.map(h => <tr key={h.turn}>
+                    <td>{h.turn}</td><td>{h.cash?.toLocaleString('zh-CN') ?? '—'}</td>
+                    <td>{h.centralActive ?? '—'}</td><td>{h.members ?? '—'}</td><td>{h.helpers ?? '—'}</td>
+                  </tr>)}</tbody>
+                </table>
+              </div>
+            </details>
+          )}
 
           {debrief.chronicle && debrief.chronicle.length > 0 && (
             <div style={{ marginTop: 14 }}>
-              <h3 style={{ margin: '0 0 8px 0', fontSize: 14, color: '#f1f5f9' }}>四、绝密历史编年史（关键转折全记录）</h3>
+              <h3 style={{ margin: '0 0 8px 0', fontSize: 14, color: '#f1f5f9' }}>四、历期大事记</h3>
               <div className="inset-panel" style={{ maxHeight: 180, overflowY: 'auto' }}>
                 {debrief.chronicle.map((entry, idx) => (
                   <div
@@ -253,7 +271,7 @@ export const PostGameDebriefModal: React.FC<PostGameDebriefModalProps> = ({
                     }}
                   >
                     <span style={{ fontFamily: 'var(--font-mono)', color: '#fbbf24', whiteSpace: 'nowrap' }}>
-                      [第{entry.turn}周期·第{entry.act}幕]
+                      [第{entry.turn}期]
                     </span>
                     <span style={{ color: '#dbe4ee' }}>{entry.text}</span>
                   </div>
@@ -264,7 +282,7 @@ export const PostGameDebriefModal: React.FC<PostGameDebriefModalProps> = ({
 
           {causalList.length > 0 && (
             <div style={{ marginTop: 14 }}>
-              <h3 style={{ margin: '0 0 8px 0', fontSize: 14, color: '#f1f5f9' }}>五、全盘因果链条留档（最近 {Math.min(25, causalList.length)} 条关键记录）</h3>
+              <h3 style={{ margin: '0 0 8px 0', fontSize: 14, color: '#f1f5f9' }}>五、值班摘录（最近 {Math.min(25, causalList.length)} 条）</h3>
               <div className="inset-panel" style={{ maxHeight: 180, overflowY: 'auto' }}>
                 {causalList.slice(-25).reverse().map((rec) => (
                   <div
@@ -296,7 +314,7 @@ export const PostGameDebriefModal: React.FC<PostGameDebriefModalProps> = ({
                 onBackToMenu();
               }}
             >
-              返回切换其他现代国家
+              返回选卷处
             </button>
             <button
               type="button"
@@ -306,7 +324,7 @@ export const PostGameDebriefModal: React.FC<PostGameDebriefModalProps> = ({
                 onRestartSame();
               }}
             >
-              ↺ 更换卷宗编号重新推演
+              ↺ 另开新卷
             </button>
           </div>
         </div>

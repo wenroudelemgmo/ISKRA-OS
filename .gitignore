@@ -5,3 +5,5 @@ scratch/
 .DS_Store
 Thumbs.db
 *.local
+
+save/

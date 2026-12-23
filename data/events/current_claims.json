@@ -183,5 +183,29 @@
   },
   "EV_V9_A3_12": {
     "spontaneity": 55
+  },
+  "EV_V11_A3_50": {
+    "bourgeoisChaos": 56
+  },
+  "EV_V11_ATL_12": {
+    "debtStress": 55
+  },
+  "EV_V11_ATL_13": {
+    "debtStress": 58
+  },
+  "EV_V11_ATL_14": {
+    "debtStress": 58
+  },
+  "EV_V11_ATL_15": {
+    "debtStress": 55
+  },
+  "EV_V11_ATL_28": {
+    "debtStress": 55
+  },
+  "EV_V11_ATL_29": {
+    "debtStress": 60
+  },
+  "EV_V11_ATL_34": {
+    "debtStress": 64
   }
 }

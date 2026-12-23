@@ -1,4 +1,7 @@
-import {dispatchScope, WORLD_BANDS} from './worldPremises';
+import { WORLD_BANDS } from './worldPremises';
+import { buildNationalProfile } from './nationalProfile';
+import { worklineDimensions } from './stanceSystem';
+import { cashRunway } from './operatingBudget';
 import templates from '../../data/narrative/translator_templates.json';
 import type { ActiveEventCardView, ClientViewModel, IntelReportItem, QualitativeDossierEntry, QualitativeStatusLamp, SimulationState, V4State, V4TurnOrders } from '../../data/schema/data_contract';
 import { aggregateByClass, aggregateByOccupation, ideologies } from './classMatrix';
@@ -355,7 +358,7 @@ export function buildActiveEvents(s: SimulationState, period?: ReturnType<typeof
           title: qualitative(e.title),
           sender: qualitative(e.sourceSender),
           engineLabel: ENGINE_LABELS[e.engine],
-          summary: '【'+dispatchScope(e.id)+'】'+qualitative(e.summary),
+          summary: qualitative(e.summary),
           declinePreview: (() => {
             const dp = declinePreviewFor(e);
             return { severity: dp.severity, riskLabel: qualitative(dp.riskLabel), riskNote: qualitative(dp.riskNote) };
@@ -395,7 +398,7 @@ export function buildActiveEvents(s: SimulationState, period?: ReturnType<typeof
   return s.activeEventIds.filter(id => eventAllowed(s, eventById.get(id)!)).map(id => {
     const e = eventById.get(id)!;
     return {
-      id, ...eventTrack(e), title: qualitative(e.title), sender: qualitative(e.sourceSender), engineLabel: ENGINE_LABELS[e.engine], summary: '【'+dispatchScope(e.id)+'】'+qualitative(e.summary),
+      id, ...eventTrack(e), title: qualitative(e.title), sender: qualitative(e.sourceSender), engineLabel: ENGINE_LABELS[e.engine], summary: qualitative(e.summary),
       choices: e.choices.map(c => {
         const gap = prepScore(s, c.rule) - (c.rule.threshold ?? 0);
         return { id: c.id, label: qualitative(c.label), stanceHint: qualitative(c.stanceHint),
@@ -428,6 +431,7 @@ function previewLines(s:V4State,o:V4TurnOrders){
   });
   const blocked=pressChannelStatus.find(c=>c.channel===(o.editorialChannel??'encrypted_mirror'))?.sealed;
   const resById = new Map(plan.reservations.map(r => [r.id, r]));
+  const dimensions=worklineDimensions(draft,plan,bill.paidRatio);
   const worklinePreviews=byLine<WorklinePreviewItem>(k=>{
     const a=plan.standing.allocations[k],dest=plan.standing.worklineFocusRegions?.[k];
     const focusRegionLabel=dest?qualitative(s.regions?.find(r=>r.role===dest)?.name??REGION_ROLE_LABELS[dest]):null;
@@ -437,7 +441,8 @@ function previewLines(s:V4State,o:V4TurnOrders){
     const matchedSpecialtyCount = teamProfiles.filter(c => c.specialty === k || c.secondarySpecialty === k).length;
     const crowdingWarning = cadreCount >= 3 ? qualitative(`同线集中 ${cadreCount} 名职业革命家，交叉暴露风险升高`) : null;
     const v=work[k],present=a.members+a.helpers+(a.localStaff??0)>0||cadreCount>0;
-    const powerLevel=!present || v<=0 ? 0:v<.25?1:v<.60?2:v<1?3:4;
+    const {localEfficiency:l,regionalBreadth:b,sustainedDepth:d}=dimensions[k];
+    const powerLevel=!present||v<=0?0:b<.3||v<.36?1:b<.6||d<.42||v<.68?2:b<.82||d<.8||v<1?3:4;
     const lineRes = resById.get(k);
     const deployedMembers = lineRes?.members ?? 0;
     const deployedHelpers = lineRes?.helpers ?? 0;
@@ -454,7 +459,10 @@ function previewLines(s:V4State,o:V4TurnOrders){
     if(k==='legal_platform'&&s.enemyOps?.publicAccountBanUntilHour>s.clock.elapsedHours)warnings.push('公域账号遭封禁，期间经营收入减半');
     const targetFactionLabel = k === 'interparty_diplomacy' && plan.standing.diplomacyTargetFaction
       ? `主攻瓦解${FACTION_META[plan.standing.diplomacyTargetFaction].name} · ` : '';
-    return {powerLevel,powerLabel:qualitative([present ? '未形成有效战力' : '未派驻','人力单薄','稳步推进','主力充沛','纵深强劲'][powerLevel]),
+    return {powerLevel,powerLabel:qualitative([present ? '未形成有效战力' : '未派驻','局部试点','区域成网','跨区联动','全国纵深强劲'][powerLevel]),
+      localEfficiency:l>=.9?'本处运转顺畅':l>=.5?'本处可照常办事':l>0?'本处人手或经费吃紧':'尚无有效班次',
+      regionalBreadth:b>=.82?'可支撑全国多地':b>=.6?'可跨区协作':b>=.3?'可串联周边据点':b>0?'仅覆局部少数节点，大部分地区尚未铺开':'尚无完整驻地班组',
+      sustainedDepth:d>=.8?'长期积累扎实':d>=.42?'已有连续积累':'尚待持续跟进',
       effectSummary:qualitative((focusRegionLabel?'驻点强攻'+focusRegionLabel+' · ':'')+targetFactionLabel+(present?'':'派驻后可')+effects[k]),
       bottleneckWarning:warnings.length?qualitative(warnings.join('。')):null,focusRegionLabel,
       cadreCount, matchedSpecialtyCount, crowdingWarning,
@@ -565,6 +573,10 @@ export function buildClientView(state: SimulationState, previewOrders?: V4TurnOr
     }:undefined;
     const lb = v4.lastBudget;
     const lastBudgetSummary: LastBudgetSummaryView | undefined = lb ? {
+      operatingNet:(lb.operatingNet??(lb.projectedClosingCash-lb.openingCash-lb.income.emergency))+(lb.eventAdjustment??0),
+      principalRepaid:lb.principalRepaid??0,
+      restrictedCash:v4.finance.restrictedCash,spendableCash:s.resources.funds-v4.finance.restrictedCash,
+      runwayMonths:cashRunway(v4.finance,s.resources.funds,v4.clock.elapsedHours,lb.monthlyCommitments??preview.budgetPreview.monthlyCommitments),
       turn: last?.turn ?? Math.max(1, v4.turn - 1),
       periodDays: lb.meta?.periodDays ?? Math.round((lb.endsAtHour - lb.startsAtHour) / DAY),
       openingCash: lb.openingCash,
@@ -585,6 +597,7 @@ export function buildClientView(state: SimulationState, previewOrders?: V4TurnOr
     ? Math.max(1, Math.round(p.undergroundResilience * Math.sqrt(Math.max(1, s.resources.cadres)) / 8))
     : Math.round(p.undergroundResilience * s.resources.cadres / 18);
   const baseView: ClientViewModel = {
+    nationalProfile:buildNationalProfile(s),
     ...fieldRecords(s),
     turn, dateLabel: `第${Math.ceil(turn / 4)}年 · 第${(turn - 1) % 4 + 1}季度`, act: s.act, phase: s.phase,
     actLabel: templates.actLabels[s.act].replace(/^第.幕\s*·\s*/,''), countryId: s.countryId, countryName: qualitative(s.countryName), archetypeLabel: qualitative(s.archetypeLabel),

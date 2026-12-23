@@ -30,7 +30,11 @@ export function resolveStepHours(s: V4State, o: V4TurnOrders): number {
 }
 
 function collectionRate(s: V4State) {
-  return cap(.9 - .45 * s.p1.fatigue / 100 - .3 * cap((s.p1.inflationRate ?? 0) / 100) - .25 * (s.lastBudget?.unpaidObligations ? 1 : 0));
+  // 固定工、零工与高收入认捐户分别按收入档和就业波动折算。
+  const employed=cap(s.p1.employmentRate);
+  const incomeMix=.55*employed+.3*.65*employed**2+.15*1.7;
+  return cap(incomeMix*(.96 - .35*s.p1.fatigue/100 - .23*cap((s.p1.inflationRate??0)/100)
+    - .10*Number(!!s.lastBudget?.unpaidObligations)));
 }
 
 // Opening balances govern authorization. Dues collected this period cannot reopen a donation advance.
@@ -95,13 +99,14 @@ function calculate(s: V4State, orders: V4TurnOrders, dt: number, catalog: EventC
   const reach = Math.sqrt(s.nationalScale.adultPopulation / balance.organization.referenceAdults);
   // 接管后征收半径随人口扩大，超过服务容量后边际回款递减，折算人数始终不超过实有人数。
   const collectible = (heads: number, reference: number) => {
-    const capacity = (s.phase===1 ? reference*.40 : reference) * reach;
+    const capacity = (s.phase===1 ? reference*.40 : reference*.81) * reach;
     return heads <= capacity ? heads : Math.round(capacity * (2 * Math.sqrt(heads / capacity) - 1));
   };
   const effectivePayers = collectible(payers, 12000);
   const effectiveHelpers = collectible(org.helpers, 60000);
   // 接管后地方直接留用部分捐款与党费重建，账簿只计汇入中央的实收款。
-  const collection = collectionRate(s) * (s.phase === 2 ? cfg.reconstructionCollection : 1), limits = fundingLimits(s);
+  // 多地重建由各地留用部分缴款，工资高的地区按封顶缴费基数征收。
+  const collection = collectionRate(s) * (s.phase === 2 ? cfg.reconstructionCollection*Math.min(1,(11000/W)**.37) : 1), limits = fundingLimits(s);
   const helperCov = 0.55 + 0.45 * cap(p.peripheralCoverage / 60);
   const rawDues = accrue(f,'income.dues',months * cfg.dues * effectivePayers * collection,W,true);
   const rawHelperGifts = accrue(f,'income.gifts',months * cfg.gift * effectiveHelpers * helperCov * collection,W,true);
@@ -121,7 +126,9 @@ function calculate(s: V4State, orders: V4TurnOrders, dt: number, catalog: EventC
     legalBusiness: 0,
     emergency: 0,
     eventGrants,
-    sympathizers: accrue(f,'income.sympathy',months * cfg.sympathizerMax * audience * cap(p.partyUnity / 100) * cap(p.preparedness.political_exposure / 60),W,true),
+    // 已订阅刊物的团体按期续订，摊位数量有限，不随外围名册倍增。
+    sympathizers: accrue(f,'income.sympathy',months * (cfg.subscriptionBase*cap(payers/300)*cap(p.partyUnity/65)
+      + cfg.sympathizerMax * audience * cap(p.partyUnity / 100) * cap(p.preparedness.political_exposure / 60)),W,true),
   };
   let issued = 0, fundingHeat = 0, fundingFatigue = 0, fundingTrust = 0, fundingUnity = 0;
   for (const a of authorizedFunding(s,orders,limits,errors)) {
@@ -143,7 +150,7 @@ function calculate(s: V4State, orders: V4TurnOrders, dt: number, catalog: EventC
   const reliefCount = count(orders.reliefRecipients ?? 0), reliefHours = Math.min(dt,count(orders.reliefHours ?? dt));
   if (reliefCount > s.nationalScale.adultPopulation) throw new RangeError('救济登记超出人口');
   // 罢工强制救济按占空比折算实际停工时长，且外围基数随正式党员规模封顶，避免扩员后局部罢工直接拖垮财政。
-  const strikeDuty = 0.22 * activity.levels.sector_strikes + 0.50 * activity.levels.general_political_strike;
+  const strikeDuty = 0.10 * activity.levels.sector_strikes + 0.20 * activity.levels.general_political_strike;
   const strikeBaseHeads = byId.get('economic_agitation')!.members + byId.get('hub_factory_cells')!.members + Math.min(org.helpers * .02, totalMembers(org) * 1.2);
   const obligatoryHeads = Math.ceil(strikeDuty * strikeBaseHeads);
   due.relief = accrue(f,'relief',cfg.reliefDaily * price * Math.max(reliefCount * reliefHours, obligatoryHeads * dt) / DAY,W);
@@ -152,7 +159,8 @@ function calculate(s: V4State, orders: V4TurnOrders, dt: number, catalog: EventC
   // 3. 秘密据点与通联固定运维（按自然时长持续计费，随监控强度上浮）
   const activeLineCount = worklines.reduce((n,k) => { const r = byId.get(k)!; return n + (r.members + r.helpers + r.professionalStaff > 0 ? 1 : 0); },0);
   const survMult = 0.75 + 0.55 * (g.stateSurveillance / 100);
-  due.infrastructure = accrue(f,'fixed',months * price * survMult * (cfg.infraBase + staff * cfg.infraPerStaff + activeLineCount * cfg.infraPerLine + org.branchLeaders * cfg.infraPerBranch),W);
+  const distribution=org.helpers*.00022 + org.branchLeaders*cfg.infraPerBranch;
+  due.infrastructure = accrue(f,'fixed',months * price * survMult * (cfg.infraBase + staff * cfg.infraPerStaff + activeLineCount * cfg.infraPerLine + distribution),W);
   // 4. 急件专项处置费（固定器材费 + 短期脱岗食宿误工补助）
   let emergencyResponses = 0, campaigns = 0;
   for (const req of deploymentRequests(s,orders,catalog)) {
@@ -214,7 +222,12 @@ function calculate(s: V4State, orders: V4TurnOrders, dt: number, catalog: EventC
   const businessFactor = 1 - .5 * bannedHours / legal.hours;
   income.legalBusiness = accrue(f,'income.legal',businessFactor * cfg.legalMax * -Math.expm1(-legalScale) * access * legal.hours / MONTH * Math.min(paidRatio.legal_platform,paidRatio.infrastructure),W,true);
   let repayments = paid.debtService;
-  for (const claim of matured) { const payment = Math.min(claim.amount,repayments); claim.amount -= payment; repayments -= payment; }
+  let principalRepaid=0;
+  for (const claim of matured) {
+    const payment = Math.min(claim.amount,repayments);
+    if(claim.kind==='voucher')principalRepaid+=payment;
+    claim.amount -= payment; repayments -= payment;
+  }
   f.obligations = f.obligations.filter(c => c.amount > 0);
   const arrears = (due.professionalStaff - paid.professionalStaff) + (due.supportedStaff - paid.supportedStaff) + (due.relief - paid.relief);
   if (arrears) f.obligations.push({ id:'arrears:' + end, amount:arrears, dueAtHour:end, kind:'arrears' });
@@ -247,6 +260,10 @@ function calculate(s: V4State, orders: V4TurnOrders, dt: number, catalog: EventC
     activeGrantLabels: activeGrants.map(gr => gr.label),
   };
   const preview: BudgetPreview = { openingCash, income, expenses, restrictedCash:f.restrictedCash, payableTotal, plannedPayment, unpaidObligations,
+    principalRepaid, openingRestricted:s.finance.restrictedCash,
+    operatingNet:projectedClosingCash-openingCash-income.emergency+principalRepaid,
+    monthlyCommitments:Math.ceil((due.professionalStaff+due.supportedStaff+due.infrastructure+due.training+due.relief)/months),
+    runwayMonths:cashRunway(s.finance,openingCash,now,Math.ceil((due.professionalStaff+due.supportedStaff+due.infrastructure+due.training+due.relief)/months)),
     projectedClosingCash, warnings, fundingLimits:limits, spendableCash:openingCash - s.finance.restrictedCash,
     projectedSpendableCash:available + income.legalBusiness, meta, ...(errors?.length ? { previewErrors:errors } : {}) };
   // Full-period household equivalents. Mandatory strike coverage earns no voluntary bonus.
@@ -258,6 +275,10 @@ function calculate(s: V4State, orders: V4TurnOrders, dt: number, catalog: EventC
   return { preview,bill,finance:f,plan,price,responseCash,fundingHeat,fundingFatigue,fundingTrust,fundingUnity };
 }
 
+export function cashRunway(f:FinanceState,cash:number,now:number,monthly:number){
+  const due=sum(f.obligations.filter(x=>x.dueAtHour<=now+MONTH).map(x=>x.amount));
+  return +(Math.max(0,cash-f.restrictedCash-due)/Math.max(1,monthly)).toFixed(2);
+}
 export function preparePeriod(s:V4State,o:V4TurnOrders){
   const beforeTagsCash = s.resources.funds;
   const due=settleTags(s);

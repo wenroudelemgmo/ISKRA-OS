@@ -14,7 +14,7 @@ function put(s:V4State,k:string,n:number){
  for(const v of [s.p1,s.p2,s.params,s.resources,s.international,s.parliament,s.enemyOps,s.cyber,s])if(v&&typeof Reflect.get(v,k)==='number'){Reflect.set(v,k,n);return}
  throw Error('no fixture for metric '+k);
 }
-it('459 normalized texts and every reviewed option are individually pinned; changed text must be re-reviewed',()=>{
+it('1759 normalized texts and every reviewed option are individually pinned; changed text must be re-reviewed',()=>{
  expect(Object.keys(register.cards)).toEqual(events.map(e=>e.id));
  const cards:Record<string,{scope:string,topic:string,textSha256:string}>=register.cards;
  const options:Record<string,{reason:string,sourceSha256:string,tier:string|null}>=register.options;

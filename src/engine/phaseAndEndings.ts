@@ -54,7 +54,6 @@ function takeover(s: SimulationState) {
   openSupply(s);
   const drain = (p.capitalFlight ?? 0) / 100;
   const creditFreeze = drain * drain;
-  s.resources.funds = Math.floor(s.resources.funds * (1 - .45 * drain - .22 * creditFreeze));
   q.specialistSabotageRisk = clamp(84 - .32 * p.consciousness - .26 * p.partyPurity + 12 * creditFreeze);
   q.cityMaintenance = clamp(.65 * infrastructure + .22 * g.foodSelfSufficiency + .12 * p.consciousness - 6 * drain - 8 * creditFreeze - .4 * supplyLoss(s));
   q.oldRemnantCounterattack = clamp(27 + .19 * g.externalInterventionRisk + .055 * g.stateSurveillance + .16 * p.enemyPanicUnity);
@@ -68,7 +67,7 @@ function takeover(s: SimulationState) {
 export function consolidate(s: SimulationState, w: Effort, dt = QUARTER) {
   const { p1: p, p2: q, params: g } = s;
   const h = dt / QUARTER;
-  const staffed = (effort: number) => Math.min(1, effort) + .45 * Math.max(0, effort - 1);
+  const staffed = (effort: number) => Math.min(1, effort/.82) + .45 * Math.max(0, effort - .82);
   const experts = staffed(w.specialist_oversight), supply = staffed(w.city_supply_defense), audit = staffed(w.intel_audit_discipline);
   const farms = s.popGroups.middle_small_farmers.support;
   const vigilance = p.consciousness * p.partyPurity / 10000;
@@ -85,7 +84,8 @@ export function consolidate(s: SimulationState, w: Effort, dt = QUARTER) {
   const mobilization = Math.min(.43, .38 * g.stateSurveillance / 90 + g.externalInterventionRisk / 600);
   const domesticNetwork = (.34 * g.monopolyConcentration + .28 * g.laborAristocracyPool) / 90;
   const cfg = balance.consolidation;
-  const remnant = 1.12 + domesticNetwork + mobilization + .14 * inertia + embargo / 185 + .16 * flight + g.foreignPenetration / 420;
+  // 收租网络依赖进口与财政补贴，无法把全部监控能力带入重建期。
+  const remnant = 1.08 + domesticNetwork + mobilization * (.55+.45*g.foodSelfSufficiency/100) + .29 * inertia + embargo / 185 + .16 * flight + g.foreignPenetration / 420;
   // 断供给旧商路留下空间。常规压力按时间积分，独立冲击的方差与时长成正比。
   const shortage = Math.max(0, 1 - q.cityMaintenance / 80);
   // Consistent essentials reduce everyday dissatisfaction; conversely shortages still add pressure.
@@ -214,7 +214,7 @@ function autopsy(s: SimulationState, id: EndingId): PostGameDebrief['causalAutop
   if (id === 'adventurist_defeat' && !uprisingChecks(s).hubs) facts[id].push([105,'要地未稳','关键班组的承诺与当地实际控制未能同时到位。']);
   if (id === 'post_takeover_restoration' && supplyLoss(s) > 7) facts[id].push([105,'城乡断供','粮车与电力的缺口传到了市区。']);
   return facts[id].sort((a, b) => b[0] - a[0]).slice(0, 3).map(([score, factor, explanation],i) => ({
-    factor, explanation: explanation + details[i], verdict: id === 'total_victory' ? 'decisive_asset' : score > 0 ? 'fatal_drag' : 'turning_point',
+    factor, explanation: dispatchText(explanation + details[i]), verdict: id === 'total_victory' ? 'decisive_asset' : score > 0 ? 'fatal_drag' : 'turning_point',
   }));
 }
 

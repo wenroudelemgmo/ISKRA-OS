@@ -99,7 +99,7 @@ export function advanceOrganization(s: V4State, work: LineEffort, dt: number, pa
   if (o.lastUpdatedHour !== s.clock.elapsedHours) throw new Error('名册已结转或缺期');
   const fatigue = cap(p.fatigue / 100), crisis = cap(p.economicCrisis / 100), gap = cap(unmet);
   const approval = cap(Object.values(s.popGroups).reduce((n,g) => n + g.popShare * Math.max(0,g.support) / 100,0));
-  const effort=cap((w.peripheral_mutual_aid+w.hub_factory_cells+w.rural_outreach+w.political_exposure)/3);
+  const effort=cap((w.peripheral_mutual_aid+w.hub_factory_cells+w.rural_outreach+w.political_exposure)/1.95);
   const capacity = Math.floor(s.nationalScale.adultPopulation * cfg.outreachCapacity * approval ** cfg.supportExponent * (.25 + .75 * o.regionalCoverage));
   const contacts = (cfg.outreachBase + cfg.outreachCrisis * crisis ** 2) * effort * (1 - .7 * fatigue);
   const joinRate = (cfg.joinBase + cfg.joinCrisis * crisis ** 2) * effort * (.35 + .65 * approval) * (1 - .65 * fatigue) * cap(p.partyUnity / 70);

@@ -11,7 +11,7 @@ interface EncryptedChannelWindowProps {
   view: ClientViewModel;
 }
 
-type ChannelTab = 'feed' | 'dossier' | 'national' | 'network';
+type ChannelTab = 'feed' | 'dossier' | 'national' | 'network' | 'profile';
 type DossierMode = 'class' | 'occupation';
 type FeedFilter = 'all' | IntelReportItem['channel'];
 
@@ -52,6 +52,67 @@ function renderTrend(trend?: QualitativeStatusLamp['trend']) {
     <span className={`trend-tag ${trend}`} title={trend === 'up' ? '较上期上升' : trend === 'down' ? '较上期回落' : '较上期持平'}>
       {glyph}
     </span>
+  );
+}
+
+const denominatorLabels = { employed: '就业人口', laborForce: '劳动力', total: '全国总人口' };
+type Denominator = keyof typeof denominatorLabels;
+const countText = (n: number) => n.toLocaleString('zh-CN', { maximumFractionDigits: 1 }) + ' 万人';
+
+export function NationalRegister({ profile, initial = 'employed' }: {
+  profile: ClientViewModel['nationalProfile']; initial?: Denominator;
+}) {
+  const [denominator, setDenominator] = useState<Denominator>(initial);
+  const d = profile.demographics;
+  function rows(counts: number[], labels: string[], notes: string[], base: Denominator) {
+    return counts.map((n, i) => (
+      <div key={labels[i]} className="register-row">
+        <b>{labels[i]}</b><strong>{countText(n)}</strong>
+        <span>占{denominatorLabels[base]} {(n * 100 / d[base]).toFixed(1)}%</span>
+        <small>{notes[i]}</small>
+      </div>
+    ));
+  }
+  return (
+    <article className="national-register">
+      <h3>国情、产业资源与人口阶级普查底册</h3>
+      <p><b>{profile.countryName}</b> · 建档时估计数，单位为万人。各表独立归类，比例经四舍五入。用工与物资安排请另核本期来报。</p>
+      <div className="register-totals">
+        {([['总人口', d.total], ['成年人口', d.adults], ['劳动力', d.laborForce],
+          ['在业人口', d.employed], ['失业人口', d.unemployed], ['非劳动力（含未成年）', d.outsideLaborForce]] as const)
+          .map(([label, value]) => <div key={label}>{label}<strong>{countText(value)}</strong></div>)}
+      </div>
+      <p>月收入中位数 {profile.wage.toLocaleString('zh-CN')} 元。劳动力含在业与失业两项，成年人口与其他栏目有重叠。</p>
+      <h4>产业就业</h4>
+      {rows(d.sectors, ['农业', '工业', '服务业'],
+        ['核对农忙时段和粮食收购日。', '排班要兼顾连续生产及检修。', '分散网点应预留流动联络人手。'], 'employed')}
+      <h4>关键产业与储备</h4>
+      <p>进口依赖按该品国内用量估算。缓冲期按无新到货、照常用料计。</p>
+      {profile.resources.map(r => <div className="register-row" key={r.product}>
+        <b>{r.product}</b><strong>进口 {r.importDependence}%</strong><span>缓冲 {r.bufferMonths} 个月</span>
+        <small>{r.role} · {r.impact}</small>
+      </div>)}
+      <h4>职业构成</h4>
+      <div className="record-files" role="group" aria-label="职业占比口径">
+        {(Object.keys(denominatorLabels) as Denominator[]).map(k =>
+          <button type="button" key={k} data-sfx="none" aria-pressed={denominator === k}
+            className={'retro-btn small ' + (denominator === k ? 'active-toggle' : '')}
+            onClick={() => setDenominator(k)}>占{denominatorLabels[k]}</button>)}
+      </div>
+      {rows(d.occupations, ['管理、专业与技术', '文书、服务与销售', '技工与设备操作', '基础职业及农林渔熟练人员'],
+        ['安排会计、医护和技术核查时须细分专长。', '柜台、仓管和街面服务应错峰轮班。', '核实关键设备是否有人接班。',
+          '此栏合并多种职业，不能全按农户安排。'], denominator)}
+      <p>按国际职业分类 2008 年版合并为第 1–3、4–5、7–8 和 6 与 9 类。只统计在业者，后一组未分报。</p>
+      <h4>就业身份</h4>
+      {rows(d.employmentStatus, ['工资雇员', '雇主', '其余自营', '家庭帮工'],
+        ['核对发薪日和欠薪。', '核实雇用关系。', '核对周转与租金。', '照顾家庭内无薪劳动。'], 'employed')}
+      <h4>阶级与主要生计关系</h4>
+      {rows(profile.livelihoods, ['主要靠出售劳动力', '无常雇个体与家庭自营', '雇工经营与资本财产收入', '混合、待业与非劳动力'],
+        ['停工时先查误工缺口。', '互助金应兼顾停业和原料支出。', '核清雇工、经营权及资产收益归属。',
+          '分别走访待业者、退休者与照护家庭。'], 'total')}
+      <p>按个人主业和经营控制权估算。暂按雇员中 96% 以工资为生，自营与家庭帮工中 90% 主要靠自家劳动，
+        雇主按雇工经营计，其余并入混合及未就业组。财产收入未单独调查。生计关系不能代替本人意见。</p>
+    </article>
   );
 }
 
@@ -133,6 +194,9 @@ export const EncryptedChannelWindow: React.FC<EncryptedChannelWindowProps> = ({ 
           <button type="button" className={`tab-btn ${tab === 'national' ? 'active' : ''}`} onClick={() => { soundManager.play('tick'); setTab('national'); }}>
             社会与敌情
           </button>
+          <button type="button" data-sfx="none" className={`tab-btn ${tab === 'profile' ? 'active' : ''}`} onClick={() => setTab('profile')}>
+            国情与产业
+          </button>
           <button type="button" className={`tab-btn ${tab === 'dossier' ? 'active' : ''}`} onClick={() => { soundManager.play('tick'); setTab('dossier'); }}>
             人群摸底
           </button>
@@ -144,6 +208,7 @@ export const EncryptedChannelWindow: React.FC<EncryptedChannelWindowProps> = ({ 
 
       {/* 下方独立滚动区 */}
       <div className="win-scroll-area">
+        {tab === 'profile' && <NationalRegister profile={view.nationalProfile} />}
         {tab === 'feed' && (
           <div>
             {summary && (
@@ -231,7 +296,7 @@ export const EncryptedChannelWindow: React.FC<EncryptedChannelWindowProps> = ({ 
               </button>
             </div>
             <div style={{ fontSize: 11, color: '#94a3b8', marginBottom: 7 }}>
-              情报核实不足时，回报可能偏乐观或滞后；请对照顶部捐款硬账判断真伪。
+              规模按建档时就业身份及组内相对规模估计。两种分组指向同一批人，人数不代表支持人数。
             </div>
             {dossierList.map((entry) => (
               <div key={entry.id} className="lamp-card">
@@ -239,13 +304,21 @@ export const EncryptedChannelWindow: React.FC<EncryptedChannelWindowProps> = ({ 
                   <strong style={{ color: '#f1f5f9', fontSize: 12.5 }}>{entry.name}</strong>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <span style={{ fontSize: 11.5, color: '#fbbf24', fontWeight: 600 }}>{entry.tierLabel}</span>
-                    <div className="mood-bars" title="定性倾向档位（1敌视 - 5同盟）">
+                    <div className="mood-bars" title="从敌视到同盟">
                       {[1, 2, 3, 4, 5].map((n) => (
                         <span key={n} className={`mood-pip ${n <= entry.moodLevel ? `filled lvl-${entry.moodLevel}` : ''}`} />
                       ))}
                     </div>
                   </div>
                 </div>
+                {(() => {
+                  const groups = view.nationalProfile.groups.filter(g =>
+                    (dossierMode === 'class' ? g.byClass : g.byOccupation) === entry.id);
+                  return <div className="group-estimates">
+                    <strong>在业约 {countText(groups.reduce((n, g) => n + g.people, 0) / 10000)}</strong>
+                    {groups.map(g => <span key={g.name}>{g.name}约 {countText(g.people / 10000)}</span>)}
+                  </div>;
+                })()}
                 <div style={{ fontSize: 11, color: '#60a5fa' }}>主导思潮：{entry.dominantIdeologyLabel}</div>
                 <div style={{ fontSize: 11.5, color: '#cbd5e1', lineHeight: 1.5 }}>{entry.narrativeNote}</div>
                 <div style={{ fontSize: 10.5, color: '#748596', fontFamily: 'var(--font-mono)' }}>[{entry.freshnessNote}]</div>
@@ -283,7 +356,7 @@ export const EncryptedChannelWindow: React.FC<EncryptedChannelWindowProps> = ({ 
             {view.activeStoryLines && view.activeStoryLines.length > 0 && (
               <div className="inset-panel" style={{ marginTop: 8 }}>
                 <div style={{ fontWeight: 700, fontSize: 12, color: '#fde68a', marginBottom: 4 }}>
-                  已触发重大局势与跨期剧情线 ({view.activeStoryLines.length})
+                  未结前案与最新来报 ({view.activeStoryLines.length})
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                   {view.activeStoryLines.slice(-10).reverse().map((line, idx) => (

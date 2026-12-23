@@ -450,8 +450,8 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
           <>
             <div className="power-bar-row">
               <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                <span style={{ color: '#94a3b8' }}>实时效能</span>
-                <span className="power-pips" aria-label={`战力档位 ${powerLevel}`}>
+                <span style={{ color: '#94a3b8' }}>预计效能</span>
+                <span className="power-pips" aria-label={preview.powerLabel}>
                   {[1, 2, 3, 4].map((lv) => (
                     <span
                       key={lv}
@@ -481,6 +481,11 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
                   📍 强攻：{preview.focusRegionLabel}
                 </span>
               )}
+            </div>
+            <div className="workline-feedback-note">
+              <div>当班执行　{preview.localEfficiency}</div>
+              <div>覆盖预估　{preview.regionalBreadth}</div>
+              <div>历期积累　{preview.sustainedDepth}</div>
             </div>
             <div className="workline-feedback-note">{preview.effectSummary}</div>
             {preview.crowdingWarning && (
@@ -938,12 +943,12 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
                   <article key={item.id} data-active={item.active}>
                     <header>
                       <strong>{STANCE_META[item.id].name}</strong>
-                      <span>{item.active ? '已触发 · ' + item.intensity + ' 档' : '未触发'}</span>
+                      <span>{item.active ? '已展开 · ' + item.intensity + ' 档' : '尚未展开'}</span>
                     </header>
                     <p>{item.triggerBasis}</p>
                     <p className="stance-next">{item.nextCondition}</p>
                     <div className="stance-notes">
-                      <span>{item.active ? '实效' : '触发后'}　{item.effectNote}</span>
+                      <span>{item.active ? '实效' : '展开后'}　{item.effectNote}</span>
                       <span>代价　{item.riskNote}</span>
                     </div>
                   </article>
@@ -976,7 +981,7 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
                     </div>
                     {confirmUnreadyClimax && !isArmed && !allReady && (
                       <div style={{ fontSize: 11, color: '#fecaca', background: 'rgba(153, 27, 27, 0.4)', border: '1px solid #ef4444', padding: '5px 7px', marginBottom: 5 }}>
-                        ⚠ 尚有 {missingChecks.length} 项核心条件未具备（{missingChecks.slice(0, 3).map((x) => x.label).join('、')}），此时推进极易触发「盲动败亡」直接结束推演！确认仍要强行下达交接令？
+                        ⚠ 尚有 {missingChecks.length} 项核心条件未具备（{missingChecks.slice(0, 3).map((x) => x.label).join('、')}），仓促推进极易导致全线溃败！确认仍要强行下达交接令？
                       </div>
                     )}
                     <button
@@ -1001,11 +1006,11 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
                       }}
                     >
                       {isArmed
-                        ? '⚠ 已挂起【发起交接决断 · 进入第三幕B】令（点击撤销）'
+                        ? '⚠ 已挂起交接令（点击撤销）'
                         : confirmUnreadyClimax
                           ? '确认强行挂起交接决断令（高危盲动！）'
                           : allReady
-                            ? '★ 条件已齐备！发起全国交接决断（转入第三幕B）'
+                            ? '★ 条件已齐备！发起全国交接决断'
                             : '★ 发起全国交接决断（当前未齐备，仓促发动将致败亡）'}
                     </button>
                   </div>
@@ -1066,6 +1071,14 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
                 const lastB = view.lastBudgetSummary;
                 return (
                   <>
+                    <div className="ledger-section" style={{ marginBottom: 9 }}>
+                      <div className="ledger-row"><span>账面总现金</span><strong>{fmtYuan(budget.openingCash)}</strong></div>
+                      <div className="ledger-row"><span>受限专款</span><span>{fmtYuan(budget.openingRestricted)}</span></div>
+                      <div className="ledger-row"><span>自由运营金</span><strong>{fmtYuan(budget.spendableCash ?? 0)}</strong></div>
+                      <div className="ledger-row"><span>预计经营净现金流（剔除应急筹资与还本）</span><strong style={{color:budget.operatingNet<0?'#fca5a5':'#86efac'}}>{fmtYuan(budget.operatingNet)}</strong></div>
+                      <div className="ledger-row"><span>无新进账可维持</span><strong>{budget.runwayMonths.toFixed(1)} 个月</strong></div>
+                      <small>预留未来三十天到期款后，按生活费、抚恤、救济、轮训与通联每月 {fmtYuan(budget.monthlyCommitments)} 估算。急件另计。</small>
+                    </div>
                     <div className="ledger-grid" style={{ marginBottom: 9 }}>
                       <div className="ledger-section">
                         <div className="ledger-section-title" style={{ color: '#86efac' }}>
@@ -1146,9 +1159,11 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
                             </span>
                           )}
                           {' ＝ '}结余 {fmtYuan(lastB.closingCash)}
+                          <div>受限 {fmtYuan(lastB.restrictedCash)} · 自由运营金 {fmtYuan(lastB.spendableCash)} · 可维持 {lastB.runwayMonths.toFixed(1)} 个月</div>
+                          <div>经营净现金流 {fmtYuan(lastB.operatingNet)} · 另还本金 {fmtYuan(lastB.principalRepaid)}</div>
                         </div>
                         {lastB.eventCashLogs.length === 0 && lastB.tagCashLogs.length === 0 ? (
-                          <div style={{ fontSize: 10.5, color: '#748596' }}>上期急件未触发额外现款增减（事件一次性进账与罚没均会逐条登记于此）。</div>
+                          <div style={{ fontSize: 10.5, color: '#748596' }}>上期急件无额外现款收支。</div>
                         ) : (
                           <div className="ledger-sublist" style={{ marginTop: 2 }}>
                             {[...lastB.tagCashLogs, ...lastB.eventCashLogs].map((entry, idx) => (

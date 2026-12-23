@@ -63,7 +63,7 @@ const TIER_BASE: Record<EventDemandTier, { m: number; h: number; k: (scale: numb
   political_big: { m: 8, h: 20, k: s => (s >= 2 ? 1 : 0), hours: 18, cost: 90 },
   technical: { m: 12, h: 24, k: s => (s >= 2 ? 2 : 1), hours: 24, cost: 160 },
   field_normal: { m: 18, h: 44, k: s => (s >= 1.5 ? 1 : 0), hours: 24, cost: 250 },
-  field_intense: { m: 30, h: 78, k: s => (s >= 2 ? 3 : s >= 1.5 ? 2 : 1), hours: 36, cost: 650 },
+  field_intense: { m: 46, h: 118, k: () => 2, hours: 36, cost: 650 },
 };
 function inferDemandTier(e: CompiledEventDef, c: EventChoiceDef): EventDemandTier {
   if (c.demandTier) return c.demandTier;
@@ -134,18 +134,16 @@ function enrich(source:CompiledEventDef):CompiledEventDef {
   e.declineSeverity ??= inferDeclineSeverity(e);
   e.onTimeout ??= e.phase === 2 ? {effects:{postWinRelaxation:2,specialistUsability:-1},narrative:'回单逾期，值守缺口无人补上。'} : {effects:{fatigue:1,peripheralCoverage:-1},narrative:'联络员未等到答复，约定到期撤销，外围声势略有回落。'};
   for (const c of e.choices) {
-    const scale = e.phase === 2 ? 2.0 : e.minAct >= 3 ? 2.2 : e.minAct === 2 ? 1.5 : 1.0;
-    const costScale = e.phase === 2 ? 1.6 : e.minAct >= 3 ? 1.25 : e.minAct === 2 ? 1.25 : 1.0;
     if (!c.demand) {
       const tier = inferDemandTier(e, c);
       const base = TIER_BASE[tier];
       c.demand = {
-        ...(tier==='public_forum'||tier==='community_service'||tier==='city_service' ? {scope:tier} : {}),
-        members: Math.round(base.m * scale),
-        helpers: Math.round(base.h * scale),
-        professionalStaff: base.k(scale),
+        scope:tier,
+        members: base.m,
+        helpers: base.h,
+        professionalStaff: base.k(1),
         durationHours: base.hours,
-        fixedCost: Math.round(base.cost * costScale),
+        fixedCost: base.cost,
       };
     }
     c.exclusionGroups ??= pair ? (pair.includes(c.id) ? [e.id+':'+c.id] : pair.map(k=>e.id+':'+k)) : [e.id+':route'];
@@ -220,23 +218,25 @@ export function deploymentRequests(s: V4State, o: V4TurnOrders, catalog: EventCa
   }
   return items.sort((a,b) => b.priority - a.priority || a.instance.expiresAtHour - b.instance.expiresAtHour || (a.id < b.id ? -1 : 1));
 }
+// 规模弹性、重复布点的场地印务费、跨区交通与法律医疗预备（工资单位）。
+const schedules:Record<EventDemandTier,[number,number,number]>={
+  micro:[0,0,0], political_small:[0,0,0], political_big:[.29,.38,.15],
+  technical:[.32,.65,.26], community_service:[.31,.75,.3], field_normal:[.38,1,.46],
+  public_forum:[.46,2,.95],field_intense:[.5,2.8,1.8],city_service:[.53,4,2.4],
+};
 export function periodDemand(s: V4State, demand: EventResourceDemand, dt: number): EventResourceDemand {
   const W = Math.max(100, count(Math.round(s.nationalScale.medianMonthlyIncome)));
-  // 按全党名册规模(而非扣完后的瞬间可调余量)做小国/初建期温和软缩放：维拉尼亚(420党/2600帮)与大国保持基准，
-  // 仅阿勒沙尔(240)/卡拉帕(280)/北境(360)等小国按名册规模适度下修并封顶，且绝不因玩家缺人反把任务目标缩小到 100% 虚满！
-  const totalM = s.resources.members;
-  const totalH = s.organization.helpers;
-  const forum = demand.scope !== undefined;
-  const serviceScale = Math.min(2.8, Math.max(.60, (s.nationalScale.adultPopulation / 36e6)**.16 * (totalM/420)**.29));
-  const mScale = forum ? serviceScale : Math.max(0.58, Math.min(1, totalM / 420));
-  const hScale = forum ? serviceScale : Math.max(0.58, Math.min(1, totalH / 2600));
-  const members = demand.members > 0 ? Math.max(2, Math.round(demand.members * mScale)) : 0;
-  const helpers = demand.helpers > 0 ? Math.max(4, Math.round(demand.helpers * hScale)) : 0;
-  const fixedCost = Math.round((demand.fixedCost / 100) * W * mScale);
+  const [elasticity,venue,reserve]=schedules[demand.scope??'micro'];
+  const network=.55*s.resources.members/420+.45*s.organization.helpers/2600;
+  const geography=(s.nationalScale.adultPopulation/36e6)**.13;
+  const stage=s.phase===2?1.26:s.act===3?1.18:s.act===2?1.1:1;
+  const scale=elasticity?Math.max(.6,geography*stage*network**elasticity):1;
+  const members=Math.round(demand.members*scale),helpers=Math.round(demand.helpers*scale);
+  const fixedCost=Math.round(W*(demand.fixedCost/100*(.25+.75*scale)+venue*scale+reserve*Math.sqrt(scale)));
   // A signed response during handover needs one full shift, even for a longer Act 3A order.
   const durationHours = (s.clock.stage === 'act3a' || s.clock.stage === 'act3b') && dt === STAGE_HOURS.act3b
     ? Math.min(dt, demand.durationHours) : demand.durationHours;
-  const professionalStaff = forum ? Math.max(1,Math.ceil(demand.professionalStaff * Math.sqrt(serviceScale))) : demand.professionalStaff;
+  const professionalStaff=elasticity?Math.max(demand.professionalStaff,Math.round(Math.max(1,demand.professionalStaff)*scale**.72)):demand.professionalStaff;
   return { professionalStaff, members, helpers, fixedCost, durationHours };
 }
 export function fulfillment(d: EventResourceDemand, r: WorkforceReservation | undefined, funding: number) {

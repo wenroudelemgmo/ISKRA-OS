@@ -35,11 +35,13 @@ export function compressAllocations(input:LineEffort,capacity:number):LineEffort
   for(const k of order.slice(0,spare))result[k]++;
   return result;
 }
-export function computeWorklineEffectiveness(s:V4State,plan:WorkforcePlan,paid:Readonly<Record<string,number>>):LineEffort{
-  const target=cfg.target*(s.nationalScale.adultPopulation/balance.organization.referenceAdults)**cfg.targetExponent;
+export function worklineDimensions(s:V4State,plan:WorkforcePlan,paid:Readonly<Record<string,number>>){
+  const size=(s.nationalScale.adultPopulation/balance.organization.referenceAdults)**cfg.targetExponent;
+  const districts=Math.sqrt(s.nationalScale.administrativeRegions/24 * (s.regions?.length||6)/6);
   return byLine(id=>{
     const r=plan.reservations.find(a=>a.id===id);
-    if(!r)return 0;
+    const sustainedDepth=cap(s.p1.preparedness[id]/80);
+    if(!r)return {localEfficiency:0, regionalBreadth:0,sustainedDepth,effort:0};
     const publicLine=['legal_platform','peripheral_mutual_aid','city_supply_defense'].includes(id);
     const labor=r.members-r.newcomers*(1-cfg.newcomerWeight)+r.helpers*(publicLine?cfg.publicHelperWeight:cfg.helperWeight);
     const team = s.cadreRoster.filter(c => c.status === 'active' && r.centralIds.includes(c.id));
@@ -47,8 +49,22 @@ export function computeWorklineEffectiveness(s:V4State,plan:WorkforcePlan,paid:R
     const quality = team.length ? teamQualityMultiplier(team, id, discipline)
       : r.professionalStaff ? cfg.deputy : cfg.unled;
     const funded=Math.min(cap(paid[id]??0),cap(paid.infrastructure??0))**balance.finance.paidExponent;
-    return -Math.expm1(-labor/target)*quality*funded*r.hours/plan.hours;
+    const local=r.professionalStaff-r.centralIds.length;
+    const duty=funded*r.hours/plan.hours;
+    const localEfficiency=-Math.expm1(-labor/cfg.target)*quality*(.91+.19*-Math.expm1(-local/2))*duty;
+    // 并行承载需要驻地与正式联络人；群众/公开线另需外围梯队，秘密兵运/审查/地下核心线不要求把外围帮手塞进军营或内审组。
+    const clandestineLine=['military_infiltration','underground_network','intel_audit_discipline','interparty_diplomacy','specialist_oversight'].includes(id);
+    const seats=1-Math.exp(-local/((clandestineLine?2.6:3.2)*districts));
+    const members=1-Math.exp(-(r.members-.65*r.newcomers)/((clandestineLine?95:175)*size));
+    const helpers=1-Math.exp(-r.helpers/(1450*size));
+    const regionalBreadth=(clandestineLine?Math.sqrt(seats*members):Math.cbrt(seats*members*helpers))*duty;
+    const effort=localEfficiency*(.54+.34*regionalBreadth+.12*sustainedDepth);
+    return {localEfficiency,regionalBreadth,sustainedDepth,effort};
   });
+}
+export function computeWorklineEffectiveness(s:V4State,plan:WorkforcePlan,paid:Readonly<Record<string,number>>):LineEffort{
+  const details=worklineDimensions(s,plan,paid);
+  return byLine(k=>details[k].effort);
 }
 import { cellAttendance } from './organizationGrowth';
 const switches: Record<StanceId, Exclude<keyof StancePlan,'intensity'>> = {
@@ -67,12 +83,10 @@ function stanceDrivers(s: V4State, w: LineEffort) {
   const shrinking = Math.max(w.legal_platform,w.political_exposure,w.hub_factory_cells,w.economic_agitation) < (pressure ? .55 : .2);
   const strikeReady = p.economicCrisis >= 40 || p.spontaneity >= 40;
   const action = s.phase === 1 && s.clock.stage !== 'act3b';
-  const thresholds = (value:number, basis:string, need:string, gate = '', tiers = [.15,.5,.85]) => {
+  const thresholds = (value:number, basis:string, need:string, gate = '', tiers = [.1,.35,.74]) => {
     const rank = gate ? 0 : tiers.filter(t=>value>=t).length;
-    const current = Math.floor(value*100), target = Math.round((tiers[rank]??0)*100);
-    const gap = need+'至 '+target+' 点，还差 '+(target-current)+' 点';
-    const next = gate ? gate+(action && current<target ? '，'+gap : '') : rank===3 ? '已达最高档' : gap;
-    return { active: rank>0, intensity:Math.max(1,rank) as StanceIntensity, basis:basis+' · 出勤 '+current+' 点', next };
+    const next = gate || (rank===3 ? '已全力展开' : need+'，补充驻地专职与常班人手');
+    return { active: rank>0, intensity:Math.max(1,rank) as StanceIntensity, basis, next };
   };
   const closed = action ? '' : '交接与重建期间暂停';
   return {

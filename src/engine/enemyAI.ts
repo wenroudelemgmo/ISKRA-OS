@@ -90,7 +90,7 @@ export function counterActions(s: V4State, w: Effort, dt: number, previousChanne
     ops.provocateurDepth-=20;
     reportCounter(s,end,'provocateur_raid','内线引发收网',(c?.codename??'支部成员')+'被捕'+(craftDragnet?'，手工业式单线关联牵连多处外围据点。':'。'),'安排职业核心接手秘密联络，查清扩员中的疏漏。');
   }
-  if(p.economicCrisis>32&&fiscalCapacity(s)>.38&&hit(.28)){
+  if(p.economicCrisis>32&&hit(.30*fiscalCapacity(s))){
     const f=s.parliament.factions.centrist_reformists;
     f.strength=p.factionStrength.centrist_reformists=clamp(f.strength+3);
     registerCommitment(f,'split-'+end,end,Math.max(1,Math.ceil(f.organizedMembers*.02)));
@@ -125,8 +125,8 @@ export function advanceEnemy(s: V4State, w: Effort, dt: number, previousChannel:
   p.enemyPanicUnity=upd(p.enemyPanicUnity,Math.max(0,threat-44)*.19*coalition+Math.max(0,riot-33)*.22-.65);
   p.bourgeoisChaos=clamp(upd(p.bourgeoisChaos,5.4*stress+2*solidarity+w.political_exposure-p.enemyPanicUnity/42-g.monopolyConcentration/120)+3*Math.sqrt(h)*(draw(s,'enemy')-.5));
   p.rivalPartyChaos=upd(p.rivalPartyChaos,4*stress+2.5*solidarity-p.enemyPanicUnity/30);
-  p.soldierAlienation=upd(p.soldierAlienation,5.7*w.military_infiltration+2*stress-p.officerLoyalty/125);
-  p.officerLoyalty=upd(p.officerLoyalty,p.enemyPanicUnity/90-1.7*w.military_infiltration-stress);
+  p.soldierAlienation=upd(p.soldierAlienation,8.8*w.military_infiltration+2.6*stress-p.officerLoyalty/125);
+  p.officerLoyalty=upd(p.officerLoyalty,p.enemyPanicUnity/90-2.0*w.military_infiltration-stress);
   const pressure=Math.max(0,p.enemyPanicUnity-45)/3.4+Math.max(0,p.economicCrisis-56)/9;
   const panicCoupSurge = (p.enemyPanicUnity >= 76 && p.officerLoyalty >= 48) ? 160 * ((p.enemyPanicUnity - 72) / 24) : 0;
   p.coupClock=upd(p.coupClock,(peak?180+g.capitalDominance*1.0:0)+(peak?2.3:.48+.54*stress)*pressure+panicCoupSurge+Math.max(0,riot-35)/2.1);

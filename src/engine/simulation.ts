@@ -397,11 +397,9 @@ export function stepTurn(state: SimulationState, orders: V4TurnOrders): V4State 
 
   // 7. 同时间窗 [now, now + dt] 内推进所有连续子系统，确保跨期账目同步
   const prevNoticeCount = s.parliament.notices.length;
+  const strikePressure = stances.levels.sector_strikes + stances.levels.general_political_strike;
   advanceInternational(s, dt);
-  if (s.phase === 1) {
-    const strikePressure = stances.levels.sector_strikes + stances.levels.general_political_strike;
-    advanceEconomy(s, work, strikePressure, dt);
-  }
+  advanceEconomy(s, work, strikePressure, dt);
   const relief = advanceParty(s, normalizedOrders, work, stances, dt);
   diplomacy(s, normalizedOrders, work, dt, prior.p1.factionRelations);
   advanceFactions(s, work, dt);
@@ -494,7 +492,7 @@ export function stepTurn(state: SimulationState, orders: V4TurnOrders): V4State 
 
   if (s.phase === 1 && s.act !== prevAct) {
     recordChronicle(s, 'crisis', s.act === 3 ? '全国局势步入决断窗口，推进节奏切换为每 3 日一次。' : s.act === 2 ? '经济承压与生活成本攀升，转为按月推进。' : '局势暂缓，恢复按季推进。');
-    addCausal(s, 'stage', `局势由 ${prevStage} 转入 ${s.clock.stage}。`);
+    addCausal(s, 'stage', s.act===3?'全国局势进入决断前夜。':s.act===2?'各地改按月汇报危机进展。':'各地恢复按季汇报。');
   }
   if (s.phase === 2 && prevPhase === 1) {
     addCausal(s, 'stage', '权力移交完成，进入按月推进的二十四个月巩固建设期。');
@@ -606,6 +604,7 @@ export function deserializeState(raw: string): V4State {
         !['active','hiding','arrested','expelled','defected'].includes(c.status) || !between(c.competence,40,98) || !between(c.loyalty,20) ||
         !between(c.exposureHeat) || !between(c.corruptionDrift) || (c.assignedWorkline !== null && (c.status !== 'active' || !lines.includes(c.assignedWorkline)))) ||
       !between(world.globalCapitalCycle,-50,50) || ![world.hegemonPressure, world.foreignLaborWave, world.greatPowerRivalry].every(n => between(n)) ||
+      (world.shock!==undefined && (!['normal','demand','credit','supply'].includes(world.shock) || typeof world.shockUntil !== 'number' || !isCount(world.shockUntil) || typeof world.shockStrength !== 'number' || !between(world.shockStrength,0,1))) ||
       typeof s.storyFlags !== 'object' || Array.isArray(s.storyFlags) || Object.values(s.storyFlags!).some(v => !['boolean','number','string'].includes(typeof v)) ||
       !Array.isArray(archive) || archive.some((v,i) => v.issueNumber !== i + 1 || !isCount(v.turn) || v.turn > s.turn || !Object.hasOwn(EDITORIAL_META,v.topicId)) ||
       !s.cyber || ![s.cyber.surveillanceHeat, s.cyber.censorshipWall, s.cyber.meshResilience, s.cyber.opsecHygiene, s.cyber.botNoise].every(n => between(n)) ||
