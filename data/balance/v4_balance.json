@@ -1,0 +1,61 @@
+{
+  "version": 5,
+  "cadreIntake": [
+    "nora 栈桥 诺拉 港口调度员 核对司机被扣的等候费", "leon 扳手 莱昂 矿区技工 带学徒编写检修册",
+    "mina 滴速 米娜 急诊护师 为护工核对夜班费", "rafa 补丁 拉法 平台程序员 解释派单规则的变动",
+    "elena 麦穗 埃琳娜 合作社员 公示果蔬的批发差价", "omar 频标 奥马尔 退伍通信兵 洪灾时给安置点送电池",
+    "vera 焊花 薇拉 焊装工 陪临时工核对工伤记录", "kai 道岔 凯 编组员 协调夜班通勤车",
+    "ines 棉纱 伊内丝 纺织工 给新工人讲计件单", "tariq 平尺 塔里克 质检员 凭签收单追回欠薪",
+    "lidia 蓝灯 莉迪娅 社区护师 记录慢病患者缺药情况", "joel 冷媒 乔尔 冷库技工 为鱼市摊贩核算电费",
+    "ana 校样 安娜 印刷工 在读报组改写长稿", "paul 风井 保罗 煤矿技工 坚持停工检修风机",
+    "sara 轮渡 萨拉 港区调度员 代表码头工出席听证会", "yuri 测距 尤里 退伍通信兵 追查外包合同的免责条款",
+    "maia 秤砣 玛雅 农贸合作社员 对照各村收购价", "ivan 回滚 伊万 仓储程序员 与同事核对加班时长",
+    "alma 梭子 阿尔玛 缝纫工 为照护家人的工友换班", "boris 轴承 鲍里斯 钳工 比对不同合同的津贴",
+    "rita 水位 丽塔 水厂化验员 登记独居老人用水需求", "denis 回路 丹尼斯 电池厂技工 编写职业病月报"
+  ],
+  "clock": { "act1": 2160, "act2": 720, "act3a": 72, "act3b": 6, "act4": 720 },
+  "organization": {
+    "referenceAdults": 36000000, "referenceMembers": 3600, "referenceHelpers": 36000, "referenceStaff": 14,
+    "scaleExponent": 0.52, "coverageGoal": 0.56, "outreachCapacity": 0.04, "supportExponent": 1.35,
+    "outreachBase": 0.0038, "outreachCrisis": 0.022, "joinBase": 0.005, "joinCrisis": 0.027,
+    "exitBase": 0.00025, "exitFatigue": 0.003, "exitUnpaid": 0.002, "reviewPerLeaderDay": 2,
+    "observationDays": 30, "branchDays": 29, "professionalDays": 72, "leadersPerSeat": 3,
+    "membersPerCell": 20, "localRatio": 2.5,
+    "memberSaturation": 5, "helperSaturation": 4,
+    "mentorsPerSeat": 2, "branchRatio": 0.1, "newQuality": 46, "qualityRecovery": 0.0035,
+    "attendance": { "members": 0.4, "helpers": 0.18, "newcomers": 0.22 }
+  },
+  "work": { "target": 32, "targetExponent": 0.42, "newcomerWeight": 0.35, "helperWeight": 0.19,
+    "publicHelperWeight": 0.48, "deputy": 0.85, "unled": 0.5,
+    "coordinationLambda": 0.55, "leaderCapacity": 0.08, "overhead": 0.22, "maxShiftHours": 8 },
+  "finance": {
+    "staff": 0.56, "localStaff": 0.30, "supported": 0.36,
+    "memberAllowance": 0.018, "helperAllowance": 0.0050, "staffAllowance": 0.012,
+    "memberMaterials": 0.012, "helperMaterials": 0.0035,
+    "eventMemberDaily": 0.032, "eventHelperDaily": 0.010,
+    "infraBase": 0.60, "infraPerStaff": 0.08, "infraPerLine": 0.14, "infraPerBranch": 0.008,
+    "reliefDaily": 0.010, "traineeProf": 0.40, "traineeBranch": 0.08,
+    "dues": 0.041, "gift": 0.0078, "reconstructionCollection": 0.59,
+    "legalMax": 16, "legalScale": 30, "sympathizerMax": 11,
+    "pricePressure": 0.36, "scarcity": 0.22,
+    "paidExponent": 0.7, "debtTermDays": 90, "voucherLimit": 0.015, "fundingCooldownDays": 60,
+    "fundingCaps": { "armed_expropriation": 35, "foreign_covert_aid": 28, "crisis_donation": 16, "wartime_voucher": 45 },
+    "lineWeights": { "political_exposure": 1.25, "economic_agitation": 1.0, "underground_network": 1.75, "legal_platform": 1.3, "hub_factory_cells": 1.25, "rural_outreach": 1.45, "military_infiltration": 1.65, "peripheral_mutual_aid": 1.75, "intel_audit_discipline": 1.35, "interparty_diplomacy": 0.95, "specialist_oversight": 2.4, "city_supply_defense": 2.4 }
+  },
+  "network": { "bufferDays": [0, 0, 5, 1, 0, 12], "serviceWeights": [0.22, 0.18, 0.15, 0.1, 0.1, 0.25],
+    "regionalWeights": [[2,4,1,3,4,2],[2,2,4,2,1,2],[4,2,2,2,1,2],[2,1,4,1,1,4],[2,2,2,4,4,4],[4,2,4,2,1,2]],
+    "dependencies": [[0,0,0.18,0,0,0],[0.45,0,0,0,0,0],[0.25,0.2,0,0,0,0],[0.2,0.25,0.2,0,0,0],[0,0.28,0,0,0,0],[0.18,0.1,0.3,0.12,0,0]],
+    "weakestWeight": 0.35, "declineDays": 7, "recoveryDays": 35, "repairDays": 24, "projectGain": 18 },
+  "faction": { "membersPerAdult": 0.006, "promiseGain": 5, "promiseLoss": 7, "pressureThreshold": 0.51,
+    "recoveryThreshold": 0.32, "stageDays": 14, "cooldownDays": 90, "splitFraction": 0.12,
+    "exitFraction": 0.25, "absorptionCeiling": 0.3, "hearingDays": 30 },
+  "climax": { "minRounds": 3, "maxRounds": 5, "retention": 0.82, "gain": 12, "disruptionLoss": 10,
+    "unpaidLoss": 8, "delayLoss": 6, "minimumMomentum": 12, "transferMomentum": 28,
+    "minimumDomain": 48, "meanDomain": 62, "serviceLoss": 25, "expertLoss": 18, "consolidationMonths": 24 },
+  "consolidation": {
+    "quarterlyPressure": 33, "quarterlyShock": 36, "shortagePressure": 12, "resistanceScale": 145,
+    "specialistCapacityLoss": 14, "disciplineCapacityLoss": 8
+  },
+  "press": { "p1": 720, "uprising": 6, "p2": 720, "receiptTarget": 6, "repeatPenalty": 0.4, "reviewTarget": 4 },
+  "events": { "fulfillmentExponent": 1.35, "full": 0.75, "partial": 0.5, "failed": 0.25, "defaultDurationHours": 24, "defaultFixedCost": 10 }
+}

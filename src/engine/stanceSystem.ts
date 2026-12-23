@@ -1,0 +1,186 @@
+import balance from '../../data/balance/v4_balance.json';
+import type { LineEffort, StanceId, StanceOutcome, StancePlan, V4State, V4TurnOrders } from '../../data/schema/data_contract';
+import {cap, unique, count, hours, ensure, sum} from './simulationClock';
+export function assertWorkforceReservations(s:V4State){
+  const p=s.workforcePlan;if(!p)return;
+  unique(p.reservations.map(r=>r.id));unique(p.reservations.flatMap(r=>r.centralIds));
+  const events = p.reservations.filter(r => r.id.startsWith('event:'));
+  const central = sum(events.map(r => r.centralIds.length));
+  if (p.eventCentralUsed !== undefined) ensure(central === count(p.eventCentralUsed), '急件中央骨干数不符');
+  if (p.eventLocalUsed !== undefined) ensure(central + count(p.eventLocalUsed) === sum(events.map(r=>r.professionalStaff)), '急件地方专职数不符');
+  ensure(count(p.startsAtHour)+hours(p.hours)===s.clock.elapsedHours,'排班时间与结转日期不符');
+  for(const k of ['members','helpers','professionalStaff'] as const){
+    if (p.eventLocked) ensure(sum(events.map(r=>r[k])) === count(p.eventLocked[k]), '急件锁定与实派人数不符');
+    ensure(sum([...p.reservations.map(r=>r[k]),p.remaining[k]])===count(p.available[k]),'排班账不平');
+  }
+  for(const r of p.reservations){
+    ensure(hours(r.hours)<=p.hours&&count(r.newcomers)<=r.members&&r.centralIds.length<=r.professionalStaff,'当班人数或时长有误');
+    ensure(r.centralIds.every(id=>s.cadreRoster.some(c=>c.id===id)),'排班中有未知姓名');
+  }
+}
+const cfg = balance.work;
+import type {WorklineId,WorkforcePlan,StancePreviewItem,StanceIntensity} from '../../data/schema/data_contract';
+import {teamQualityMultiplier} from './cadreRoster';
+import {dispatchText} from './metadata';
+export const worklines=Object.keys(balance.finance.lineWeights) as WorklineId[];
+export function byLine<T>(fn:(id:WorklineId)=>T):Record<WorklineId,T>{
+  return Object.fromEntries(worklines.map(id=>[id,fn(id)])) as Record<WorklineId,T>;
+}
+export function compressAllocations(input:LineEffort,capacity:number):LineEffort{
+  const total=sum(worklines.map(k=>input[k]));
+  if(total<=count(capacity))return {...input};
+  const raw=byLine(k=>input[k]/total*capacity),result=byLine(k=>Math.floor(raw[k]));
+  const spare=capacity-sum(Object.values(result));
+  const order=[...worklines].sort((a,b)=>(raw[b]-result[b])-(raw[a]-result[a])||(a<b?-1:1));
+  for(const k of order.slice(0,spare))result[k]++;
+  return result;
+}
+export function computeWorklineEffectiveness(s:V4State,plan:WorkforcePlan,paid:Readonly<Record<string,number>>):LineEffort{
+  const target=cfg.target*(s.nationalScale.adultPopulation/balance.organization.referenceAdults)**cfg.targetExponent;
+  return byLine(id=>{
+    const r=plan.reservations.find(a=>a.id===id);
+    if(!r)return 0;
+    const publicLine=['legal_platform','peripheral_mutual_aid','city_supply_defense'].includes(id);
+    const labor=r.members-r.newcomers*(1-cfg.newcomerWeight)+r.helpers*(publicLine?cfg.publicHelperWeight:cfg.helperWeight);
+    const team = s.cadreRoster.filter(c => c.status === 'active' && r.centralIds.includes(c.id));
+    const discipline = cap(Math.min(s.p1.partyPurity, s.p1.partyUnity) / 60);
+    const quality = team.length ? teamQualityMultiplier(team, id, discipline)
+      : r.professionalStaff ? cfg.deputy : cfg.unled;
+    const funded=Math.min(cap(paid[id]??0),cap(paid.infrastructure??0))**balance.finance.paidExponent;
+    return -Math.expm1(-labor/target)*quality*funded*r.hours/plan.hours;
+  });
+}
+import { cellAttendance } from './organizationGrowth';
+const switches: Record<StanceId, Exclude<keyof StancePlan,'intensity'>> = {
+  clandestine_buildup:'clandestineBuildup', legal_public_agitation:'legalPublicActivity', sector_strikes:'sectorAction',
+  general_political_strike:'generalPoliticalStrike', strategic_retreat:'strategicRetreat',
+};
+const ids = Object.keys(switches) as StanceId[];
+// 有效出勤按一条标准满编线折算。双线协同取短板，收缩则看公开与工运中最活跃的一线。
+function stanceDrivers(s: V4State, w: LineEffort) {
+  const p = s.p1;
+  const defense = (w.underground_network + w.intel_audit_discipline) / 2;
+  const visible = (w.legal_platform + w.political_exposure) / 2;
+  const labor = (w.economic_agitation + w.hub_factory_cells) / 2;
+  const peak = s.act === 3 || (p.economicCrisis >= 55 && p.spontaneity >= 55);
+  const pressure = p.policeStingMeter >= 65 || p.fatigue >= 70;
+  const shrinking = Math.max(w.legal_platform,w.political_exposure,w.hub_factory_cells,w.economic_agitation) < (pressure ? .55 : .2);
+  const strikeReady = p.economicCrisis >= 40 || p.spontaneity >= 40;
+  const action = s.phase === 1 && s.clock.stage !== 'act3b';
+  const thresholds = (value:number, basis:string, need:string, gate = '', tiers = [.15,.5,.85]) => {
+    const rank = gate ? 0 : tiers.filter(t=>value>=t).length;
+    const current = Math.floor(value*100), target = Math.round((tiers[rank]??0)*100);
+    const gap = need+'至 '+target+' 点，还差 '+(target-current)+' 点';
+    const next = gate ? gate+(action && current<target ? '，'+gap : '') : rank===3 ? '已达最高档' : gap;
+    return { active: rank>0, intensity:Math.max(1,rank) as StanceIntensity, basis:basis+' · 出勤 '+current+' 点', next };
+  };
+  const closed = action ? '' : '交接与重建期间暂停';
+  return {
+    clandestine_buildup: thresholds(defense,'地下加密网、情报审查的平均出勤','提高两线平均出勤'),
+    legal_public_agitation: thresholds(visible,'合法阵地、政治揭露的平均出勤','提高两线平均出勤'),
+    sector_strikes: thresholds(labor,'经济维权、枢纽工厂平均出勤，危机或自发情绪升温','提高两线平均出勤',
+      closed || (strikeReady ? '' : '等待危机或自发情绪升温')),
+    general_political_strike: thresholds(Math.min(w.hub_factory_cells,w.peripheral_mutual_aid),'枢纽工厂、外围互助双线齐备，危机与自发情绪同时高涨或进入第三幕','提高较弱一线出勤',
+      closed || (peak ? '' : '等待危机与自发情绪同时高涨或进入决断窗口'),[.8,1,1.2]),
+    strategic_retreat: thresholds(defense,'地下与审查为主，公开与工运缩线'+(pressure?'，收网或疲惫告急':''),'提高防护平均出勤',
+      closed || (shrinking ? '' : '收缩公开、揭露、维权和工厂线'),[.35,.65,1]),
+  };
+}
+export function deriveStancePlan(s:V4State, w:LineEffort):StancePlan {
+  const d = stanceDrivers(s,w);
+  return {
+    clandestineBuildup:d.clandestine_buildup.active, legalPublicActivity:d.legal_public_agitation.active,
+    sectorAction:d.sector_strikes.active, generalPoliticalStrike:d.general_political_strike.active,
+    strategicRetreat:d.strategic_retreat.active,
+    intensity:Object.fromEntries(ids.map(id=>[id,d[id].intensity])),
+  };
+}
+export function deploymentStances(s:V4State,o:V4TurnOrders,w:LineEffort) {
+  const a=deriveStancePlan(s,w);
+  if (o.transitionRequest==='begin_climax'||o.stance==='armed_uprising') a.strategicRetreat=false;
+  return a;
+}
+// 仅供读取旧行动单时校验格式，不参与排班和实盘。
+export function validateStances(o: V4TurnOrders): StancePlan {
+  const selected: StancePlan = o.stancePlan ?? { clandestineBuildup:o.stance === 'clandestine_buildup',
+    legalPublicActivity:o.stance === 'legal_public_agitation', sectorAction:o.stance === 'sector_strikes',
+    generalPoliticalStrike:o.stance === 'general_political_strike', strategicRetreat:o.stance === 'strategic_retreat' };
+  if (selected.strategicRetreat && (selected.generalPoliticalStrike || o.transitionRequest === 'begin_climax' || o.stance === 'armed_uprising')) throw new Error('退却令与全面动员令相冲突');
+  for (const id of ids) if (typeof selected[switches[id]] !== 'boolean') throw new Error('行动单缺项');
+  for (const [k,n] of Object.entries(selected.intensity ?? {})) if (!Object.hasOwn(switches,k) || typeof n !== 'number' || ![1,2,3].includes(n)) throw new RangeError('活动强度有误');
+  return structuredClone(selected);
+}
+export const combinedGain = (...gains: number[]) => 1 - gains.reduce((remaining,v) => remaining * (1 - cap(v)),1);
+export function coordinationFactor(load: number, capacity: number) {
+  if (load <= 0) return 1;
+  return capacity <= 0 ? 0 : 1 / (1 + cfg.coordinationLambda * Math.max(0,load / capacity - 1) ** 2);
+}
+export function evaluateStances(s: V4State, o: V4TurnOrders, w: LineEffort): StanceOutcome {
+  const a = deploymentStances(s,o,w);
+  const strength = (id: StanceId) => a[switches[id]] ? (a.intensity?.[id] ?? 2) / 3 : 0;
+  const shared = Math.max(1,strength('sector_strikes') + strength('general_political_strike'));
+  const levels: Record<StanceId,number> = {
+    clandestine_buildup: strength('clandestine_buildup') * cap((w.underground_network+w.intel_audit_discipline)/2),
+    legal_public_agitation: strength('legal_public_agitation') * cap((w.legal_platform + w.political_exposure) / 2),
+    sector_strikes: strength('sector_strikes') * cap((w.economic_agitation + w.hub_factory_cells) / 2) / shared,
+    general_political_strike: strength('general_political_strike') * cap(Math.min(w.hub_factory_cells,w.peripheral_mutual_aid)) / shared,
+    strategic_retreat: strength('strategic_retreat') * cap((w.underground_network + w.intel_audit_discipline) / 2),
+  };
+  const load = ids.reduce((n,k) => n + 3 * levels[k],0);
+  const capacity = s.organization.centralActive + s.organization.local.active + s.organization.branchLeaders * cfg.leaderCapacity;
+  const coordination = coordinationFactor(load, capacity) * cellAttendance(s.organization);
+  const { clandestine_buildup: internal, legal_public_agitation: visible, sector_strikes: sector, general_political_strike: general, strategic_retreat: retreat } = levels;
+  return { levels, coordination, pressure:load, mobilization:coordination * combinedGain(visible,sector,general),
+    exposure: visible + .6 * sector + 1.6 * general + .1 * internal,
+    fatigue: Math.max(0,.4 * visible + sector + 2 * general - retreat * (1 - Math.max(visible,sector))),
+    costFactor:1 + cfg.overhead * (internal + visible + sector + 2 * general + .25 * retreat) };
+}
+export function buildStancePreviews(s: V4State, o: V4TurnOrders, w: LineEffort): Record<StanceId, StancePreviewItem> {
+  const plan = deploymentStances(s,o,w), drivers = stanceDrivers(s,w);
+  const tierWords: Record<StanceIntensity, string> = { 1: '轻度', 2: '常规', 3: '全力' };
+  const make = (id: StanceId, active: boolean, intensity: StanceIntensity, effect: string, risk: string, depWarn: string | null): StancePreviewItem => ({
+    id, active, intensity,
+    triggerBasis: dispatchText(drivers[id].basis),
+    nextCondition: dispatchText(drivers[id].active && !active ? '交接决断令已下达，不能退却' : drivers[id].next),
+    effectNote: dispatchText(effect),
+    riskNote: dispatchText(risk),
+    dependencyWarning: depWarn ? dispatchText(depWarn) : null,
+  });
+  const i1 = (plan.intensity?.clandestine_buildup ?? 2) as StanceIntensity;
+  const i2 = (plan.intensity?.legal_public_agitation ?? 2) as StanceIntensity;
+  const i3 = (plan.intensity?.sector_strikes ?? 2) as StanceIntensity;
+  const i4 = (plan.intensity?.general_political_strike ?? 2) as StanceIntensity;
+  const i5 = (plan.intensity?.strategic_retreat ?? 2) as StanceIntensity;
+  return {
+    clandestine_buildup: make(
+      'clandestine_buildup', plan.clandestineBuildup, i1,
+      `${tierWords[i1]}巩固地下备份韧性、隔离核心联络，暴露增幅极低。`,
+      '几乎不直接推高街头热度，需搭配揭露或互助线才易扩员。',
+      null,
+    ),
+    legal_public_agitation: make(
+      'legal_public_agitation', plan.legalPublicActivity, i2,
+      `${tierWords[i2]}放大合法公域阵地、提升外围触达与群众动员，拉动议场声势。`,
+      '显著抬升暴露热度、警务盯梢与合法包袱，并增加疲劳与经费消耗。',
+      (w.legal_platform + w.political_exposure) <= 0.02 ? '「合法公域阵地」与「全面政治揭露」均未出勤，此姿态无实效！' : null,
+    ),
+    sector_strikes: make(
+      'sector_strikes', plan.sectorAction, i3,
+      `${tierWords[i3]}拉动行业维权小胜与群众自发情绪，打击旧资本利润并锻炼工人骨干。`,
+      '提高罢工救济硬开支、群众疲惫与暴露风险；若自觉偏低易撞工联天花板。',
+      (w.economic_agitation + w.hub_factory_cells) <= 0.02 ? '「经济维权」与「枢纽工厂建线」均未出勤，局部罢工无法落地！' : null,
+    ),
+    general_political_strike: make(
+      'general_political_strike', plan.generalPoliticalStrike, i4,
+      `${tierWords[i4]}跨行业政治停摆，强力拉升全国群众动员并冲击统治层秩序。`,
+      '极高暴露与疲惫消耗、巨额救济负担；若合法包袱重还会反噬口号公信力。',
+      Math.min(w.hub_factory_cells, w.peripheral_mutual_aid) <= 0.02 ? '需同时在「枢纽工厂建线」与「外围互助站」配足人手才能撑住全面停摆！' : null,
+    ),
+    strategic_retreat: make(
+      'strategic_retreat', plan.strategicRetreat, i5,
+      `${tierWords[i5]}有序保存主力、大幅缓解群众疲惫、压低警方收网压力并加固地下韧性。`,
+      '会主动压低街头自发热度，与全面政治停摆和交接决断令互斥。',
+      (w.underground_network + w.intel_audit_discipline) <= 0.02 ? '「地下加密网」与「情报审查」均未出勤，退却易失控溃散！' : null,
+    ),
+  };
+}

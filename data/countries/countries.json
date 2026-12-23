@@ -1,0 +1,926 @@
+[
+  {
+    "id": "middle_income_semi_periphery",
+    "codeName": "维拉尼亚联邦",
+    "nationalScale": { "adultPopulation": 36000000, "laborForce": 24400000, "urbanLaborForce": 16900000, "strategicWorkforce": 1950000, "administrativeRegions": 24, "medianMonthlyIncome": 4600 },
+    "initialOrg": { "members": 420, "helpers": 2600, "localStaff": 11, "branchLeaders": 25, "startingCash": 598000 },
+    "archetypeLabel": "中等收入复合 / 半外围国",
+    "mvpRecommended": true,
+    "difficultyNote": "债务、通胀、金融寡头与民粹强人交替登场；核心方向：联合城市产业工人、庞大非正规零工与农村贫雇农，防民粹截胡与军方戒严。",
+    "briefing": "对外被称为“最具潜力的南方新兴民主样板”，对内主权债息已吃掉近三分之一财政预算。首都金融区的写字楼里，国际评级机构的“优化建议”被原封不动抄进内阁公报——每一轮“结构性改革”的翻译都很简单：给大银行兜底，给公共医院涨价，再把裁掉的正式工贴上“灵活就业创业者”的标签。中产专栏作家在电视上呼吁大家“保持体面与耐心”，而港口、郊区棚户和欠薪工业园里的怒火正在失去耐心。",
+    "industryShares": {
+      "primary_agri_mining": 18,
+      "core_heavy_energy": 10,
+      "general_mfg_construction": 14,
+      "vital_hubs_grid_port_net": 10,
+      "virtual_finance_realestate": 16,
+      "services_public_security": 32
+    },
+    "params": {
+      "creditorDebtorIndex": -52,
+      "foreignPenetration": 64,
+      "monopolyConcentration": 58,
+      "imperialStatus": -38,
+      "laborAristocracyPool": 32,
+      "capitalDominance": 62,
+      "stateSurveillance": 56,
+      "externalInterventionRisk": 62,
+      "ethnicRegionalCleavage": 58,
+      "educationDiscipline": 55,
+      "foodSelfSufficiency": 72
+    },
+    "initialPop": {
+      "finance_comprador_capital": {
+        "popShare": 0.008,
+        "support": -95,
+        "ideology": { "socialist": 0, "bourgeois": 82, "petty_bourgeois": 4, "nationalist": 8, "anarchist": 0, "feudal_religious": 6 }
+      },
+      "domestic_industrial_capital": {
+        "popShare": 0.007,
+        "support": -78,
+        "ideology": { "socialist": 0, "bourgeois": 58, "petty_bourgeois": 8, "nationalist": 28, "anarchist": 0, "feudal_religious": 6 }
+      },
+      "top_bureaucrats": {
+        "popShare": 0.005,
+        "support": -88,
+        "ideology": { "socialist": 0, "bourgeois": 74, "petty_bourgeois": 8, "nationalist": 12, "anarchist": 0, "feudal_religious": 6 }
+      },
+      "senior_officers": {
+        "popShare": 0.005,
+        "support": -85,
+        "ideology": { "socialist": 0, "bourgeois": 52, "petty_bourgeois": 4, "nationalist": 32, "anarchist": 0, "feudal_religious": 12 }
+      },
+      "rural_big_farmers": {
+        "popShare": 0.015,
+        "support": -74,
+        "ideology": { "socialist": 0, "bourgeois": 48, "petty_bourgeois": 14, "nationalist": 18, "anarchist": 0, "feudal_religious": 20 }
+      },
+      "small_employers": {
+        "popShare": 0.065,
+        "support": -32,
+        "ideology": { "socialist": 1, "bourgeois": 34, "petty_bourgeois": 38, "nationalist": 16, "anarchist": 2, "feudal_religious": 9 }
+      },
+      "self_employed": {
+        "popShare": 0.115,
+        "support": -8,
+        "ideology": { "socialist": 3, "bourgeois": 16, "petty_bourgeois": 48, "nationalist": 14, "anarchist": 7, "feudal_religious": 12 }
+      },
+      "middle_small_farmers": {
+        "popShare": 0.105,
+        "support": -12,
+        "ideology": { "socialist": 2, "bourgeois": 12, "petty_bourgeois": 38, "nationalist": 16, "anarchist": 4, "feudal_religious": 28 }
+      },
+      "white_collar_intelligentsia": {
+        "popShare": 0.115,
+        "support": -18,
+        "ideology": { "socialist": 3, "bourgeois": 36, "petty_bourgeois": 42, "nationalist": 12, "anarchist": 2, "feudal_religious": 5 }
+      },
+      "hub_industrial_workers": {
+        "popShare": 0.095,
+        "support": 12,
+        "ideology": { "socialist": 10, "bourgeois": 10, "petty_bourgeois": 46, "nationalist": 15, "anarchist": 11, "feudal_religious": 8 }
+      },
+      "labor_aristocracy": {
+        "popShare": 0.050,
+        "support": -26,
+        "ideology": { "socialist": 3, "bourgeois": 24, "petty_bourgeois": 50, "nationalist": 16, "anarchist": 2, "feudal_religious": 5 }
+      },
+      "gig_service_migrant_workers": {
+        "popShare": 0.255,
+        "support": 4,
+        "ideology": { "socialist": 5, "bourgeois": 9, "petty_bourgeois": 44, "nationalist": 14, "anarchist": 14, "feudal_religious": 14 }
+      },
+      "rank_file_soldiers_aux": {
+        "popShare": 0.030,
+        "support": -28,
+        "ideology": { "socialist": 2, "bourgeois": 16, "petty_bourgeois": 34, "nationalist": 28, "anarchist": 4, "feudal_religious": 16 }
+      },
+      "rural_poor_laborers": {
+        "popShare": 0.115,
+        "support": 2,
+        "ideology": { "socialist": 4, "bourgeois": 7, "petty_bourgeois": 33, "nationalist": 13, "anarchist": 11, "feudal_religious": 32 }
+      },
+      "landlords_clergy_clans": {
+        "popShare": 0.015,
+        "support": -82,
+        "ideology": { "socialist": 0, "bourgeois": 26, "petty_bourgeois": 6, "nationalist": 16, "anarchist": 0, "feudal_religious": 52 }
+      }
+    },
+    "initialMacro": {
+      "economicCrisis": 32,
+      "wageShare": 0.44,
+      "employmentRate": 0.78,
+      "capitalOutputRatio": 3.1,
+      "profitRate": 0.1806,
+      "debtStress": 54,
+      "internationalTurmoil": 32,
+      "internationalProletariatSupport": 24,
+      "spontaneity": 26,
+      "consciousness": 14,
+      "fatigue": 22,
+      "soldierAlienation": 16,
+      "officerLoyalty": 78,
+      "bourgeoisChaos": 28,
+      "rivalPartyChaos": 30,
+      "enemyPanicUnity": 22
+    },
+    "initialResources": {
+      "cadres": 4,
+      "members": 26,
+      "helpers": 64,
+      "funds": 130
+    }
+  },
+  {
+    "id": "emerging_bureaucratic",
+    "codeName": "东溟共和国",
+    "nationalScale": { "adultPopulation": 120000000, "laborForce": 85800000, "urbanLaborForce": 58100000, "strategicWorkforce": 9800000, "administrativeRegions": 36, "medianMonthlyIncome": 5400 },
+    "initialOrg": { "members": 440, "helpers": 2650, "localStaff": 13, "branchLeaders": 26, "startingCash": 540000 },
+    "archetypeLabel": "新兴工业与强科层国家",
+    "mvpRecommended": false,
+    "difficultyNote": "制造与数字枢纽庞大、监控与科层能力极强、增长叙事深厚；核心方向：深耕产业与物流节点工人并连接城乡务工网络，优先打牢地下抗封韧性。",
+    "briefing": "全球供应链的心脏地带，高速铁路、超算园区与全天候数字治理网同时运转。官方报告用宏大的产值增速与民族复兴叙事覆盖一切，平台算法把每一次劳资纠纷精确稀释成“个别情绪发泄”。然而资本有机构成持续抬升、外需收紧与债务消化压力正在缓慢挤压利润率，大批高学历青年与跨省务工者被甩进无休止的零工竞赛。",
+    "industryShares": {
+      "primary_agri_mining": 9,
+      "core_heavy_energy": 22,
+      "general_mfg_construction": 19,
+      "vital_hubs_grid_port_net": 13,
+      "virtual_finance_realestate": 14,
+      "services_public_security": 23
+    },
+    "params": {
+      "creditorDebtorIndex": 22,
+      "foreignPenetration": 28,
+      "monopolyConcentration": 84,
+      "imperialStatus": 12,
+      "laborAristocracyPool": 48,
+      "capitalDominance": 78,
+      "stateSurveillance": 86,
+      "externalInterventionRisk": 35,
+      "ethnicRegionalCleavage": 44,
+      "educationDiscipline": 80,
+      "foodSelfSufficiency": 86
+    },
+    "initialPop": {
+      "finance_comprador_capital": {
+        "popShare": 0.004,
+        "support": -96,
+        "ideology": { "socialist": 0, "bourgeois": 78, "petty_bourgeois": 6, "nationalist": 14, "anarchist": 0, "feudal_religious": 2 }
+      },
+      "domestic_industrial_capital": {
+        "popShare": 0.006,
+        "support": -90,
+        "ideology": { "socialist": 0, "bourgeois": 66, "petty_bourgeois": 6, "nationalist": 26, "anarchist": 0, "feudal_religious": 2 }
+      },
+      "top_bureaucrats": {
+        "popShare": 0.006,
+        "support": -92,
+        "ideology": { "socialist": 0, "bourgeois": 62, "petty_bourgeois": 10, "nationalist": 26, "anarchist": 0, "feudal_religious": 2 }
+      },
+      "senior_officers": {
+        "popShare": 0.004,
+        "support": -90,
+        "ideology": { "socialist": 0, "bourgeois": 44, "petty_bourgeois": 6, "nationalist": 46, "anarchist": 0, "feudal_religious": 4 }
+      },
+      "rural_big_farmers": {
+        "popShare": 0.010,
+        "support": -68,
+        "ideology": { "socialist": 0, "bourgeois": 52, "petty_bourgeois": 18, "nationalist": 20, "anarchist": 0, "feudal_religious": 10 }
+      },
+      "small_employers": {
+        "popShare": 0.055,
+        "support": -40,
+        "ideology": { "socialist": 1, "bourgeois": 40, "petty_bourgeois": 37, "nationalist": 18, "anarchist": 1, "feudal_religious": 3 }
+      },
+      "self_employed": {
+        "popShare": 0.105,
+        "support": -14,
+        "ideology": { "socialist": 3, "bourgeois": 18, "petty_bourgeois": 54, "nationalist": 16, "anarchist": 5, "feudal_religious": 4 }
+      },
+      "middle_small_farmers": {
+        "popShare": 0.100,
+        "support": -16,
+        "ideology": { "socialist": 2, "bourgeois": 14, "petty_bourgeois": 56, "nationalist": 15, "anarchist": 3, "feudal_religious": 10 }
+      },
+      "white_collar_intelligentsia": {
+        "popShare": 0.130,
+        "support": -22,
+        "ideology": { "socialist": 2, "bourgeois": 42, "petty_bourgeois": 40, "nationalist": 14, "anarchist": 1, "feudal_religious": 1 }
+      },
+      "hub_industrial_workers": {
+        "popShare": 0.145,
+        "support": 8,
+        "ideology": { "socialist": 9, "bourgeois": 12, "petty_bourgeois": 55, "nationalist": 14, "anarchist": 8, "feudal_religious": 2 }
+      },
+      "labor_aristocracy": {
+        "popShare": 0.070,
+        "support": -38,
+        "ideology": { "socialist": 4, "bourgeois": 22, "petty_bourgeois": 54, "nationalist": 18, "anarchist": 1, "feudal_religious": 1 }
+      },
+      "gig_service_migrant_workers": {
+        "popShare": 0.245,
+        "support": 4,
+        "ideology": { "socialist": 7, "bourgeois": 12, "petty_bourgeois": 56, "nationalist": 13, "anarchist": 9, "feudal_religious": 3 }
+      },
+      "rank_file_soldiers_aux": {
+        "popShare": 0.028,
+        "support": -40,
+        "ideology": { "socialist": 2, "bourgeois": 18, "petty_bourgeois": 42, "nationalist": 32, "anarchist": 2, "feudal_religious": 4 }
+      },
+      "rural_poor_laborers": {
+        "popShare": 0.088,
+        "support": 0,
+        "ideology": { "socialist": 5, "bourgeois": 8, "petty_bourgeois": 58, "nationalist": 12, "anarchist": 9, "feudal_religious": 8 }
+      },
+      "landlords_clergy_clans": {
+        "popShare": 0.004,
+        "support": -65,
+        "ideology": { "socialist": 0, "bourgeois": 30, "petty_bourgeois": 18, "nationalist": 16, "anarchist": 0, "feudal_religious": 36 }
+      }
+    },
+    "initialMacro": {
+      "economicCrisis": 22,
+      "wageShare": 0.42,
+      "employmentRate": 0.84,
+      "capitalOutputRatio": 3.45,
+      "profitRate": 0.1681,
+      "debtStress": 48,
+      "internationalTurmoil": 36,
+      "internationalProletariatSupport": 22,
+      "spontaneity": 16,
+      "consciousness": 15,
+      "fatigue": 20,
+      "soldierAlienation": 10,
+      "officerLoyalty": 88,
+      "bourgeoisChaos": 14,
+      "rivalPartyChaos": 16,
+      "enemyPanicUnity": 30
+    },
+    "initialResources": {
+      "cadres": 4,
+      "members": 22,
+      "helpers": 50,
+      "funds": 115
+    }
+  },
+  {
+    "id": "financial_hegemon",
+    "codeName": "阿特拉斯联邦",
+    "nationalScale": { "adultPopulation": 90000000, "laborForce": 58700000, "urbanLaborForce": 49000000, "strategicWorkforce": 4700000, "administrativeRegions": 42, "medianMonthlyIncome": 16500 },
+    "initialOrg": { "members": 390, "helpers": 2400, "localStaff": 12, "branchLeaders": 24, "startingCash": 1650000 },
+    "archetypeLabel": "金融与科技霸权核心国",
+    "mvpRecommended": false,
+    "difficultyNote": "金融/平台/专利食利占主导，超额利润养出厚实“工人贵族”与消费信贷锁链，移民与族裔撕裂重；主攻底层服务/零工/移民无产者与负债青年。",
+    "briefing": "依靠储备货币与科技垄断抽取全球地租的庞大帝国。两大建制政党在文化战争议题上每天互撕十小时，却在军费预算与银行救市法案上十秒全票通过。工薪族背着三十年房贷和学贷自诩“中产阶级”，而真正维持城市运转的外卖员、仓储工与无证移民正被算法和房东同时压榨。",
+    "industryShares": {
+      "primary_agri_mining": 4,
+      "core_heavy_energy": 10,
+      "general_mfg_construction": 7,
+      "vital_hubs_grid_port_net": 12,
+      "virtual_finance_realestate": 34,
+      "services_public_security": 33
+    },
+    "params": {
+      "creditorDebtorIndex": 86,
+      "foreignPenetration": 12,
+      "monopolyConcentration": 88,
+      "imperialStatus": 90,
+      "laborAristocracyPool": 88,
+      "capitalDominance": 68,
+      "stateSurveillance": 82,
+      "externalInterventionRisk": 10,
+      "ethnicRegionalCleavage": 80,
+      "educationDiscipline": 84,
+      "foodSelfSufficiency": 95
+    },
+    "initialPop": {
+      "finance_comprador_capital": {
+        "popShare": 0.012,
+        "support": -98,
+        "ideology": { "socialist": 0, "bourgeois": 82, "petty_bourgeois": 4, "nationalist": 12, "anarchist": 0, "feudal_religious": 2 }
+      },
+      "domestic_industrial_capital": {
+        "popShare": 0.008,
+        "support": -94,
+        "ideology": { "socialist": 0, "bourgeois": 74, "petty_bourgeois": 4, "nationalist": 20, "anarchist": 0, "feudal_religious": 2 }
+      },
+      "top_bureaucrats": {
+        "popShare": 0.010,
+        "support": -92,
+        "ideology": { "socialist": 0, "bourgeois": 76, "petty_bourgeois": 8, "nationalist": 14, "anarchist": 0, "feudal_religious": 2 }
+      },
+      "senior_officers": {
+        "popShare": 0.008,
+        "support": -90,
+        "ideology": { "socialist": 0, "bourgeois": 56, "petty_bourgeois": 4, "nationalist": 36, "anarchist": 0, "feudal_religious": 4 }
+      },
+      "rural_big_farmers": {
+        "popShare": 0.008,
+        "support": -80,
+        "ideology": { "socialist": 0, "bourgeois": 54, "petty_bourgeois": 10, "nationalist": 24, "anarchist": 0, "feudal_religious": 12 }
+      },
+      "small_employers": {
+        "popShare": 0.045,
+        "support": -48,
+        "ideology": { "socialist": 1, "bourgeois": 48, "petty_bourgeois": 26, "nationalist": 20, "anarchist": 1, "feudal_religious": 4 }
+      },
+      "self_employed": {
+        "popShare": 0.075,
+        "support": -24,
+        "ideology": { "socialist": 2, "bourgeois": 30, "petty_bourgeois": 42, "nationalist": 16, "anarchist": 6, "feudal_religious": 4 }
+      },
+      "middle_small_farmers": {
+        "popShare": 0.012,
+        "support": -35,
+        "ideology": { "socialist": 1, "bourgeois": 26, "petty_bourgeois": 30, "nationalist": 28, "anarchist": 3, "feudal_religious": 12 }
+      },
+      "white_collar_intelligentsia": {
+        "popShare": 0.242,
+        "support": -26,
+        "ideology": { "socialist": 3, "bourgeois": 48, "petty_bourgeois": 36, "nationalist": 10, "anarchist": 1, "feudal_religious": 2 }
+      },
+      "hub_industrial_workers": {
+        "popShare": 0.090,
+        "support": 2,
+        "ideology": { "socialist": 5, "bourgeois": 24, "petty_bourgeois": 40, "nationalist": 22, "anarchist": 6, "feudal_religious": 3 }
+      },
+      "labor_aristocracy": {
+        "popShare": 0.140,
+        "support": -45,
+        "ideology": { "socialist": 2, "bourgeois": 34, "petty_bourgeois": 36, "nationalist": 24, "anarchist": 1, "feudal_religious": 3 }
+      },
+      "gig_service_migrant_workers": {
+        "popShare": 0.312,
+        "support": 6,
+        "ideology": { "socialist": 5, "bourgeois": 20, "petty_bourgeois": 44, "nationalist": 14, "anarchist": 12, "feudal_religious": 5 }
+      },
+      "rank_file_soldiers_aux": {
+        "popShare": 0.025,
+        "support": -44,
+        "ideology": { "socialist": 1, "bourgeois": 24, "petty_bourgeois": 28, "nationalist": 38, "anarchist": 3, "feudal_religious": 6 }
+      },
+      "rural_poor_laborers": {
+        "popShare": 0.010,
+        "support": 2,
+        "ideology": { "socialist": 3, "bourgeois": 14, "petty_bourgeois": 42, "nationalist": 18, "anarchist": 10, "feudal_religious": 13 }
+      },
+      "landlords_clergy_clans": {
+        "popShare": 0.003,
+        "support": -84,
+        "ideology": { "socialist": 0, "bourgeois": 40, "petty_bourgeois": 8, "nationalist": 20, "anarchist": 0, "feudal_religious": 32 }
+      }
+    },
+    "initialMacro": {
+      "economicCrisis": 26,
+      "wageShare": 0.48,
+      "employmentRate": 0.85,
+      "capitalOutputRatio": 3.6,
+      "profitRate": 0.1444,
+      "debtStress": 72,
+      "internationalTurmoil": 40,
+      "internationalProletariatSupport": 18,
+      "spontaneity": 20,
+      "consciousness": 11,
+      "fatigue": 18,
+      "soldierAlienation": 12,
+      "officerLoyalty": 86,
+      "bourgeoisChaos": 24,
+      "rivalPartyChaos": 22,
+      "enemyPanicUnity": 26
+    },
+    "initialResources": {
+      "cadres": 3,
+      "members": 20,
+      "helpers": 60,
+      "funds": 150
+    }
+  },
+  {
+    "id": "welfare_industrial",
+    "codeName": "莱茵工业同盟",
+    "nationalScale": { "adultPopulation": 52000000, "laborForce": 33300000, "urbanLaborForce": 27500000, "strategicWorkforce": 3900000, "administrativeRegions": 16, "medianMonthlyIncome": 13800 },
+    "initialOrg": { "members": 380, "helpers": 2350, "localStaff": 12, "branchLeaders": 24, "startingCash": 1380000 },
+    "archetypeLabel": "高端制造与福利帝国",
+    "mvpRecommended": false,
+    "difficultyNote": "高端出口与福利缓冲成熟，工人贵族与社民改良党根基极深；需绕过僵化工会官僚，争取年轻外包工与受损小配套商，等待能源/出口失血冲击福利盘。",
+    "briefing": "百年精密制造与“社会伙伴关系”的橱窗国家。大型工会的领薪主席与财阀董事同坐一条议事桌，用“保住本国出口岗位”为由一次次签下冻结工资协议。当廉价外部能源与殖民超额利润开始松动，最先被扔下福利船的正是无固定合同的年轻外包工与移民清洁工。",
+    "industryShares": {
+      "primary_agri_mining": 3,
+      "core_heavy_energy": 26,
+      "general_mfg_construction": 11,
+      "vital_hubs_grid_port_net": 13,
+      "virtual_finance_realestate": 18,
+      "services_public_security": 29
+    },
+    "params": {
+      "creditorDebtorIndex": 68,
+      "foreignPenetration": 20,
+      "monopolyConcentration": 86,
+      "imperialStatus": 66,
+      "laborAristocracyPool": 82,
+      "capitalDominance": 56,
+      "stateSurveillance": 72,
+      "externalInterventionRisk": 18,
+      "ethnicRegionalCleavage": 52,
+      "educationDiscipline": 90,
+      "foodSelfSufficiency": 82
+    },
+    "initialPop": {
+      "finance_comprador_capital": {
+        "popShare": 0.008,
+        "support": -96,
+        "ideology": { "socialist": 0, "bourgeois": 80, "petty_bourgeois": 6, "nationalist": 12, "anarchist": 0, "feudal_religious": 2 }
+      },
+      "domestic_industrial_capital": {
+        "popShare": 0.012,
+        "support": -92,
+        "ideology": { "socialist": 0, "bourgeois": 72, "petty_bourgeois": 8, "nationalist": 18, "anarchist": 0, "feudal_religious": 2 }
+      },
+      "top_bureaucrats": {
+        "popShare": 0.008,
+        "support": -90,
+        "ideology": { "socialist": 0, "bourgeois": 72, "petty_bourgeois": 14, "nationalist": 12, "anarchist": 0, "feudal_religious": 2 }
+      },
+      "senior_officers": {
+        "popShare": 0.005,
+        "support": -86,
+        "ideology": { "socialist": 0, "bourgeois": 58, "petty_bourgeois": 8, "nationalist": 30, "anarchist": 0, "feudal_religious": 4 }
+      },
+      "rural_big_farmers": {
+        "popShare": 0.010,
+        "support": -76,
+        "ideology": { "socialist": 0, "bourgeois": 52, "petty_bourgeois": 18, "nationalist": 20, "anarchist": 0, "feudal_religious": 10 }
+      },
+      "small_employers": {
+        "popShare": 0.055,
+        "support": -42,
+        "ideology": { "socialist": 1, "bourgeois": 44, "petty_bourgeois": 34, "nationalist": 16, "anarchist": 1, "feudal_religious": 4 }
+      },
+      "self_employed": {
+        "popShare": 0.075,
+        "support": -20,
+        "ideology": { "socialist": 2, "bourgeois": 24, "petty_bourgeois": 50, "nationalist": 15, "anarchist": 4, "feudal_religious": 5 }
+      },
+      "middle_small_farmers": {
+        "popShare": 0.020,
+        "support": -28,
+        "ideology": { "socialist": 1, "bourgeois": 24, "petty_bourgeois": 40, "nationalist": 22, "anarchist": 2, "feudal_religious": 11 }
+      },
+      "white_collar_intelligentsia": {
+        "popShare": 0.197,
+        "support": -22,
+        "ideology": { "socialist": 3, "bourgeois": 42, "petty_bourgeois": 42, "nationalist": 10, "anarchist": 1, "feudal_religious": 2 }
+      },
+      "hub_industrial_workers": {
+        "popShare": 0.155,
+        "support": 4,
+        "ideology": { "socialist": 6, "bourgeois": 18, "petty_bourgeois": 52, "nationalist": 17, "anarchist": 4, "feudal_religious": 3 }
+      },
+      "labor_aristocracy": {
+        "popShare": 0.180,
+        "support": -40,
+        "ideology": { "socialist": 2, "bourgeois": 28, "petty_bourgeois": 48, "nationalist": 19, "anarchist": 1, "feudal_religious": 2 }
+      },
+      "gig_service_migrant_workers": {
+        "popShare": 0.240,
+        "support": 8,
+        "ideology": { "socialist": 6, "bourgeois": 16, "petty_bourgeois": 48, "nationalist": 14, "anarchist": 11, "feudal_religious": 5 }
+      },
+      "rank_file_soldiers_aux": {
+        "popShare": 0.022,
+        "support": -36,
+        "ideology": { "socialist": 2, "bourgeois": 24, "petty_bourgeois": 38, "nationalist": 30, "anarchist": 2, "feudal_religious": 4 }
+      },
+      "rural_poor_laborers": {
+        "popShare": 0.010,
+        "support": 4,
+        "ideology": { "socialist": 4, "bourgeois": 12, "petty_bourgeois": 46, "nationalist": 16, "anarchist": 10, "feudal_religious": 12 }
+      },
+      "landlords_clergy_clans": {
+        "popShare": 0.003,
+        "support": -78,
+        "ideology": { "socialist": 0, "bourgeois": 34, "petty_bourgeois": 14, "nationalist": 16, "anarchist": 0, "feudal_religious": 36 }
+      }
+    },
+    "initialMacro": {
+      "economicCrisis": 20,
+      "wageShare": 0.54,
+      "employmentRate": 0.88,
+      "capitalOutputRatio": 3.55,
+      "profitRate": 0.1296,
+      "debtStress": 44,
+      "internationalTurmoil": 34,
+      "internationalProletariatSupport": 26,
+      "spontaneity": 14,
+      "consciousness": 16,
+      "fatigue": 16,
+      "soldierAlienation": 12,
+      "officerLoyalty": 84,
+      "bourgeoisChaos": 18,
+      "rivalPartyChaos": 20,
+      "enemyPanicUnity": 24
+    },
+    "initialResources": {
+      "cadres": 4,
+      "members": 24,
+      "helpers": 58,
+      "funds": 140
+    }
+  },
+  {
+    "id": "rentier_theocracy",
+    "codeName": "阿勒沙尔王国",
+    "nationalScale": { "adultPopulation": 18000000, "laborForce": 11100000, "urbanLaborForce": 8400000, "strategicWorkforce": 990000, "administrativeRegions": 12, "medianMonthlyIncome": 7800 },
+    "initialOrg": { "members": 320, "helpers": 1750, "localStaff": 8, "branchLeaders": 20, "startingCash": 1092000 },
+    "archetypeLabel": "资源食利 / 王室或神权国家",
+    "mvpRecommended": false,
+    "difficultyNote": "油气资源地租撑起财政与补贴，本土公民吃红利、底层多为无权外来劳工，教权与宗法渗透极深；需等资源暴跌耗尽地租池，审慎揭露上层教权与资本勾结。",
+    "briefing": "沙漠之上竖起玻璃幕墙与主权财富基金总部，王室用资源地租向本土臣民派发水电补贴，同时将七成重体力劳作外包给护照被扣押的无权外籍劳工。大教长每周五都在布道坛宣讲“顺从即是美德”，却从不提及圣殿基金在伦敦金融城与军火商那里的分红。",
+    "industryShares": {
+      "primary_agri_mining": 44,
+      "core_heavy_energy": 8,
+      "general_mfg_construction": 6,
+      "vital_hubs_grid_port_net": 11,
+      "virtual_finance_realestate": 9,
+      "services_public_security": 22
+    },
+    "params": {
+      "creditorDebtorIndex": 34,
+      "foreignPenetration": 58,
+      "monopolyConcentration": 76,
+      "imperialStatus": -18,
+      "laborAristocracyPool": 54,
+      "capitalDominance": 52,
+      "stateSurveillance": 70,
+      "externalInterventionRisk": 78,
+      "ethnicRegionalCleavage": 84,
+      "educationDiscipline": 44,
+      "foodSelfSufficiency": 24
+    },
+    "initialPop": {
+      "finance_comprador_capital": {
+        "popShare": 0.008,
+        "support": -98,
+        "ideology": { "socialist": 0, "bourgeois": 60, "petty_bourgeois": 4, "nationalist": 12, "anarchist": 0, "feudal_religious": 24 }
+      },
+      "domestic_industrial_capital": {
+        "popShare": 0.004,
+        "support": -86,
+        "ideology": { "socialist": 0, "bourgeois": 52, "petty_bourgeois": 8, "nationalist": 18, "anarchist": 0, "feudal_religious": 22 }
+      },
+      "top_bureaucrats": {
+        "popShare": 0.008,
+        "support": -92,
+        "ideology": { "socialist": 0, "bourgeois": 44, "petty_bourgeois": 6, "nationalist": 16, "anarchist": 0, "feudal_religious": 34 }
+      },
+      "senior_officers": {
+        "popShare": 0.006,
+        "support": -90,
+        "ideology": { "socialist": 0, "bourgeois": 34, "petty_bourgeois": 4, "nationalist": 26, "anarchist": 0, "feudal_religious": 36 }
+      },
+      "rural_big_farmers": {
+        "popShare": 0.014,
+        "support": -80,
+        "ideology": { "socialist": 0, "bourgeois": 32, "petty_bourgeois": 10, "nationalist": 14, "anarchist": 0, "feudal_religious": 44 }
+      },
+      "small_employers": {
+        "popShare": 0.055,
+        "support": -44,
+        "ideology": { "socialist": 0, "bourgeois": 28, "petty_bourgeois": 30, "nationalist": 14, "anarchist": 2, "feudal_religious": 26 }
+      },
+      "self_employed": {
+        "popShare": 0.095,
+        "support": -22,
+        "ideology": { "socialist": 2, "bourgeois": 16, "petty_bourgeois": 36, "nationalist": 14, "anarchist": 4, "feudal_religious": 28 }
+      },
+      "middle_small_farmers": {
+        "popShare": 0.140,
+        "support": -24,
+        "ideology": { "socialist": 1, "bourgeois": 8, "petty_bourgeois": 24, "nationalist": 14, "anarchist": 3, "feudal_religious": 50 }
+      },
+      "white_collar_intelligentsia": {
+        "popShare": 0.064,
+        "support": -20,
+        "ideology": { "socialist": 3, "bourgeois": 34, "petty_bourgeois": 32, "nationalist": 14, "anarchist": 2, "feudal_religious": 15 }
+      },
+      "hub_industrial_workers": {
+        "popShare": 0.080,
+        "support": 6,
+        "ideology": { "socialist": 7, "bourgeois": 10, "petty_bourgeois": 32, "nationalist": 18, "anarchist": 10, "feudal_religious": 23 }
+      },
+      "labor_aristocracy": {
+        "popShare": 0.040,
+        "support": -48,
+        "ideology": { "socialist": 1, "bourgeois": 26, "petty_bourgeois": 30, "nationalist": 18, "anarchist": 1, "feudal_religious": 24 }
+      },
+      "gig_service_migrant_workers": {
+        "popShare": 0.230,
+        "support": 10,
+        "ideology": { "socialist": 5, "bourgeois": 8, "petty_bourgeois": 26, "nationalist": 16, "anarchist": 15, "feudal_religious": 30 }
+      },
+      "rank_file_soldiers_aux": {
+        "popShare": 0.036,
+        "support": -38,
+        "ideology": { "socialist": 1, "bourgeois": 12, "petty_bourgeois": 22, "nationalist": 24, "anarchist": 3, "feudal_religious": 38 }
+      },
+      "rural_poor_laborers": {
+        "popShare": 0.180,
+        "support": 2,
+        "ideology": { "socialist": 3, "bourgeois": 5, "petty_bourgeois": 20, "nationalist": 12, "anarchist": 10, "feudal_religious": 50 }
+      },
+      "landlords_clergy_clans": {
+        "popShare": 0.040,
+        "support": -94,
+        "ideology": { "socialist": 0, "bourgeois": 20, "petty_bourgeois": 4, "nationalist": 12, "anarchist": 0, "feudal_religious": 64 }
+      }
+    },
+    "initialMacro": {
+      "economicCrisis": 24,
+      "wageShare": 0.36,
+      "employmentRate": 0.74,
+      "capitalOutputRatio": 2.9,
+      "profitRate": 0.2207,
+      "debtStress": 38,
+      "internationalTurmoil": 42,
+      "internationalProletariatSupport": 20,
+      "spontaneity": 18,
+      "consciousness": 10,
+      "fatigue": 24,
+      "soldierAlienation": 14,
+      "officerLoyalty": 86,
+      "bourgeoisChaos": 20,
+      "rivalPartyChaos": 18,
+      "enemyPanicUnity": 32
+    },
+    "initialResources": {
+      "cadres": 3,
+      "members": 18,
+      "helpers": 44,
+      "funds": 110
+    }
+  },
+  {
+    "id": "dependent_comprador",
+    "codeName": "卡拉帕自由邦",
+    "nationalScale": { "adultPopulation": 26000000, "laborForce": 17900000, "urbanLaborForce": 9700000, "strategicWorkforce": 1100000, "administrativeRegions": 21, "medianMonthlyIncome": 2300 },
+    "initialOrg": { "members": 340, "helpers": 2150, "localStaff": 9, "branchLeaders": 21, "startingCash": 322000 },
+    "archetypeLabel": "发展不充分 / 宗法与外资附庸国",
+    "mvpRecommended": false,
+    "difficultyNote": "外资矿区/港口/代工“飞地”剥削与广大农村封建地租并存；核心方向：将反外资买办与反地租绑在一起，靠少数咽喉枢纽工人带起庞大农村贫雇农。",
+    "briefing": "出口加工区和深水矿港灯火通明，铁丝网外十公里便是无电无路的佃农村庄。总统府每逢换届必赴跨国财团年会宣誓“绝不动摇营商环境”，地方族长与庄园武装替外资维持廉价劳力供给。一旦罢工触动港口外运，宗主国的“人道关切”与债权违约警告会在二十四小时内抵达。",
+    "industryShares": {
+      "primary_agri_mining": 26,
+      "core_heavy_energy": 5,
+      "general_mfg_construction": 24,
+      "vital_hubs_grid_port_net": 10,
+      "virtual_finance_realestate": 8,
+      "services_public_security": 27
+    },
+    "params": {
+      "creditorDebtorIndex": -84,
+      "foreignPenetration": 88,
+      "monopolyConcentration": 42,
+      "imperialStatus": -86,
+      "laborAristocracyPool": 14,
+      "capitalDominance": 48,
+      "stateSurveillance": 38,
+      "externalInterventionRisk": 86,
+      "ethnicRegionalCleavage": 64,
+      "educationDiscipline": 36,
+      "foodSelfSufficiency": 54
+    },
+    "initialPop": {
+      "finance_comprador_capital": {
+        "popShare": 0.006,
+        "support": -96,
+        "ideology": { "socialist": 0, "bourgeois": 84, "petty_bourgeois": 4, "nationalist": 4, "anarchist": 0, "feudal_religious": 8 }
+      },
+      "domestic_industrial_capital": {
+        "popShare": 0.004,
+        "support": -60,
+        "ideology": { "socialist": 0, "bourgeois": 44, "petty_bourgeois": 10, "nationalist": 38, "anarchist": 0, "feudal_religious": 8 }
+      },
+      "top_bureaucrats": {
+        "popShare": 0.005,
+        "support": -86,
+        "ideology": { "socialist": 0, "bourgeois": 68, "petty_bourgeois": 6, "nationalist": 12, "anarchist": 0, "feudal_religious": 14 }
+      },
+      "senior_officers": {
+        "popShare": 0.005,
+        "support": -84,
+        "ideology": { "socialist": 0, "bourgeois": 50, "petty_bourgeois": 4, "nationalist": 28, "anarchist": 0, "feudal_religious": 18 }
+      },
+      "rural_big_farmers": {
+        "popShare": 0.020,
+        "support": -82,
+        "ideology": { "socialist": 0, "bourgeois": 40, "petty_bourgeois": 10, "nationalist": 14, "anarchist": 0, "feudal_religious": 36 }
+      },
+      "small_employers": {
+        "popShare": 0.050,
+        "support": -20,
+        "ideology": { "socialist": 1, "bourgeois": 26, "petty_bourgeois": 30, "nationalist": 26, "anarchist": 2, "feudal_religious": 15 }
+      },
+      "self_employed": {
+        "popShare": 0.115,
+        "support": -4,
+        "ideology": { "socialist": 3, "bourgeois": 12, "petty_bourgeois": 36, "nationalist": 24, "anarchist": 7, "feudal_religious": 18 }
+      },
+      "middle_small_farmers": {
+        "popShare": 0.155,
+        "support": -6,
+        "ideology": { "socialist": 2, "bourgeois": 8, "petty_bourgeois": 26, "nationalist": 24, "anarchist": 4, "feudal_religious": 36 }
+      },
+      "white_collar_intelligentsia": {
+        "popShare": 0.060,
+        "support": -10,
+        "ideology": { "socialist": 4, "bourgeois": 30, "petty_bourgeois": 30, "nationalist": 26, "anarchist": 2, "feudal_religious": 8 }
+      },
+      "hub_industrial_workers": {
+        "popShare": 0.070,
+        "support": 16,
+        "ideology": { "socialist": 11, "bourgeois": 8, "petty_bourgeois": 32, "nationalist": 28, "anarchist": 11, "feudal_religious": 10 }
+      },
+      "labor_aristocracy": {
+        "popShare": 0.020,
+        "support": -22,
+        "ideology": { "socialist": 4, "bourgeois": 22, "petty_bourgeois": 42, "nationalist": 22, "anarchist": 2, "feudal_religious": 8 }
+      },
+      "gig_service_migrant_workers": {
+        "popShare": 0.215,
+        "support": 8,
+        "ideology": { "socialist": 5, "bourgeois": 7, "petty_bourgeois": 30, "nationalist": 24, "anarchist": 14, "feudal_religious": 20 }
+      },
+      "rank_file_soldiers_aux": {
+        "popShare": 0.030,
+        "support": -18,
+        "ideology": { "socialist": 2, "bourgeois": 12, "petty_bourgeois": 24, "nationalist": 34, "anarchist": 4, "feudal_religious": 24 }
+      },
+      "rural_poor_laborers": {
+        "popShare": 0.215,
+        "support": 6,
+        "ideology": { "socialist": 4, "bourgeois": 5, "petty_bourgeois": 22, "nationalist": 22, "anarchist": 12, "feudal_religious": 35 }
+      },
+      "landlords_clergy_clans": {
+        "popShare": 0.030,
+        "support": -90,
+        "ideology": { "socialist": 0, "bourgeois": 20, "petty_bourgeois": 4, "nationalist": 14, "anarchist": 0, "feudal_religious": 62 }
+      }
+    },
+    "initialMacro": {
+      "economicCrisis": 36,
+      "wageShare": 0.34,
+      "employmentRate": 0.73,
+      "capitalOutputRatio": 2.65,
+      "profitRate": 0.2491,
+      "debtStress": 60,
+      "internationalTurmoil": 38,
+      "internationalProletariatSupport": 28,
+      "spontaneity": 30,
+      "consciousness": 12,
+      "fatigue": 28,
+      "soldierAlienation": 22,
+      "officerLoyalty": 72,
+      "bourgeoisChaos": 32,
+      "rivalPartyChaos": 34,
+      "enemyPanicUnity": 20
+    },
+    "initialResources": {
+      "cadres": 4,
+      "members": 24,
+      "helpers": 68,
+      "funds": 95
+    }
+  },
+  {
+    "id": "sanctioned_fortress",
+    "codeName": "北境防卫国",
+    "nationalScale": { "adultPopulation": 42000000, "laborForce": 27100000, "urbanLaborForce": 19800000, "strategicWorkforce": 3550000, "administrativeRegions": 30, "medianMonthlyIncome": 4100 },
+    "initialOrg": { "members": 410, "helpers": 2500, "localStaff": 10, "branchLeaders": 26, "startingCash": 594500 },
+    "archetypeLabel": "战时 / 长期制裁封闭堡垒",
+    "mvpRecommended": false,
+    "difficultyNote": "【特殊高压剧本】军工与黑市并存、信息封锁严、民众悲情且疲惫；核心方向：严格区分对外防卫与对内特权揭露，盯紧精英分赃内讧与后勤/前线裂口。",
+    "briefing": "多年外部禁运与边境消耗战将国家锻造成一座铁皮堡垒。电视里循环播放着“全民共克时艰”的庄严号召，而军工采购寡头和走私许可批条持有者却把家族资产源源不断搬往中立国银行。任何针对民生短缺的质问都会被立刻贴上“破坏后方士气”的标签，基层士兵和疲惫工人正在沉默中累积裂纹。",
+    "industryShares": {
+      "primary_agri_mining": 20,
+      "core_heavy_energy": 28,
+      "general_mfg_construction": 10,
+      "vital_hubs_grid_port_net": 12,
+      "virtual_finance_realestate": 7,
+      "services_public_security": 23
+    },
+    "params": {
+      "creditorDebtorIndex": -30,
+      "foreignPenetration": 10,
+      "monopolyConcentration": 80,
+      "imperialStatus": -12,
+      "laborAristocracyPool": 34,
+      "capitalDominance": 74,
+      "stateSurveillance": 88,
+      "externalInterventionRisk": 82,
+      "ethnicRegionalCleavage": 46,
+      "educationDiscipline": 70,
+      "foodSelfSufficiency": 78
+    },
+    "initialPop": {
+      "finance_comprador_capital": {
+        "popShare": 0.005,
+        "support": -92,
+        "ideology": { "socialist": 0, "bourgeois": 62, "petty_bourgeois": 6, "nationalist": 28, "anarchist": 0, "feudal_religious": 4 }
+      },
+      "domestic_industrial_capital": {
+        "popShare": 0.009,
+        "support": -94,
+        "ideology": { "socialist": 0, "bourgeois": 50, "petty_bourgeois": 4, "nationalist": 42, "anarchist": 0, "feudal_religious": 4 }
+      },
+      "top_bureaucrats": {
+        "popShare": 0.010,
+        "support": -94,
+        "ideology": { "socialist": 0, "bourgeois": 46, "petty_bourgeois": 6, "nationalist": 42, "anarchist": 0, "feudal_religious": 6 }
+      },
+      "senior_officers": {
+        "popShare": 0.012,
+        "support": -88,
+        "ideology": { "socialist": 0, "bourgeois": 30, "petty_bourgeois": 4, "nationalist": 58, "anarchist": 0, "feudal_religious": 8 }
+      },
+      "rural_big_farmers": {
+        "popShare": 0.014,
+        "support": -72,
+        "ideology": { "socialist": 0, "bourgeois": 40, "petty_bourgeois": 14, "nationalist": 32, "anarchist": 0, "feudal_religious": 14 }
+      },
+      "small_employers": {
+        "popShare": 0.045,
+        "support": -34,
+        "ideology": { "socialist": 1, "bourgeois": 30, "petty_bourgeois": 30, "nationalist": 30, "anarchist": 2, "feudal_religious": 7 }
+      },
+      "self_employed": {
+        "popShare": 0.095,
+        "support": -12,
+        "ideology": { "socialist": 3, "bourgeois": 14, "petty_bourgeois": 42, "nationalist": 26, "anarchist": 7, "feudal_religious": 8 }
+      },
+      "middle_small_farmers": {
+        "popShare": 0.115,
+        "support": -14,
+        "ideology": { "socialist": 2, "bourgeois": 10, "petty_bourgeois": 36, "nationalist": 30, "anarchist": 4, "feudal_religious": 18 }
+      },
+      "white_collar_intelligentsia": {
+        "popShare": 0.105,
+        "support": -16,
+        "ideology": { "socialist": 4, "bourgeois": 32, "petty_bourgeois": 34, "nationalist": 24, "anarchist": 2, "feudal_religious": 4 }
+      },
+      "hub_industrial_workers": {
+        "popShare": 0.145,
+        "support": 10,
+        "ideology": { "socialist": 10, "bourgeois": 10, "petty_bourgeois": 36, "nationalist": 28, "anarchist": 10, "feudal_religious": 6 }
+      },
+      "labor_aristocracy": {
+        "popShare": 0.055,
+        "support": -32,
+        "ideology": { "socialist": 3, "bourgeois": 20, "petty_bourgeois": 36, "nationalist": 36, "anarchist": 1, "feudal_religious": 4 }
+      },
+      "gig_service_migrant_workers": {
+        "popShare": 0.210,
+        "support": 6,
+        "ideology": { "socialist": 6, "bourgeois": 8, "petty_bourgeois": 38, "nationalist": 24, "anarchist": 15, "feudal_religious": 9 }
+      },
+      "rank_file_soldiers_aux": {
+        "popShare": 0.065,
+        "support": -10,
+        "ideology": { "socialist": 4, "bourgeois": 10, "petty_bourgeois": 26, "nationalist": 40, "anarchist": 8, "feudal_religious": 12 }
+      },
+      "rural_poor_laborers": {
+        "popShare": 0.105,
+        "support": 4,
+        "ideology": { "socialist": 5, "bourgeois": 6, "petty_bourgeois": 32, "nationalist": 26, "anarchist": 12, "feudal_religious": 19 }
+      },
+      "landlords_clergy_clans": {
+        "popShare": 0.010,
+        "support": -82,
+        "ideology": { "socialist": 0, "bourgeois": 18, "petty_bourgeois": 6, "nationalist": 30, "anarchist": 0, "feudal_religious": 46 }
+      }
+    },
+    "initialMacro": {
+      "economicCrisis": 36,
+      "wageShare": 0.39,
+      "employmentRate": 0.80,
+      "capitalOutputRatio": 3.35,
+      "profitRate": 0.1821,
+      "debtStress": 54,
+      "internationalTurmoil": 68,
+      "internationalProletariatSupport": 25,
+      "spontaneity": 22,
+      "consciousness": 15,
+      "fatigue": 42,
+      "soldierAlienation": 26,
+      "officerLoyalty": 78,
+      "bourgeoisChaos": 26,
+      "rivalPartyChaos": 24,
+      "enemyPanicUnity": 38
+    },
+    "initialResources": {
+      "cadres": 4,
+      "members": 22,
+      "helpers": 48,
+      "funds": 100
+    }
+  }
+]

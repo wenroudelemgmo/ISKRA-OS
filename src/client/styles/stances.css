@@ -1,0 +1,11 @@
+.stance-board { display:grid; gap:8px; color:#dae6f3; font-size:12px; line-height:1.55; }
+.stance-board header { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.stance-board > header { padding:4px 2px; font-size:13px; }
+.stance-board article { background:#121d2a; border-left:3px solid #425267; padding:9px 12px; color:#afc1d6; }
+.stance-board strong { color:#edf4fc; }
+.stance-board article[data-active=true] { border-color:#55d9b5; background:#142932; }
+.stance-board article[data-active=true] header span { color:#80e5c9; }
+.stance-board p { margin:3px 0; }
+.stance-board .stance-next { color:#e9cc93; }
+.stance-notes { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr)); gap:4px 16px; padding-top:4px; }
+.stance-notes span:last-child { color:#dfabb0; }

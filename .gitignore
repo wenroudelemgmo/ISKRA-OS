@@ -1,0 +1,7 @@
+node_modules/
+dist/
+debug.log
+scratch/
+.DS_Store
+Thumbs.db
+*.local

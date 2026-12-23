@@ -1,0 +1,347 @@
+import balance from '../../data/balance/v4_balance.json';
+import { readyForUprising } from './phaseAndEndings';
+import { beginClimax } from './climaxStateMachine';
+import type { BudgetPreview, BudgetSettlement, EmergencyFundingKind, EmergencyFundingOrder, EventCashLogItem, EventResourceDemand, FinanceState, V4State, V4TurnOrders, WorkforceReservation } from '../../data/schema/data_contract';
+import { activeProfessionals, enrollTraining, newcomers, professionals, totalMembers, trainees } from './organizationGrowth';
+import { cap, count, DAY, decayForHours, MONTH, QUARTER, score, STAGE_HOURS, stepHours } from './simulationClock';
+import { byLine, computeWorklineEffectiveness, planWorkforce, worklines } from './workforcePlanner';
+import { evaluateStances, deploymentStances } from './stanceSystem';
+import { settleTags } from './contradictionEngines';
+import { applyDirectives } from './cadreRoster';
+import { deploymentRequests, eventCatalog, periodDemand, type EventCatalog } from './eventDeployment';
+const cfg = balance.finance;
+const sum = (values: number[]) => count(values.reduce((a,b) => a + count(b),0));
+export const currencyBase = (s: Pick<V4State, 'nationalScale'>) => Math.max(100, count(Math.round(s.nationalScale.medianMonthlyIncome)));
+export function createFinance(now = 0): FinanceState {
+  return { restrictedCash:0, obligations:[], usedAuthorizations:[], nextFundingHour:{}, donationAdvance:0, carry:{}, settledThroughHour:count(now), recurringGrants:[] };
+}
+const debt = (f: FinanceState) => sum(f.obligations.map(o => o.amount));
+// 收入向下、支出向上取整至整元，零头结转下期。六小时的小额费用亦会留账。
+function accrue(f: FinanceState, key: string, amountInWage: number, wageBase: number, income = false) {
+  if (!Number.isFinite(amountInWage) || amountInWage < 0) throw new RangeError('账款有误');
+  const raw = amountInWage * wageBase + (f.carry[key] ?? 0);
+  const n = Math.max(0, income ? Math.floor(raw + 1e-9) : Math.ceil(raw - 1e-9));
+  f.carry[key] = raw - n; return count(n);
+}
+export function resolveStepHours(s: V4State, o: V4TurnOrders): number {
+  const requested = o.transitionRequest === 'begin_climax' || o.stance === 'armed_uprising';
+  return requested && s.phase === 1 && s.clock.stage === 'act3a' && readyForUprising(s)
+    ? STAGE_HOURS.act3b : stepHours(s.clock);
+}
+
+function collectionRate(s: V4State) {
+  return cap(.9 - .45 * s.p1.fatigue / 100 - .3 * cap((s.p1.inflationRate ?? 0) / 100) - .25 * (s.lastBudget?.unpaidObligations ? 1 : 0));
+}
+
+// Opening balances govern authorization. Dues collected this period cannot reopen a donation advance.
+export function fundingLimits(s: V4State): Record<EmergencyFundingKind, number> {
+  const f = s.finance, org = s.organization, W = currencyBase(s);
+  const helperCov = 0.55 + 0.45 * cap(s.p1.peripheralCoverage / 60);
+  const limit = (kind: EmergencyFundingKind, capacity = Infinity) => s.clock.elapsedHours < (f.nextFundingHour[kind] ?? 0)
+    ? 0 : Math.max(0, Math.floor(Math.min(cfg.fundingCaps[kind] * W, capacity)));
+  return {
+    armed_expropriation: limit('armed_expropriation'),
+    foreign_covert_aid: limit('foreign_covert_aid'),
+    crisis_donation: limit('crisis_donation', f.donationAdvance > 0 ? 0 : W * cfg.gift * org.helpers * helperCov * collectionRate(s) * 2),
+    wartime_voucher: limit('wartime_voucher', ['act3b','act4'].includes(s.clock.stage)
+      ? Math.floor(totalMembers(org) * cfg.voucherLimit * W) - debt(f) : 0),
+  };
+}
+
+function authorizedFunding(s: V4State, orders: V4TurnOrders, limits: ReturnType<typeof fundingLimits>, errors?: string[]) {
+  const ids = new Set(s.finance.usedAuthorizations), kinds = new Set<EmergencyFundingKind>();
+  const accepted: EmergencyFundingOrder[] = [];
+  const reject = (message: string) => {
+    if (!errors) throw new Error(message);
+    errors.push(message);
+  };
+  const entries = orders.emergencyFunding === undefined ? [] : orders.emergencyFunding;
+  if (!Array.isArray(entries)) reject('筹款清单格式有误');
+  else for (const a of entries) {
+    if (!a || typeof a.id !== 'string' || !a.id.trim() || ids.has(a.id) || typeof a.kind !== 'string' || !Object.hasOwn(limits,a.kind) || kinds.has(a.kind)) {
+      reject('筹款授权无效或重复'); continue;
+    }
+    if (!Number.isSafeInteger(a.amount) || a.amount <= 0 || a.amount > limits[a.kind]) {
+      reject(limits[a.kind] ? '款项超过授权额度或金额无效' : '筹款尚未开放、未到期或已无额度'); continue;
+    }
+    ids.add(a.id); kinds.add(a.kind); accepted.push(a);
+  }
+  return accepted.sort((a,b) => a.kind < b.kind ? -1 : 1);
+}
+
+function fieldAllowanceWages(r: Pick<WorkforceReservation,'members'|'helpers'|'professionalStaff'>, duration: number, price: number) {
+  return (r.members * cfg.memberAllowance + r.helpers * cfg.helperAllowance + r.professionalStaff * cfg.staffAllowance) * (duration / MONTH) * price;
+}
+function materialsWages(r: Pick<WorkforceReservation,'members'|'helpers'|'professionalStaff'>, duration: number, price: number) {
+  return (r.members * cfg.memberMaterials + r.helpers * cfg.helperMaterials + r.professionalStaff * cfg.memberMaterials) * (duration / MONTH) * price;
+}
+function eventMobilizationWages(r: Pick<WorkforceReservation,'members'|'helpers'|'professionalStaff'>, duration: number, price: number) {
+  return (r.members * cfg.eventMemberDaily + r.helpers * cfg.eventHelperDaily + r.professionalStaff * cfg.eventMemberDaily) * (duration / DAY) * price;
+}
+export function responseCost(d: EventResourceDemand, price: number, wageBase = 4600) {
+  return d.fixedCost + Math.ceil(eventMobilizationWages(d, d.durationHours, price) * wageBase);
+}
+function calculate(s: V4State, orders: V4TurnOrders, dt: number, catalog: EventCatalog, errors?: string[]) {
+  const now = s.clock.elapsedHours, end = count(now + dt), months = dt / MONTH, W = currencyBase(s);
+  const f = structuredClone(s.finance), p = s.p1, org = s.organization, g = s.params;
+  if (f.settledThroughHour !== now) throw new Error('本期账目已结转或缺期');
+  const plan = planWorkforce(s,orders,dt,catalog), openingCash = count(s.resources.funds), openingDebt = debt(f);
+  if (count(f.restrictedCash) > openingCash) throw new Error('受限款项超过账面余额');
+  const full = { ...byLine(() => 1), infrastructure:1 }, planned = computeWorklineEffectiveness(s,plan,full);
+  const activity = evaluateStances(s,orders,planned), byId = new Map(plan.reservations.map(r => [r.id,r]));
+  const hardship = cap((p.inflationRate ?? 0) / 100), scarcity = s.phase === 2 ? cap(1 - s.p2.cityMaintenance / 100) : cap(p.economicCrisis / 100);
+  const price = 1 + cfg.pricePressure * hardship + cfg.scarcity * scarcity;
+  const payers = totalMembers(org) - professionals(org);
+  const reach = Math.sqrt(s.nationalScale.adultPopulation / balance.organization.referenceAdults);
+  // 接管后征收半径随人口扩大，超过服务容量后边际回款递减，折算人数始终不超过实有人数。
+  const collectible = (heads: number, reference: number) => {
+    const capacity = reference * reach;
+    return s.phase === 1 || heads <= capacity ? heads : Math.round(capacity * (2 * Math.sqrt(heads / capacity) - 1));
+  };
+  const effectivePayers = collectible(payers, 12000);
+  const effectiveHelpers = collectible(org.helpers, 60000);
+  // 接管后地方直接留用部分捐款与党费重建，账簿只计汇入中央的实收款。
+  const collection = collectionRate(s) * (s.phase === 2 ? cfg.reconstructionCollection : 1), limits = fundingLimits(s);
+  const helperCov = 0.55 + 0.45 * cap(p.peripheralCoverage / 60);
+  const rawDues = accrue(f,'income.dues',months * cfg.dues * effectivePayers * collection,W,true);
+  const rawHelperGifts = accrue(f,'income.gifts',months * cfg.gift * effectiveHelpers * helperCov * collection,W,true);
+  // 危机紧急认捐预支从后续党员党费与群众小额捐款中逐期冲抵。
+  const recoveredDues = Math.min(rawDues, f.donationAdvance); f.donationAdvance -= recoveredDues;
+  const recoveredGifts = Math.min(rawHelperGifts, f.donationAdvance); f.donationAdvance -= recoveredGifts;
+  const legal = byId.get('legal_platform')!;
+  const audience = cap((s.popGroups.white_collar_intelligentsia.support + s.popGroups.self_employed.support + 100) / 200);
+  const activeGrants = (f.recurringGrants ?? []).filter(gr => gr.expiresAtHour === undefined || gr.expiresAtHour > now);
+  const grantUnits = activeGrants.reduce((acc, gr) =>
+    acc + gr.monthlyWageUnits * (Math.min(end, gr.expiresAtHour ?? end) - now) / MONTH, 0);
+  const eventGrants = grantUnits > 0 ? accrue(f, 'income.grants', grantUnits, W, true) : 0;
+  f.recurringGrants = activeGrants.filter(gr => gr.expiresAtHour === undefined || gr.expiresAtHour > end);
+  const income = {
+    dues: rawDues - recoveredDues,
+    helperDonations: rawHelperGifts - recoveredGifts,
+    legalBusiness: 0,
+    emergency: 0,
+    eventGrants,
+    sympathizers: accrue(f,'income.sympathy',months * cfg.sympathizerMax * audience * cap(p.partyUnity / 100) * cap(p.preparedness.political_exposure / 60),W,true),
+  };
+  let issued = 0, fundingHeat = 0, fundingFatigue = 0, fundingTrust = 0, fundingUnity = 0;
+  for (const a of authorizedFunding(s,orders,limits,errors)) {
+    const amount = a.amount;
+    if (a.kind === 'wartime_voucher') {
+      f.obligations.push({ id:'voucher:' + a.id, kind:'voucher', amount, dueAtHour:end + cfg.debtTermDays * DAY }); issued += amount;
+    } else if (a.kind === 'crisis_donation') {
+      f.donationAdvance += amount; fundingFatigue += 6;
+    } else if (a.kind === 'armed_expropriation') {
+      f.restrictedCash += Math.ceil(amount * .45); fundingHeat += 24; fundingTrust += 9;
+    } else { fundingHeat += 10; fundingUnity += 5; }
+    income.emergency += amount; f.usedAuthorizations.push(a.id); f.nextFundingHour[a.kind] = end + cfg.fundingCooldownDays * DAY;
+  }
+  const due: Record<string,number> = {}, paid: Record<string,number> = {}, paidRatio: Record<string,number> = {};
+  const staff = activeProfessionals(org), supported = professionals(org) - staff;
+  // 1. 脱产人员生活费  2. 被捕与潜伏家属补助
+  due.professionalStaff = accrue(f,'staff',months * price * (org.centralActive * cfg.staff + org.local.active * cfg.localStaff),W);
+  due.supportedStaff = accrue(f,'supported',months * price * supported * cfg.supported,W);
+  const reliefCount = count(orders.reliefRecipients ?? 0), reliefHours = Math.min(dt,count(orders.reliefHours ?? dt));
+  if (reliefCount > s.nationalScale.adultPopulation) throw new RangeError('救济登记超出人口');
+  // 罢工强制救济按占空比折算实际停工时长，且外围基数随正式党员规模封顶，避免扩员后局部罢工直接拖垮财政。
+  const strikeDuty = 0.22 * activity.levels.sector_strikes + 0.50 * activity.levels.general_political_strike;
+  const strikeBaseHeads = byId.get('economic_agitation')!.members + byId.get('hub_factory_cells')!.members + Math.min(org.helpers * .02, totalMembers(org) * 1.2);
+  const obligatoryHeads = Math.ceil(strikeDuty * strikeBaseHeads);
+  due.relief = accrue(f,'relief',cfg.reliefDaily * price * Math.max(reliefCount * reliefHours, obligatoryHeads * dt) / DAY,W);
+  const matured = f.obligations.filter(o => o.dueAtHour <= end).sort((a,b) => a.dueAtHour - b.dueAtHour || (a.id < b.id ? -1 : 1));
+  due.debtService = sum(matured.map(o => o.amount));
+  // 3. 秘密据点与通联固定运维（按自然时长持续计费，随监控强度上浮）
+  const activeLineCount = worklines.reduce((n,k) => { const r = byId.get(k)!; return n + (r.members + r.helpers + r.professionalStaff > 0 ? 1 : 0); },0);
+  const survMult = 0.75 + 0.55 * (g.stateSurveillance / 100);
+  due.infrastructure = accrue(f,'fixed',months * price * survMult * (cfg.infraBase + staff * cfg.infraPerStaff + activeLineCount * cfg.infraPerLine + org.branchLeaders * cfg.infraPerBranch),W);
+  // 4. 急件专项处置费（固定器材费 + 短期脱岗食宿误工补助）
+  let emergencyResponses = 0, campaigns = 0;
+  for (const req of deploymentRequests(s,orders,catalog)) {
+    const r = byId.get(req.id)!;
+    const scaled = periodDemand(s, req.demand, dt);
+    due[req.id] = responseCost({ ...r, durationHours:r.hours, fixedCost:scaled.fixedCost },price,W);
+    emergencyResponses += due[req.id];
+  }
+  for (const r of plan.reservations) if (r.id.startsWith('campaign:')) {
+    due[r.id] = accrue(f,r.id,fieldAllowanceWages(r,r.hours,price) + materialsWages(r,r.hours,price),W);
+    campaigns += due[r.id];
+  }
+  // 5. 各工作线：一线出勤食宿路费 + 各线器材印务与物料（合计记入 due[k]，总账只计一次）
+  let fieldAllowance = 0, worklineMaterials = 0;
+  const lineCosts = byLine(k => {
+    const r = byId.get(k)!;
+    if (r.members + r.helpers + r.professionalStaff === 0) return 0;
+    const allow = accrue(f,'allow:' + k,fieldAllowanceWages(r,r.hours,price),W);
+    const survLine = k === 'underground_network' ? (0.85 + 0.45 * g.stateSurveillance / 100) : 1;
+    const mat = accrue(f,'mat:' + k,materialsWages(r,r.hours,price) * cfg.lineWeights[k] * survLine * activity.costFactor,W);
+    fieldAllowance += allow;
+    worklineMaterials += mat;
+    return allow + mat;
+  });
+  Object.assign(due,lineCosts);
+  // 6. 骨干与支部轮训费（脱产专职班与在职支部班分轨核算）
+  const profTrainees = trainees(org, 'professional'), branchTrainees = trainees(org, 'branch');
+  due.training = accrue(f,'training',months * price * (profTrainees * cfg.traineeProf + branchTrainees * cfg.traineeBranch),W);
+  const expenses = {
+    professionalStaff: due.professionalStaff,
+    supportedStaff: due.supportedStaff,
+    fieldAllowance,
+    worklineMaterials,
+    worklines: lineCosts,
+    infrastructure: due.infrastructure,
+    relief: due.relief,
+    emergencyResponses,
+    campaigns,
+    training: due.training,
+    debtService: due.debtService,
+  };
+  // 经营回款期末到账，不能用未开展的业务垫付其自身成本。
+  let available = count(openingCash + sum(Object.values(income)) - f.restrictedCash);
+  let responseCash = 0;
+  for (const [key,amount] of Object.entries(due)) {
+    paid[key] = Math.min(available,count(amount)); available -= paid[key];
+    paidRatio[key] = amount ? paid[key] / amount : 1;
+    // Cash left at the response priority, before campaigns and ordinary worklines.
+    if (key === 'infrastructure' || key.startsWith('event:')) responseCash = available;
+    // 未付款的服务不能把向上取整的差额变成下一期的预付余额。
+    if (paid[key] < amount) {
+      const ledgerKeys = key === 'professionalStaff' ? ['staff'] : key === 'supportedStaff' ? ['supported'] : key === 'infrastructure' ? ['fixed'] : worklines.includes(key as typeof worklines[number]) ? ['allow:' + key, 'mat:' + key] : [key];
+      for (const lk of ledgerKeys) if ((f.carry[lk] ?? 0) < 0) f.carry[lk] *= paidRatio[key];
+    }
+  }
+  const legalScale = (legal.members + .48 * legal.helpers) / cfg.legalScale;
+  const access = cap(1 - (s.cyber?.censorshipWall ?? 0) / 140) * (p.regimeTactic === 'repression' ? .55 : 1);
+  const bannedHours = Math.max(0, Math.min(legal.hours,(s.enemyOps?.publicAccountBanUntilHour ?? 0) - now));
+  const businessFactor = 1 - .5 * bannedHours / legal.hours;
+  income.legalBusiness = accrue(f,'income.legal',businessFactor * cfg.legalMax * -Math.expm1(-legalScale) * access * legal.hours / MONTH * Math.min(paidRatio.legal_platform,paidRatio.infrastructure),W,true);
+  let repayments = paid.debtService;
+  for (const claim of matured) { const payment = Math.min(claim.amount,repayments); claim.amount -= payment; repayments -= payment; }
+  f.obligations = f.obligations.filter(c => c.amount > 0);
+  const arrears = (due.professionalStaff - paid.professionalStaff) + (due.supportedStaff - paid.supportedStaff) + (due.relief - paid.relief);
+  if (arrears) f.obligations.push({ id:'arrears:' + end, amount:arrears, dueAtHour:end, kind:'arrears' });
+  const payableTotal = sum(Object.values(due)), plannedPayment = sum(Object.values(paid)), unpaidObligations = arrears + due.debtService - paid.debtService;
+  const lostServices = payableTotal - plannedPayment - unpaidObligations;
+  const warnings: string[] = [...(errors ?? [])];
+  if (arrears) warnings.push('脱产生活费、家属补助或救济款未能付清，未结欠款已转入下期账簿。');
+  if (lostServices) warnings.push('经费吃紧，部分工作线物料、出勤报销或专项任务无法足额落实。');
+  if (due.debtService > paid.debtService) warnings.push('到期互助承兑凭单或欠账仍未兑付。');
+  if (plan.shortfalls.length) warnings.push('机动人手不足，部分任务只能缺员进行。');
+  const projectedClosingCash = count(available + f.restrictedCash + income.legalBusiness);
+  const periodDays = dt >= DAY ? Math.round(dt / DAY) : 0;
+  const monthlyStipendPerStaff = staff > 0 && months > 0
+    ? Math.round(due.professionalStaff / (staff * months))
+    : Math.round(price * cfg.staff * W);
+  const priceTierLabel = price >= 1.38 ? '危机高物价' : price >= 1.20 ? '物价通胀抬升' : price >= 1.08 ? '物价略涨' : '物价平稳';
+  const upfrontIncome = income.dues + income.helperDonations + income.sympathizers + income.eventGrants + income.emergency;
+  const meta = {
+    periodDays,
+    staffCount: staff,
+    centralCount: org.centralActive,
+    localCount: org.local.active,
+    monthlyStipendPerStaff,
+    profTrainees,
+    branchTrainees,
+    obligatoryReliefHeads: obligatoryHeads,
+    priceTierLabel,
+    upfrontIncome,
+    deferredIncome: income.legalBusiness,
+    activeGrantLabels: activeGrants.map(gr => gr.label),
+  };
+  const preview: BudgetPreview = { openingCash, income, expenses, restrictedCash:f.restrictedCash, payableTotal, plannedPayment, unpaidObligations,
+    projectedClosingCash, warnings, fundingLimits:limits, spendableCash:openingCash - s.finance.restrictedCash,
+    projectedSpendableCash:available + income.legalBusiness, meta, ...(errors?.length ? { previewErrors:errors } : {}) };
+  // Full-period household equivalents. Mandatory strike coverage earns no voluntary bonus.
+  const deliveredReliefHouseholds = Math.max(0, reliefCount * reliefHours / dt - obligatoryHeads) * paidRatio.relief;
+  const pendingTags = (s.finance as FinanceState & { _pendingTagCashLogs?: EventCashLogItem[] })._pendingTagCashLogs ?? [];
+  const bill: BudgetSettlement = { ...preview, deliveredReliefHouseholds, startsAtHour:now, endsAtHour:end, paidRatio,paid,due,openingDebt,newDebt:issued + arrears,closingDebt:debt(f),debtRepaid:paid.debtService,lostServices, eventCashLogs:[], tagCashLogs:[...pendingTags] };
+  delete (f as FinanceState & { _pendingTagCashLogs?: EventCashLogItem[] })._pendingTagCashLogs;
+  f.settledThroughHour = end;
+  return { preview,bill,finance:f,plan,price,responseCash,fundingHeat,fundingFatigue,fundingTrust,fundingUnity };
+}
+
+export function preparePeriod(s:V4State,o:V4TurnOrders){
+  const beforeTagsCash = s.resources.funds;
+  const due=settleTags(s);
+  const tagDelta = s.resources.funds - beforeTagsCash;
+  if (tagDelta !== 0) {
+    const ext = s.finance as FinanceState & { _pendingTagCashLogs?: EventCashLogItem[] };
+    ext._pendingTagCashLogs = [...(ext._pendingTagCashLogs ?? []), { title: '经费遭追缴冻结（期初生效）', choiceLabel: '延迟追缴', amount: tagDelta, source: 'tag' }];
+  }
+  applyDirectives(s,o);
+  const audit=o.allocations?.intel_audit_discipline??s.standingOrders?.allocations.intel_audit_discipline;
+  const org=s.organization;
+  if(s.clock.stage!=='act3b' && audit && audit.members+audit.helpers>0 && !s.lastBudget?.unpaidObligations){
+    const members = totalMembers(org);
+    const professionalTarget = Math.min(Math.max(3, Math.ceil(members / 150)), Math.ceil(activeProfessionals(org) * .4),
+      Math.max(0, Math.ceil(members / 35) + 9 - activeProfessionals(org)));
+    enrollTraining(s, 'professional', Math.max(0, professionalTarget - trainees(org, 'professional')));
+    const replacements = trainees(org, 'professional');
+    // 备足下一批新党员的支部席位，同时补回转入脱产班的书记。
+    const horizon = s.clock.stage === 'act1' ? 1.8 : 1.4;
+    const uncovered = Math.ceil((org.veterans + newcomers(org)) * horizon / balance.organization.membersPerCell) - org.branchLeaders;
+    const branchTarget = Math.min(Math.max(0, uncovered + replacements), Math.ceil(org.branchLeaders * .85));
+    enrollTraining(s, 'branch', Math.max(0, branchTarget - trainees(org, 'branch')));
+  }
+  return due;
+}
+export function normalizeFundingOrders(s: V4State, orders: V4TurnOrders): V4TurnOrders {
+  const kind = orders.riskyFundraising;
+  if (orders.emergencyFunding !== undefined || (kind !== 'armed_expropriation' && kind !== 'foreign_covert_aid')) return orders;
+  const amount = Math.floor(fundingLimits(s)[kind] / 2);
+  return amount ? { ...orders, emergencyFunding:[{ id:`legacy:${kind}:${s.clock.elapsedHours}`, kind, amount }] } : orders;
+}
+
+export function previewPeriod(state: V4State, orders: V4TurnOrders = {}, dt = resolveStepHours(state,orders), catalog: EventCatalog = eventCatalog) {
+  const draft = structuredClone(state), errors: string[] = [];
+  const safe = normalizeFundingOrders(draft,orders);
+  if (draft.clock.stage === 'act3a' && safe.climaxOrders?.length && resolveStepHours(draft,safe) === STAGE_HOURS.act3b) beginClimax(draft,true);
+  preparePeriod(draft,safe);
+  const result = calculate(draft,safe,dt,catalog,errors);
+  const activity = commitBudget(draft,safe,dt,result);
+  return { preview:result.preview, bill:result.bill, plan:result.plan, ...activity, draft, price:result.price, responseCash:result.responseCash };
+}
+export function computeBudgetPreview(state:V4State,orders:V4TurnOrders={},dt=resolveStepHours(state,orders),catalog:EventCatalog=eventCatalog):BudgetPreview {
+  return previewPeriod(state,orders,dt,catalog).preview;
+}
+export function settleBudget(s: V4State, orders: V4TurnOrders = {}, dt = resolveStepHours(s,orders), catalog: EventCatalog = eventCatalog): BudgetSettlement {
+  const result = calculate(s,orders,dt,catalog);
+  commitBudget(s,orders,dt,result);
+  return structuredClone(result.bill);
+}
+function commitBudget(s: V4State, orders: V4TurnOrders, dt: number, result: ReturnType<typeof calculate>) {
+  const { bill,preview,finance,plan,fundingHeat,fundingFatigue,fundingTrust,fundingUnity } = result;
+  const openingRestricted = s.finance.restrictedCash;
+  s.finance = finance; s.lastBudget = bill; s.workforcePlan = plan; s.standingOrders = structuredClone(plan.standing);
+  s.resources.funds = bill.projectedClosingCash;
+  const p = s.p1, m = dt / MONTH, W = currencyBase(s);
+  p.policeStingMeter = score(p.policeStingMeter + fundingHeat);
+  const staffGap = Math.max(1 - bill.paidRatio.professionalStaff, 1 - (bill.paidRatio.supportedStaff ?? 1));
+  p.partyUnity = score(p.partyUnity - fundingUnity - 6 * m * staffGap);
+  p.partyPurity = score(p.partyPurity - fundingTrust);
+  p.fatigue = score(p.fatigue + fundingFatigue + 10 * m * (1 - bill.paidRatio.relief));
+  p.undergroundResilience = score(p.undergroundResilience - 6 * m * (1 - bill.paidRatio.infrastructure));
+  p.legalBaggage = score(p.legalBaggage + bill.income.legalBusiness / (W * 3));
+  const activity = fundedActivity(s,orders);
+  // Only previously frozen balances can clear at period end. No new income is created.
+  const review = cap(activity.work.intel_audit_discipline), backup = cap(activity.work.underground_network);
+  if (openingRestricted > 0 && p.policeStingMeter < 65 && review > 0 && backup > 0) {
+    // 按未解冻余额衰减，分币尾差随余额结转，避免每个六小时班次都向上解冻一元。
+    const retention = decayForHours(1 - (.08 + .09 * (review + backup)), dt);
+    const frozen = (openingRestricted + (finance.carry.frozen ?? 0)) * retention;
+    const remaining = Math.round(frozen);
+    finance.carry.frozen = remaining ? frozen - remaining : 0;
+    finance.restrictedCash -= openingRestricted - remaining;
+    preview.restrictedCash = bill.restrictedCash = finance.restrictedCash;
+    preview.projectedSpendableCash = bill.projectedSpendableCash = bill.projectedClosingCash - finance.restrictedCash;
+  }
+  return activity;
+}
+
+// 结算后供各条工作线共同使用，协调损耗只施加一次。
+export function fundedActivity(s: V4State, orders: V4TurnOrders) {
+  const plan = s.workforcePlan, bill = s.lastBudget;
+  if (!plan || !bill || plan.startsAtHour !== s.clock.elapsedHours || bill.startsAtHour !== plan.startsAtHour || bill.endsAtHour !== plan.startsAtHour + plan.hours) throw new Error('当期排班或付款账缺失');
+  const effective = computeWorklineEffectiveness(s,plan,bill.paidRatio);
+  const stances = evaluateStances(s,orders,effective);
+  const work = byLine(k => effective[k] * stances.coordination);
+  return { work,stances,effective,stancePlan:deploymentStances(s,orders,effective) };
+}
