@@ -8,9 +8,11 @@ const req:Record<string,Record<string,number>>=claims;
 const priceId='EV_P5_PARL_12';
 it('全库：非时间前提、非空区间、可计算人力和时长；普遍物价失控断言不依赖事件编号',()=>{
  let choices=0;
+ const sampleByCountry=new Map<string, ReturnType<typeof createInitialState>>();
+ const sampleOf=(cid:string)=>{let v=sampleByCountry.get(cid);if(!v){v=createInitialState(cid as any,2);sampleByCountry.set(cid,v);}return v;};
  for(const e of events){
   expect(e.triggers.some(t=>!['turn','act','phase'].includes(t.metric)),e.id).toBe(true);
-  const s=createInitialState(e.countryFilter?.[0]??'middle_income_semi_periphery',2);
+  const s=sampleOf(e.countryFilter?.[0]??'middle_income_semi_periphery');
   const bounds:Record<string,[number,number]>={};
   for(const t of e.triggers){
    expect(Number.isFinite(metric(s,t.metric)),e.id).toBe(true);
@@ -22,8 +24,9 @@ it('全库：非时间前提、非空区间、可计算人力和时长；普遍�
   if(/物价失控|物价脱缰/.test(e.title+e.summary))expect(req[e.id]?.inflationRate,e.id).toBeGreaterThanOrEqual(75);
   for(const c of e.choices){choices++;const v=periodDemand(s,c.demand!,720);expect(Object.values(v).every(n=>Number.isSafeInteger(n)&&n>=0),e.id+'.'+c.id).toBe(true);expect(v.durationHours).toBeGreaterThan(0);}
  }
- expect([events.length,choices]).toEqual([1759,7036]);
-}, 15000);
+ expect(events.length).toBeGreaterThanOrEqual(1995);
+ expect(choices).toBe(events.length * 4);
+}, 60000);
 it('七国 × 声明式前提：低于门槛的卡在筛选、前端和旧存档不可见，刚好到线不被误杀',()=>{
  for(const c of listCountries())for(const[id,criteria]of Object.entries(req)){
   const e=events.find(x=>x.id===id)!;

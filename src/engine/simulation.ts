@@ -1,29 +1,31 @@
 import countries from '../../data/countries/countries.json';
 import balance from '../../data/balance/v4_balance.json';
 import type {
-  CausalRecord, ChronicleEntry, ClimaxOrder, CountryArchetypeId, CountryTemplate,
+  ChronicleEntry, ClimaxOrder, CountryArchetypeId, CountryTemplate,
   PopGroupState, SimulationStage, SimulationState, StancePlan, StruggleStance, TurnOrders, V4State, V4TurnOrders, WorklineId,
 } from '../../data/schema/data_contract';
 import { aggregate, groupIds, ideologies, normalize } from './classMatrix';
 import {currentClaimsHold} from './worldPremises';
-import { drawEvents, eventAllowed, eventById } from './contradictionEngines';
+import { drawEvents, eventAllowed, eventById, rememberEventMilestones } from './contradictionEngines';
 import { resolveEvents } from './eventResolver';
 import { advanceEnemy, diplomacy, factions, enemyState } from './enemyAI';
 import { advanceEconomy, clamp, initializeMacro } from './politicalEconomy';
+import {advanceDemographics,ensureDemographics,assertCensus} from './demographics';
+import {livingFeedback} from './classMatrix';
 import { advanceRegions, createRegions, openSupply, REGION_ROLE_LABELS } from './regionalNodes';
-import { advanceCadres, createRoster, getWorklineTeamIds, syncCadres } from './cadreRoster';
+import { advanceCadres, backfillLegacyCadreLeans, createRoster, getWorklineTeamIds, syncCadres } from './cadreRoster';
 import { advanceInternational, createInternational } from './internationalSystem';
 import { EDITORIAL_META, publishTurnEditorial } from './propagandaDesk';
 import { advanceCyber, createCyber, CYBER_OP_META } from './cyberSurveillance';
-import { createLifelines, LIFELINE_META, lifelineIds, projectLifelines } from './modernSupplyChain';
-import { dispatchText } from './metadata';
+import { createLifelines, LIFELINE_META, lifelineIds, projectLifelines, lifelineMeta } from './modernSupplyChain';
+import { dispatchText, PHASE2_WORKLINE_IDS } from './metadata';
 import { advanceParty, derive, lines } from './partySystem';
-import { consolidate, currentAct, debrief, determineEnding, uprisingChecks } from './phaseAndEndings';
+import { consolidate, currentAct, debrief, determineEnding, evaluateEnding, uprisingChecks } from './phaseAndEndings';
 import { publishReports, turnSummary } from './translator';
 import { advanceClock, count, createClock, MONTH, QUARTER, STAGE_HOURS, stepHours } from './simulationClock';
 import { advanceOrganization, nationalOrgReadiness, syncOrganization } from './organizationGrowth';
-import { availableWorkforce, byLine, fieldLines, inheritStandingOrders } from './workforcePlanner';
-import { createFinance, fundedActivity, normalizeFundingOrders, preparePeriod, resolveStepHours, settleBudget } from './operatingBudget';
+import { availableWorkforce, fieldLines, inheritStandingOrders } from './workforcePlanner';
+import { createFinance, fundedActivity, normalizeFundingOrders, preparePeriod, resolveStepHours, settleBudget, initializeConsolidationRegisters } from './operatingBudget';
 import { advanceFactions, createParliament } from './factionDynamics';
 import { advanceStrategicNetwork, createStrategicNetwork } from './strategicNetwork';
 import { advanceClimax, beginClimax, domains, domainScore, stageIndicators } from './climaxStateMachine';
@@ -55,7 +57,15 @@ function addCausal(s: V4State, category: string, summary: string, causeIds: stri
     seq++;
     id = `c-${s.turn}-${s.clock.elapsedHours}-${seq}`;
   }
-  list.push({ id, occurredAtHour: s.clock.elapsedHours, category, causeIds, consequenceIds, summary: dispatchText(summary) });
+  const linkedCauses = [...causeIds];
+  if (!linkedCauses.length && list.length) {
+    const prev = [...list].reverse().find(r => r.category === category || r.occurredAtHour === s.clock.elapsedHours);
+    if (prev) {
+      linkedCauses.push(prev.id);
+      if (!prev.consequenceIds.includes(id)) prev.consequenceIds.push(id);
+    }
+  }
+  list.push({ id, occurredAtHour: s.clock.elapsedHours, category, causeIds: linkedCauses, consequenceIds, summary: dispatchText(summary) });
   if (list.length > 160) list.splice(0, list.length - 160);
   s.causalHistory = list;
   return id;
@@ -66,7 +76,6 @@ function upgradeLegacyFields(s: SimulationState) {
   s.international ??= createInternational(s);
   s.storyFlags ??= {};
   s.editorialHistory ??= [];
-  s.priorityRegionId ??= null;
   if (!s.regions) {
     s.regions = createRegions(s);
     if (s.turn > 1) for (const r of s.regions) {
@@ -86,9 +95,7 @@ function upgradeLegacyFields(s: SimulationState) {
     syncCadres(s);
   }
   s.cyber ??= createCyber(s);
-  s.lastCyberOp ??= 'passive_opsec';
   s.lifelines ??= createLifelines(s);
-  s.priorityLifelineId ??= null;
   s.chronicle ??= [];
   s.randomStreams ??= createRandomStreams(s.rngState);
 }
@@ -161,6 +168,8 @@ function migrateLegacyToV4(s: SimulationState): V4State {
     causalHistory: [],
   };
   syncOrganization(v4);
+  ensureDemographics(v4);
+  initializePhase2(v4);
   assertAllInvariants(v4);
   return v4;
 }
@@ -208,6 +217,7 @@ export function createInitialState(countryId: CountryArchetypeId, seed = 1972): 
   const state = createCheckedV4State(base, c);
   projectLifelines(state);
   state.initialIndicators = stageIndicators(state);
+  ensureDemographics(state);
   drawEvents(state);
   publishReports(state, [], c.briefing);
   assertAllInvariants(state);
@@ -225,46 +235,28 @@ function defaultClimaxOrders(state: V4State): ClimaxOrder[] {
   });
 }
 
-export function createDefaultOrders(state: SimulationState): TurnOrders {
+import { distributeLines, bridgePhase2StandingOrders, phase2GovernanceEffort } from './stanceSystem';
+export function createDefaultOrders(state: SimulationState,autoDistribute=false): TurnOrders {
   const v4 = state.schemaVersion === 4 ? (state as V4State) : migrateLegacyToV4(state);
   let standing = v4.standingOrders ? inheritStandingOrders(v4) : null;
   const hasAnyAlloc = standing && lines.some(k => {
     const a = standing!.allocations[k];
     return a.members > 0 || a.helpers > 0 || a.cadreAssigned || (a.localStaff ?? 0) > 0;
   });
-  const needsPhase2Rebalance = v4.phase === 2 && standing && (() => {
-    const a1 = standing.allocations.city_supply_defense;
-    const a2 = standing.allocations.specialist_oversight;
-    return a1.members === 0 && a1.helpers === 0 && !a1.cadreAssigned && a2.members === 0 && a2.helpers === 0 && !a2.cadreAssigned;
-  })();
-  if (!standing || !hasAnyAlloc || needsPhase2Rebalance) {
+  if (standing && v4.phase === 2) standing = bridgePhase2StandingOrders(standing);
+  if (autoDistribute || !standing || !hasAnyAlloc) {
     const avail = availableWorkforce(v4);
     const priority: WorklineId[] = v4.phase === 1
-      ? ['political_exposure', 'underground_network', 'peripheral_mutual_aid', 'hub_factory_cells', 'intel_audit_discipline']
-      : ['city_supply_defense', 'specialist_oversight', 'intel_audit_discipline', 'rural_outreach', 'hub_factory_cells'];
-    // 默认将 58% 投入常设工作线，自然留出 42% 机动兵力给当期急件，不设隐藏封顶以免后续手动加人被静默吞掉。
-    const usableMembers = Math.floor(avail.members * 0.58);
-    const usableHelpers = Math.floor(avail.helpers * 0.58);
-    const allocations = byLine(() => ({ cadreAssigned: false, members: 0, helpers: 0, localStaff: 0 }));
+      ? ['political_exposure', 'underground_network', 'peripheral_mutual_aid', 'hub_factory_cells', 'intel_audit_discipline','economic_agitation','rural_outreach','legal_platform','military_infiltration','interparty_diplomacy']
+      : [...PHASE2_WORKLINE_IDS];
     const activeCentral = v4.cadreRoster.filter(c => c.status === 'active').length;
     // 地方专职骨干 >= 3 人时保留 1 人机动应对急件，避免首期批件即刻超编。
     const usableLocal = v4.organization.local.active >= 3 ? v4.organization.local.active - 1 : v4.organization.local.active;
-    const perLocal = Math.floor(usableLocal / priority.length);
-    let remLocal = usableLocal - perLocal * priority.length;
-    priority.forEach((id, i) => {
-      const shareM = Math.floor(usableMembers / priority.length);
-      const shareH = Math.floor(usableHelpers / priority.length);
-      allocations[id] = {
-        cadreAssigned: i < activeCentral,
-        members: shareM + Number(i < usableMembers % priority.length),
-        helpers: shareH + Number(i < usableHelpers % priority.length),
-        localStaff: perLocal + (remLocal-- > 0 ? 1 : 0),
-      };
-    });
+    // 开局草案保留急件机动池。一键排满时仍由急件优先锁人。
+    const ratio=!autoDistribute&&v4.turn===1?.58:.9;
+    const allocations=distributeLines(priority,Math.floor(avail.members*ratio),Math.floor(avail.helpers*ratio),usableLocal,activeCentral);
     standing = inheritStandingOrders(v4, { allocations, reserveMembers: 0, reserveHelpers: 0 });
   }
-  const defaultCyberOp = v4.lastCyberOp && (v4.phase === 2 || CYBER_OP_META[v4.lastCyberOp]?.phase === 1)
-    ? v4.lastCyberOp : 'passive_opsec';
   const eventResponses: Record<string, { choiceIds: string[]; priority: number; declined?: boolean }> = {};
   return {
     allocations: structuredClone(standing.allocations),
@@ -274,7 +266,6 @@ export function createDefaultOrders(state: SimulationState): TurnOrders {
     cadreTeamAssignments: structuredClone(standing.cadreTeamAssignments ?? {}),
     reserveMembers: standing.reserveMembers,
     reserveHelpers: standing.reserveHelpers,
-    primaryFundraising: 'mass_dues',
     riskyFundraising: null,
     stance: v4.lastStance === 'armed_uprising' ? 'clandestine_buildup' : v4.lastStance,
     emergencyFunding: [],
@@ -287,9 +278,6 @@ export function createDefaultOrders(state: SimulationState): TurnOrders {
     transitionRequest: 'none',
     climaxOrders: defaultClimaxOrders(v4),
     reliefRecipients: 0,
-    cyberOp: defaultCyberOp,
-    priorityLifelineId: v4.priorityLifelineId ?? null,
-    priorityRegionId: v4.priorityRegionId ?? null,
   };
 }
 
@@ -316,7 +304,50 @@ function summarizePrimaryStance(plan: StancePlan, fallback: StruggleStance): Str
   return fallback === 'armed_uprising' ? 'clandestine_buildup' : fallback;
 }
 
+import {initializeSovereignty} from './cyberSurveillance';
+import {emptyPolicies,maturePolicies,validatePolicies} from './policyModifiers';
+function initializePhase2(s:V4State) {
+  if(s.phase!==2)return;
+  ensureDemographics(s);
+  initializeConsolidationRegisters(s);
+  initializeSovereignty(s);
+  s.policies??=emptyPolicies();
+  if(s.standingOrders)s.standingOrders=bridgePhase2StandingOrders(s.standingOrders);
+  for(const c of s.cadreRoster){
+    if(c.assignedWorkline==='legal_platform')c.assignedWorkline='political_exposure';
+    else if(c.assignedWorkline==='military_infiltration')c.assignedWorkline='underground_network';
+  }
+}
+type DecisionContext = {
+  start: V4State['clock']; left: number; first: boolean;
+  due: string[]; logs: V4State['recentResolvedLogs'];
+  bills: NonNullable<V4State['decisionMonthlyBudgets']>;
+};
+export function continuationOrders(orders: V4TurnOrders): V4TurnOrders {
+  // One-shot instructions apply once. Standing allocations continue as monthly rotations.
+  return { ...orders, eventChoices:{}, eventResponses:{}, emergencyFunding:[], riskyFundraising:null,
+    campaignOrders:[], cadreDirectives:[], reliefRecipients:0, purgeAction:'none',
+    transitionRequest:'none', climaxOrders:[], editorialTopic:undefined };
+}
 export function stepTurn(state: SimulationState, orders: V4TurnOrders): V4State {
+  const migrated = state.schemaVersion===4?structuredClone(state as V4State):migrateLegacyToV4(structuredClone(state));
+  if(migrated.ending)return migrated;
+  initializePhase2(migrated);
+  if(migrated.phase!==2)return stepTurnSlice(migrated,orders);
+  const total=stepHours(migrated.clock);
+  migrated.decisionMonthlyBudgets=undefined;
+  const context:DecisionContext={start:structuredClone(migrated.clock),left:total,first:true,due:[],logs:[],bills:[]};
+  let result=migrated;
+  while(context.left>0&&!result.ending){
+    const dt=Math.min(MONTH,context.left,stepHours(result.clock));
+    const monthly = context.first ? orders : continuationOrders(orders);
+    result=stepTurnSlice(result,monthly,dt,context);
+    context.first=false;
+  }
+  return result;
+}
+
+function stepTurnSlice(state: SimulationState, orders: V4TurnOrders, duration?:number, decision?:DecisionContext): V4State {
   const migrated = state.schemaVersion === 4 ? structuredClone(state as V4State) : migrateLegacyToV4(structuredClone(state));
   if (migrated.ending) return migrated;
 
@@ -324,35 +355,37 @@ export function stepTurn(state: SimulationState, orders: V4TurnOrders): V4State 
   enemyState(s);
   const prior=state.schemaVersion===4?state as V4State:structuredClone(migrated);
   const prevClock = structuredClone(s.clock);
-  const prevAct = s.act, prevPhase = s.phase, prevStage = s.clock.stage;
+  const prevAct = s.act, prevPhase = s.phase;
 
-  const existing = determineEnding(s);
-  if (existing) {
-    s.ending = debrief(s, existing);
+  const existingEval = evaluateEnding(s);
+  if (existingEval) {
+    s.ending = debrief(s, existingEval.endingId, existingEval.matchedPredicates);
     archiveSuperseded(s, true);
     return s;
   }
 
-  const normalizedOrders = normalizeFundingOrders(s,structuredClone(orders));
+  let normalizedOrders = normalizeFundingOrders(s,structuredClone(orders));
+  if(s.phase===2){
+    normalizedOrders={...normalizedOrders,cadreDirectives:normalizedOrders.cadreDirectives?.filter(d=>d.action!=='expel_cadre')};
+  }
   const wantClimax = s.phase === 1 && (normalizedOrders.transitionRequest === 'begin_climax' || normalizedOrders.stance === 'armed_uprising');
-  const dt = resolveStepHours(s,normalizedOrders);
+  const dt = duration ?? resolveStepHours(s,normalizedOrders);
   const entering = s.clock.stage === 'act3a' && dt === STAGE_HOURS.act3b;
   const enterClimaxAfterPrelude = entering && !normalizedOrders.climaxOrders?.length;
   if (entering && !enterClimaxAfterPrelude) {
     beginClimax(s, true);
-    addCausal(s, 'climax', '客观窗口与全国组织规模均已具备，中央下达交接令转入第三幕B。');
+    archiveSuperseded(s);
+    addCausal(s, 'climax', '历史剧情进入第三幕B起义之夜。');
   }
 
 
   // 1. 期初准备：到期延迟标签、干部指令、行动单校验、干训班自动在编
-  const due = preparePeriod(s, normalizedOrders);
+  const due = preparePeriod(s, normalizedOrders,dt);
   s.lastFundraising = normalizedOrders.emergencyFunding?.[0]?.kind === 'armed_expropriation'
     ? 'armed_expropriation'
     : normalizedOrders.emergencyFunding?.[0]?.kind === 'foreign_covert_aid'
       ? 'foreign_covert_aid'
       : 'mass_dues';
-  if (normalizedOrders.priorityRegionId !== undefined) s.priorityRegionId = normalizedOrders.priorityRegionId;
-  if (normalizedOrders.priorityLifelineId !== undefined) s.priorityLifelineId = normalizedOrders.priorityLifelineId;
 
   // 2. 自动收支预算与人手排班结算（不消费随机流）
   const bill = settleBudget(s, normalizedOrders, dt);
@@ -362,16 +395,20 @@ export function stepTurn(state: SimulationState, orders: V4TurnOrders): V4State 
 
   // 3. 计算受实付比例与协调损耗共同约束的各线实效
   const { work, stances, stancePlan } = fundedActivity(s, normalizedOrders);
-  s.lastStance = summarizePrimaryStance(stancePlan, 'clandestine_buildup');
+  if(s.phase===2){
+    const governance=phase2GovernanceEffort(work);
+    s.lastStance=(Object.keys(governance) as Array<keyof typeof governance>).sort((a,b)=>governance[b]-governance[a])[0];
+  }else s.lastStance = summarizePrimaryStance(stancePlan, 'clandestine_buildup');
 
   // 4. 数字暗战能力推进（无独立随机抽样）
+  maturePolicies(s,work,dt);
   advanceCyber(s, work, dt);
 
   // 5. 辩证党报发行（切换阶段时自动回退到当前报头推荐议题）
 
   // 后续 derive 会重算风险，先保存刊发前的基线，保留报刊和急件各自的影响。
   const before = { riot: s.p1.undisciplinedRiotRisk, leak: s.p1.leakBetrayalRisk };
-  publishTurnEditorial(s, normalizedOrders, work);
+  if(!decision||decision.first)publishTurnEditorial(s, normalizedOrders, work);
 
   // 6. 急件多选实兵处置（原子批处理提交）
   s = resolveEvents(s, normalizedOrders, work);
@@ -401,7 +438,7 @@ export function stepTurn(state: SimulationState, orders: V4TurnOrders): V4State 
   advanceInternational(s, dt);
   advanceEconomy(s, work, strikePressure, dt);
   const relief = advanceParty(s, normalizedOrders, work, stances, dt);
-  diplomacy(s, normalizedOrders, work, dt, prior.p1.factionRelations);
+  if(s.phase===1)diplomacy(s, normalizedOrders, work, dt, prior.p1.factionRelations);
   advanceFactions(s, work, dt);
   if (s.parliament.notices.length > prevNoticeCount) {
     for (const notice of s.parliament.notices.slice(prevNoticeCount)) {
@@ -425,6 +462,8 @@ export function stepTurn(state: SimulationState, orders: V4TurnOrders): V4State 
   }
   advanceStrategicNetwork(s, normalizedOrders, work, dt);
   advanceRegions(s, dt, work);
+  advanceDemographics(s,dt,work);
+  livingFeedback(s,dt);
   projectLifelines(s);
   advanceCadres(s, normalizedOrders, stances, dt, work.intel_audit_discipline);
 
@@ -446,13 +485,13 @@ export function stepTurn(state: SimulationState, orders: V4TurnOrders): V4State 
   if (s.clock.stage === 'act3b') {
     const outcome = advanceClimax(s, normalizedOrders.climaxOrders ?? [], work);
     const roundNum = s.climax?.round ?? 0;
-    addCausal(s, 'climax', `交接之夜第 ${roundNum} 轮结算完成（状态：${outcome === 'transferred' ? '完成移交' : outcome === 'failed' ? '交接失败' : '继续攻坚'}）。`);
+    addCausal(s, 'climax', `起义之夜第 ${roundNum} 轮结算完成（状态：${outcome === 'transferred' ? '政权转入巩固' : outcome === 'failed' ? '起义未竟' : '尚未结案'}）。`);
     if (outcome === 'transferred') {
       for (const r of s.regions ?? []) {
         const nodes = s.strategicNetwork.nodes.filter(n => n.regionId === r.role);
         r.supplyHealth = clamp(100 - nodes.reduce((a, x) => a + x.disruption, 0) / Math.max(1, nodes.length));
       }
-      recordChronicle(s, 'uprising', `历经 ${roundNum} 轮昼夜交接，关键职能顺利移交，转入新政权保供巩固期。`);
+      recordChronicle(s, 'uprising', `起义之夜历经 ${roundNum} 轮，历史剧情转入新政权巩固期。`);
     }
     ending = ending ?? determineEnding(s);
   } else if (s.phase === 2) {
@@ -471,7 +510,7 @@ export function stepTurn(state: SimulationState, orders: V4TurnOrders): V4State 
         s.p1.fatigue = clamp(s.p1.fatigue + 14);
         s.p1.spontaneity = clamp(s.p1.spontaneity - 16);
         due.push('仓促发动遇阻，戒严时钟剧增且基层受挫');
-        addCausal(s, 'uprising', '交接准备尚差一环便提前行动，动员受挫并惊动军警。');
+        addCausal(s, 'uprising', '起义准备尚差一环便提前行动，动员受挫并惊动军警。');
       }
     }
     const nextAct = currentAct(s);
@@ -481,10 +520,10 @@ export function stepTurn(state: SimulationState, orders: V4TurnOrders): V4State 
     if (!ending && enterClimaxAfterPrelude) {
       if (s.clock.stage === 'act3a' && nationalOrgReadiness(s).ready) {
         beginClimax(s, true);
-        recordChronicle(s, 'uprising', '全国危机窗口与组织条件成熟，全党进入第三幕B交接之夜（每 6 小时一轮）。');
-        addCausal(s, 'climax', '完成六小时动员复核，正式开启第三幕B交接之夜。');
+        recordChronicle(s, 'uprising', '全国危机窗口与组织条件成熟，全党进入第三幕B起义之夜（每 6 小时一轮）。');
+        addCausal(s, 'climax', '完成六小时动员复核，正式开启第三幕B起义之夜。');
       } else {
-        due.push('最后六小时动员复核出现缺口，交接令暂缓签发');
+        due.push('最后一轮复核出现缺口，起义章节尚未开启');
       }
     }
     ending = ending ?? determineEnding(s);
@@ -495,11 +534,12 @@ export function stepTurn(state: SimulationState, orders: V4TurnOrders): V4State 
     addCausal(s, 'stage', s.act===3?'全国局势进入决断前夜。':s.act===2?'各地改按月汇报危机进展。':'各地恢复按季汇报。');
   }
   if (s.phase === 2 && prevPhase === 1) {
-    addCausal(s, 'stage', '权力移交完成，进入按月推进的二十四个月巩固建设期。');
+    initializePhase2(s);
+    addCausal(s, 'stage', '起义章节结束，进入二十四个月巩固建设期；前六个月逐月，后十八个月逐季。');
   }
   if (s.phase === 2 && s.lifelines) {
     const strained = (['power_cloud', 'payment_clearing', 'port_coldchain', 'medical_food'] as const).find(id => s.lifelines![id].stability < 40);
-    if (strained) recordChronicle(s, 'consolidation', `${LIFELINE_META[strained].name}供应承压，旧势力反制正在检验城市保供防线。`);
+    if (strained) recordChronicle(s, 'consolidation', `${lifelineMeta(s,strained).name}服务兑现不足，具体原因及修复进度待复核。`);
   }
 
   const progress:string[]=[];
@@ -517,6 +557,26 @@ export function stepTurn(state: SimulationState, orders: V4TurnOrders): V4State 
   }
   if(progress.length)due.push(progress.join('；'));
   for(const a of s.enemyOps.recentActions)if(a.atHour>prevClock.elapsedHours&&a.atHour<=s.clock.elapsedHours)addCausal(s,'security',a.title+' · '+a.detail);
+  // Natural month checkpoints are real settlements, not additional visible decisions.
+  // Capture the calendar milestone before resetting the visible decision counter.
+  rememberEventMilestones(s);
+  if(decision){
+    if(s.lastBudget)decision.bills.push(structuredClone(s.lastBudget));
+    decision.due.push(...due);decision.logs.push(...s.recentResolvedLogs);
+    decision.left-=dt;
+    archiveSuperseded(s,!!ending);
+    if(!ending&&decision.left>0){
+      assertAllInvariants(s,prevClock);
+      s.clock.decisionIndex=decision.start.decisionIndex;
+      return s;
+    }
+    s.decisionMonthlyBudgets=decision.bills;
+    s.recentResolvedLogs=[...decision.logs];
+    due.splice(0,due.length,...decision.due);
+    s.clock.lastStepHours=s.clock.elapsedHours-decision.start.elapsedHours;
+  }else if(s.phase===2){
+    s.decisionMonthlyBudgets=s.lastBudget?[structuredClone(s.lastBudget)]:[];
+  }
   const resolvedTurn = s.turn;
   s.lastTurnSummary=turnSummary(prior,s,work,progress);
   snapshot(s, due);
@@ -529,7 +589,7 @@ export function stepTurn(state: SimulationState, orders: V4TurnOrders): V4State 
     drawEvents(s);
   }
   publishReports(s, due, undefined, resolvedTurn);
-  assertAllInvariants(s, prevClock);
+  assertAllInvariants(s, decision?.start ?? prevClock);
   return s;
 }
 
@@ -578,7 +638,7 @@ export function deserializeState(raw: string): V4State {
     }
     syncCadres(v4);
     // 兼容旧版交接后仍挂着前一幕来件的存档。
-    if(v4.phase===2 || v4.ending) archiveSuperseded(v4, !!v4.ending);
+    if(v4.phase===2 || v4.clock.stage==='act3b' || v4.ending) archiveSuperseded(v4, !!v4.ending);
     else if(v4.eventInstances.some(x=>!currentClaimsHold(v4,x.eventId))) {
       const indexed=v4.eventInstances.map(x=>x.eventId);
       if(!Array.isArray(v4.activeEventIds)||indexed.length!==v4.activeEventIds.length||indexed.some(id=>!v4.activeEventIds.includes(id)))throw new Error('急件目录不一致');
@@ -586,6 +646,42 @@ export function deserializeState(raw: string): V4State {
     }
     if (!between(v4.p1.wageShare, 0.2, 0.85) || !between(v4.p1.employmentRate, 0.4, 0.98) || !between(v4.p1.capitalOutputRatio, 1.5, 6)) {
       throw new Error('存档宏观读数越界');
+    }
+    const reg = v4.organization.serviceRegister;
+    if (reg) {
+      if (!isCount(reg.members) || !isCount(reg.newcomers) || !isCount(reg.helpers) || reg.newcomers > reg.members) {
+        throw new Error('存档轮班名册越界');
+      }
+      if (reg.lastSyncedHour !== undefined && (!isCount(reg.lastSyncedHour) || reg.lastSyncedHour > v4.clock.elapsedHours)) {
+        throw new Error('存档轮班同步时点越界');
+      }
+      if (reg.verificationBacklog !== undefined && !isCount(reg.verificationBacklog)) {
+        throw new Error('存档核验积压无效');
+      }
+    }
+    for (const f of Object.values(v4.parliament.factions ?? {})) {
+      if (f.attitudeTowardUs !== undefined && !between(f.attitudeTowardUs, -100, 100)) {
+        throw new Error('存档派别态度越界');
+      }
+    }
+    if (v4.cyber) {
+      for (const k of ['scadaSovereignty', 'clearingAutonomy', 'counterDisinfoResilience', 'digitalAuditCoverage'] as const) {
+        const val = v4.cyber[k];
+        if (val !== undefined && !between(val, 0, 100)) throw new Error('存档数字主权读数越界：' + k);
+      }
+      if (v4.cyber.testedPipeline !== undefined && !between(v4.cyber.testedPipeline, 0, 1)) throw new Error('存档数字验收管线越界');
+      if (v4.cyber.auditQueue !== undefined && (!Number.isFinite(v4.cyber.auditQueue) || v4.cyber.auditQueue < 0)) throw new Error('存档数字审计积压无效');
+    }
+    if(v4.clock.stage==='act3b'&&!v4.ending)drawEvents(v4);
+    assertCensus(ensureDemographics(v4));
+    const preV14Save = v4.policies === undefined;
+    if (preV14Save) backfillLegacyCadreLeans(v4);
+    validatePolicies(v4);
+    const firstPhase2Load=v4.phase===2&&v4.decisionMonthlyBudgets===undefined;
+    initializePhase2(v4);
+    if(firstPhase2Load){
+      v4.decisionMonthlyBudgets=v4.lastBudget?[structuredClone(v4.lastBudget)]:[];
+      if(!v4.ending)drawEvents(v4);
     }
     assertAllInvariants(v4);
     return v4;
@@ -597,7 +693,7 @@ export function deserializeState(raw: string): V4State {
   if (!Array.isArray(regions) || regions.length !== 6 || new Set(regions.map(r => r.role)).size !== 6 ||
       regions.some(r => r.id !== r.role || !Object.hasOwn(REGION_ROLE_LABELS,r.role) || !['regime_held','contested','strike_paralyzed','committee_controlled'].includes(r.hubStatus) ||
         ![r.workerOrg,r.unrest,r.regimeControl,r.supplyHealth].every(n => between(n))) ||
-      (s.priorityRegionId !== null && !regions.some(r => r.id === s.priorityRegionId)) ||
+      (s.priorityRegionId != null && !regions.some(r => r.id === s.priorityRegionId)) ||
       !Array.isArray(roster) || roster.length < 4 || roster.length > 32 || new Set(roster.map(c => c.id)).size !== roster.length ||
       roster.filter(c => c.status === 'active').length !== s.resources.cadres ||
       roster.some(c => !c.id || !c.codename ||
@@ -608,12 +704,12 @@ export function deserializeState(raw: string): V4State {
       typeof s.storyFlags !== 'object' || Array.isArray(s.storyFlags) || Object.values(s.storyFlags!).some(v => !['boolean','number','string'].includes(typeof v)) ||
       !Array.isArray(archive) || archive.some((v,i) => v.issueNumber !== i + 1 || !isCount(v.turn) || v.turn > s.turn || !Object.hasOwn(EDITORIAL_META,v.topicId)) ||
       !s.cyber || ![s.cyber.surveillanceHeat, s.cyber.censorshipWall, s.cyber.meshResilience, s.cyber.opsecHygiene, s.cyber.botNoise].every(n => between(n)) ||
-      !s.lastCyberOp || !Object.hasOwn(CYBER_OP_META, s.lastCyberOp) || CYBER_OP_META[s.lastCyberOp].phase > s.phase ||
+      (s.lastCyberOp!==undefined && !Object.hasOwn(CYBER_OP_META, s.lastCyberOp)) ||
       !s.lifelines || !lifelineIds.every(id => {
         const lf = s.lifelines![id];
         return lf?.id === id && [lf.stability, lf.workerLeverage, lf.oligarchStrikeRisk].every(n => between(n));
       }) ||
-      (s.priorityLifelineId !== null && !Object.hasOwn(LIFELINE_META, s.priorityLifelineId!)) ||
+      (s.priorityLifelineId != null && !Object.hasOwn(LIFELINE_META, s.priorityLifelineId)) ||
       !Array.isArray(s.chronicle) || s.chronicle.some(c => !isCount(c.turn) || ![1,2,3,4].includes(c.act) || typeof c.text !== 'string') ||
       s.activeEventIds.some(id => !eventAllowed(s,eventById.get(id)!))) throw new Error('地区、名册、刊物、数字或命脉记录缺损');
 

@@ -61,7 +61,7 @@ export const BootAndBriefing: React.FC<BootAndBriefingProps> = ({
             </div>
             <p style={{ margin: 0, color: '#a8b7c7', maxWidth: 760, lineHeight: 1.65 }}>
               待签急件与态势简报已送达。请先核对基层来信和收支总账，再按以下顺序交班。
-              <strong>批急件 → 核定工作线 → 签发党报头版 → 推进局势</strong>。交接之后，仍须守住二十四个月的城市供应。
+              <strong>批急件 → 核定工作线 → 签发党报头版 → 推进局势</strong>。武装起义夺权之后，仍须守住二十四个月的无产阶级专政巩固期。
             </p>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, alignItems: 'flex-end' }}>

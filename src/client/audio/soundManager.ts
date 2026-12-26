@@ -52,7 +52,6 @@ class SoundManager {
   private tactileBus: GainNode | null = null;
   private eventBus: GainNode | null = null;
   private masterFilter: BiquadFilterNode | null = null;
-  private limiter: DynamicsCompressorNode | null = null;
   private masterGain: GainNode | null = null;
 
   private clickBuffer: AudioBuffer | null = null;
@@ -221,14 +220,12 @@ class SoundManager {
         this.tactileBus = tactileBus;
         this.eventBus = eventBus;
         this.masterFilter = masterFilter;
-        this.limiter = limiter;
         this.masterGain = masterGain;
       } catch {
         this.ctx = null;
         this.tactileBus = null;
         this.eventBus = null;
         this.masterFilter = null;
-        this.limiter = null;
         this.masterGain = null;
         return null;
       }

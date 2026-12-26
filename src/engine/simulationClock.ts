@@ -11,7 +11,7 @@ export function indicatorTrend(s: SimulationState, key: string, value: number): 
 export const DAY = 24, MONTH = 30 * DAY, QUARTER = 3 * MONTH, YEAR = 12 * MONTH;
 export const STAGE_HOURS: Readonly<Record<SimulationStage, number>> = Object.freeze({ ...cfg.clock });
 export const STAGE_LABELS: Record<SimulationStage, string> = {
-  act1: '地下筑网与国情摸底', act2: '危机发酵与多方角逐', act3a: '决断窗口', act3b: '交接之夜', act4: '接管与重建',
+  act1: '地下筑网与国情摸底', act2: '危机发酵与多方角逐', act3a: '决断窗口', act3b: '起义之夜', act4: '接管与重建',
 };
 export function count(n: number, label = '数量'): number {
   if (!Number.isSafeInteger(n) || n < 0) throw new RangeError(label + '须为非负整数');
@@ -43,7 +43,18 @@ export function relax(current: number, target: number, dt: number, tau: number):
   return current + (target - current) * -Math.expm1(-count(dt) / hours(tau));
 }
 export function stepHours(clock: SimulationClock, nextBoundary?: number): number {
-  const max = hours(STAGE_HOURS[clock.stage]);
+  let max = hours(STAGE_HOURS[clock.stage]);
+  if (clock.stage === 'act4') {
+    const age = clock.elapsedHours - clock.stageEnteredAtHour;
+    const first = cfg.climax.monthlyConsolidationMonths * MONTH, target = cfg.climax.consolidationMonths * MONTH;
+    max = age < first ? MONTH : QUARTER;
+    // Preserve exact milestones for old saves that reached a partial interval.
+    const boundary = [first, target, target + YEAR].find(h => h > age);
+    if (boundary !== undefined) max = Math.min(max, boundary - age);
+    const grid = age < first ? MONTH : QUARTER;
+    const offset = age < first ? age : age - first;
+    if (offset % grid !== 0) max = Math.min(max, grid - (offset % grid));
+  }
   if (nextBoundary === undefined || clock.stage === 'act3b') return max;
   return Math.min(max, hours(nextBoundary - clock.elapsedHours));
 }
@@ -66,12 +77,12 @@ export function formatDate(clock: SimulationClock): string {
   const t = count(clock.elapsedHours);
   return `第${1 + Math.floor(t / YEAR)}年 ${1 + Math.floor(t % YEAR / MONTH)}月${1 + Math.floor(t % MONTH / DAY)}日 ${String(t % DAY).padStart(2, '0')}时`;
 }
-export function formatTimeStep(stage: SimulationStage): string {
-  const n = STAGE_HOURS[stage];
+export function formatTimeStep(stage: SimulationStage | SimulationClock): string {
+  const n = typeof stage === 'string' ? STAGE_HOURS[stage] : stepHours(stage);
   return n < DAY ? `每次${n}小时` : n === MONTH ? '按月推进' : n === QUARTER ? '按季推进' : `每次${n / DAY}日`;
 }
 export function clockView(clock: SimulationClock) {
-  return { clock: { ...clock }, dateLabel: formatDate(clock), stage: clock.stage, actLabel: STAGE_LABELS[clock.stage], timeStepLabel: formatTimeStep(clock.stage) };
+  return { clock: { ...clock }, dateLabel: formatDate(clock), stage: clock.stage, actLabel: STAGE_LABELS[clock.stage], timeStepLabel: formatTimeStep(clock) };
 }
 
 import type {V4State, DomainId} from '../../data/schema/data_contract';
@@ -85,7 +96,7 @@ export function assertClockMonotonicity(s:V4State,previous?:SimulationClock){
   const t=s.clock,now=count(t.elapsedHours);
   ensure(count(t.stageEnteredAtHour)<=now&&count(t.lastStepHours)<=now&&Object.hasOwn(STAGE_HOURS,t.stage),'日期记录有误');
   if(count(t.decisionIndex))hours(t.lastStepHours);
-  if(previous)ensure(t.decisionIndex===previous.decisionIndex+1&&now===previous.elapsedHours+t.lastStepHours&&t.lastStepHours<=STAGE_HOURS[previous.stage],'时间跳跃或重复推进');
+  if(previous)ensure(t.decisionIndex===previous.decisionIndex+1&&now===previous.elapsedHours+t.lastStepHours&&t.lastStepHours<=stepHours(previous),'时间跳跃或重复推进');
   for(const through of [s.finance.settledThroughHour,s.parliament.lastUpdatedHour,s.organization.lastUpdatedHour,s.strategicNetwork.lastUpdatedHour])ensure(through===now,'跨期账目未同步');
 }
 export function checkStageClock(s:V4State,domains:readonly DomainId[]){

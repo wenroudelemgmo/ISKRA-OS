@@ -1,7 +1,7 @@
 import endings from '../../data/narrative/endings.json';
 import balance from '../../data/balance/v4_balance.json';
 import { dispatchText } from './metadata';
-import type { EndingId, GameAct, PostGameDebrief, SimulationState, StruggleStance, V4State } from '../../data/schema/data_contract';
+import type { EndingId, EndingPredicateMatch, GameAct, PostGameDebrief, SimulationState, V4State } from '../../data/schema/data_contract';
 import { clamp, type Effort } from './politicalEconomy';
 import { draw } from './prng';
 import { plant } from './contradictionEngines';
@@ -11,7 +11,8 @@ import { MONTH, probForHours, QUARTER, score } from './simulationClock';
 import { nationalOrgReadiness } from './organizationGrowth';
 import type { InstitutionalDomainState } from '../../data/schema/data_contract';
 
-// 交接判定与编辑部按同一标准评估各项公共职能。
+import {phase2GovernanceEffort} from './stanceSystem';
+// 起义判定与编辑部按同一标准评估各项公共职能。
 export const domainScore = (d: InstitutionalDomainState) => score(.35 * d.legitimacy + .35 * d.continuity + .3 * d.confidence);
 
 export function currentAct(s: SimulationState): GameAct {
@@ -64,23 +65,49 @@ function takeover(s: SimulationState) {
   p.preparedness.city_supply_defense = p.preparedness.rural_outreach * 0.2 + p.preparedness.hub_factory_cells * 0.08;
 }
 
+import {classForces} from './classMatrix';
+import {modifiers,policySummary} from './policyModifiers';
+import {equilibrium} from './cyberSurveillance';
+import {computeCityMaintenanceImpact} from './modernSupplyChain';
 export function consolidate(s: SimulationState, w: Effort, dt = QUARTER) {
   const { p1: p, p2: q, params: g } = s;
   const h = dt / QUARTER;
   const staffed = (effort: number) => Math.min(1, effort/.82) + .45 * Math.max(0, effort - .82);
   const experts = staffed(w.specialist_oversight), supply = staffed(w.city_supply_defense), audit = staffed(w.intel_audit_discipline);
+  const {clandestine_buildup:guard,legal_public_agitation:plan,sector_strikes:labor,
+    general_political_strike:nep,strategic_retreat:review}=phase2GovernanceEffort(w);
+  // 按季率积分，不启动旧罢工、隐蔽和暴露机制。
+  p.fatigue=clamp(p.fatigue+h*5*Math.max(0,guard-.75));
+  const state=s as V4State,f=classForces(s),policy=modifiers(state),v=state.production;
+  const b=state.finance?.stateBudget;
+  const funding=1-.36*(b?b.bonds/Math.max(1,b.expenses):0);
+  const service=s.strategicNetwork?computeCityMaintenanceImpact(s.strategicNetwork,q.cityMaintenance,dt).target/100:1;
+  const months=dt/MONTH,wear=q.oldRemnantCounterattack/100;
+  p.fatigue=clamp(p.fatigue+months*3*Math.max(0,supply-.9)**2);
+  p.partyPurity=clamp(p.partyPurity+h*review*(100-p.partyPurity)*.08);
+  p.inflationRate=clamp((p.inflationRate??0)-h*nep*3);
+  if(s.international)s.international.hegemonPressure=clamp(s.international.hegemonPressure-h*nep*4);
+  for(const k of ['middle_small_farmers','small_employers','self_employed','hub_industrial_workers'] as const){
+    const group=s.popGroups[k];
+    group.support=clamp(group.support+h*(k==='hub_industrial_workers'?labor:nep)*2*(1-group.support/100),-100);
+  }
   const farms = s.popGroups.middle_small_farmers.support;
   const vigilance = p.consciousness * p.partyPurity / 10000;
   const embargo = blockadePressure(s), flight = (p.capitalFlight ?? 0) / 100;
-  q.postWinRelaxation = clamp(q.postWinRelaxation + h * (8 - 4 * audit - 4.5 * vigilance - 2.5 * staffed(w.hub_factory_cells)));
-  q.newLaborDiscipline = clamp(q.newLaborDiscipline + h * (5 * vigilance + 3 * supply - q.postWinRelaxation / 8));
+  q.postWinRelaxation = clamp(q.postWinRelaxation + h * (9 - 2*f.labor - 2.5*labor - 4 * audit - 4.5 * vigilance - 2.5 * staffed(w.hub_factory_cells)));
+  q.newLaborDiscipline=equilibrium(q.newLaborDiscipline,(.18*labor+.17*staffed(w.hub_factory_cells))*(.55+f.labor)*funding,
+    .024+q.postWinRelaxation/900+p.fatigue/1300+.03*(1-service),months);
   const scarcity = Math.max(0, 65 - q.cityMaintenance) / 12;
   const industry = s.industryShares.core_heavy_energy + s.industryShares.general_mfg_construction;
   const inertia = clamp((Math.min(g.monopolyConcentration, g.educationDiscipline) - 70) / 12, 0, 1) *
     Math.min(1, s.popGroups.white_collar_intelligentsia.popShare / .16) * Math.min(1, industry / 36);
-  q.cadreCorruption = clamp(q.cadreCorruption + h * (7.5 + q.postWinRelaxation / 10 + scarcity + q.breathingRoomUsed + .9 * inertia - 8.5 * audit - 4.5 * vigilance));
-  q.specialistSabotageRisk = clamp(q.specialistSabotageRisk + h * (q.oldRemnantCounterattack / 8.5 + 5 + embargo / 32 + 2 * flight + 2.4 * inertia - 8.5 * experts - 6.5 * vigilance));
-  q.specialistUsability = clamp(q.specialistUsability + h * (experts * 10.5 + q.newLaborDiscipline / 28 - q.specialistSabotageRisk / 6.5 - 2));
+  const drift=(7.5+nep*(1+f.q.petty_bourgeois/20)+q.postWinRelaxation/10+scarcity+q.breathingRoomUsed+.9*inertia)*policy.corruption;
+  q.cadreCorruption=clamp(q.cadreCorruption+h*(drift*(1-(s.cyber?.digitalAuditCoverage??0)/420)-4*review-8.5*audit-4.5*vigilance));
+  q.specialistSabotageRisk=clamp(q.specialistSabotageRisk+h*((q.oldRemnantCounterattack/8.5+7-4*f.expert+embargo/32+2*flight+2.4*inertia)*(1-.5*(v?.skills??0))-8.5*experts-6.5*vigilance));
+  q.specialistUsability=equilibrium(q.specialistUsability,.34*experts*(.55+f.expert)*policy.retention*funding,
+    .024+.016*wear+.08*(1-service)+q.specialistSabotageRisk/850+.013*plan*(1-audit/1.5),months);
+  const exprop = clamp((s.demographics?.expropriationProgress ?? 0) / 0.9, 0, 1);
+  const coop = clamp((s.demographics?.coopProgress ?? 0) / 0.8, 0, 1);
   const mobilization = Math.min(.43, .38 * g.stateSurveillance / 90 + g.externalInterventionRisk / 600);
   const domesticNetwork = (.34 * g.monopolyConcentration + .28 * g.laborAristocracyPool) / 90;
   const cfg = balance.consolidation;
@@ -91,9 +118,15 @@ export function consolidate(s: SimulationState, w: Effort, dt = QUARTER) {
   // Consistent essentials reduce everyday dissatisfaction; conversely shortages still add pressure.
   const continuity = Math.max(0, Math.min(1,(q.cityMaintenance-55)/35)) *
     Math.max(0, Math.min(1,(q.specialistUsability-35)/45));
-  const pressure = cfg.quarterlyPressure * remnant + cfg.shortagePressure * shortage + q.cadreCorruption / 28 - cfg.serviceContinuityCredit*continuity;
-  const defense = 9.5 * supply + 4.8 * experts + 3.8 * staffed(w.rural_outreach) +
-    3.2 * staffed(w.hub_factory_cells) + 4.8 * vigilance + farms / 24;
+  // 净债务国在接管后仍依赖旧信贷和进口渠道，保供恢复与剥夺买办金融后压力逐步回落。
+  const creditorPressure=Math.max(0,-g.creditorDebtorIndex)*.125*(1-.35*continuity)*(1-0.22*exprop);
+  // 分散的小生产和地方旧商路加大统一核算的摩擦，随农业合作推进呈边际饱和回落。
+  const rawFragmentation=Math.max(0,76-g.monopolyConcentration)*.27+Math.max(0,48-g.laborAristocracyPool)*.14;
+  const fragmentation=12*Math.tanh(rawFragmentation/12)*(1-0.15*coop);
+  const pressure = cfg.quarterlyPressure * remnant + fragmentation + creditorPressure + cfg.shortagePressure * shortage + q.cadreCorruption / 28 - cfg.serviceContinuityCredit*continuity;
+  const defense = 5.0*staffed(w.underground_network) + 4*guard + 9.5 * supply + 4.8 * experts + 3.8 * staffed(w.rural_outreach) +
+    3.2 * staffed(w.hub_factory_cells) + 4.8 * vigilance + farms / 24+
+    guard*3*f.soldiers-1.5*f.remnants-2*policy.hoarding-2*coop*(1-f.farm);
   const shock = (draw(s, 'consolidation') - .5) * cfg.quarterlyShock * Math.sqrt(h);
   // Pressure is a stock with turnover, not the unbounded sum of a constant monthly flow.
   const decay=cfg.pressureDecay, blend=-Math.expm1(-decay*h);
@@ -118,52 +151,89 @@ export function consolidate(s: SimulationState, w: Effort, dt = QUARTER) {
   }
 }
 
-export function determineEnding(s: SimulationState): EndingId | null {
+export function evaluateEnding(s: SimulationState): { endingId: EndingId; matchedPredicates: EndingPredicateMatch[] } | null {
   const { p1: p, p2: q, resources: r } = s;
   if (s.climax?.outcome === 'failed') {
-    return p.partyPurity <= 12 || p.partyUnity <= 12 || r.cadres <= 0 ? 'internal_collapse' : 'adventurist_defeat';
+    const internal = p.partyPurity <= 12 || p.partyUnity <= 12 || r.cadres <= 0;
+    const matched: EndingPredicateMatch[] = [];
+    if (internal) {
+      if (p.partyPurity <= 12) matched.push({ id: 'purity', factor: '党内纯洁溃散', actual: Math.round(p.partyPurity), threshold: 12, explanation: `党内纯洁度跌至 ${Math.round(p.partyPurity)}（底线 12），起义夜中枢瓦解。` });
+      if (p.partyUnity <= 12) matched.push({ id: 'unity', factor: '内部彻底分裂', actual: Math.round(p.partyUnity), threshold: 12, explanation: `党内团结度跌至 ${Math.round(p.partyUnity)}（底线 12），跨区协同彻底失效。` });
+      if (r.cadres <= 0) matched.push({ id: 'cadres', factor: '骨干断层', actual: r.cadres, threshold: 1, explanation: '在岗脱产骨干清零，中枢调度彻底断档。' });
+      return { endingId: 'internal_collapse', matchedPredicates: matched };
+    }
+    return {
+      endingId: 'adventurist_defeat',
+      matchedPredicates: [{ id: 'climax_failed', factor: '起义未竟', actual: s.climax.round, threshold: 1, explanation: `起义之夜推进 ${s.climax.round} 轮后信心与延续度未能站稳，四项关键职能未能闭环。` }],
+    };
   }
-  if (s.phase === 2 && (q.cityMaintenance <= 15 || q.cadreCorruption >= 88 || q.oldRemnantCounterattack >= 92 ||
-    (q.specialistSabotageRisk >= 95 && q.specialistUsability <= 15))) return 'post_takeover_restoration';
-  if (s.phase === 1 && (s.cooptedPoints ?? 0) >= 6) return 'coopted_pseudo_win';
-  if (p.partyPurity <= 12 || p.partyUnity <= 12 || r.cadres <= 0 || (r.members <= 2 && p.undergroundResilience <= 10)) return 'internal_collapse';
-  if (s.phase === 1 && p.coupClock >= 100) return 'missed_window_coup';
+  if (s.phase === 2) {
+    const matched: EndingPredicateMatch[] = [];
+    if (q.oldRemnantCounterattack >= 92) {
+      matched.push({ id: 'remnant_counterattack', factor: '旧势力全面反扑', actual: Number(q.oldRemnantCounterattack.toFixed(1)), threshold: 92, explanation: `旧势力反扑压力升至 ${q.oldRemnantCounterattack.toFixed(1)}（警戒线 92），残存商路与外部串联直接击穿政权防线。` });
+    }
+    if (q.cityMaintenance <= 15) {
+      matched.push({ id: 'city_collapse', factor: '城市命脉停摆', actual: Number(q.cityMaintenance.toFixed(1)), threshold: 15, explanation: `城市维持度跌至 ${q.cityMaintenance.toFixed(1)}（底线 15），供电、粮运与基础公共服务大面积停摆。` });
+    }
+    if (q.cadreCorruption >= 88) {
+      matched.push({ id: 'corruption', factor: '特权腐化失控', actual: Number(q.cadreCorruption.toFixed(1)), threshold: 88, explanation: `干部腐化度升至 ${q.cadreCorruption.toFixed(1)}（红线 88），特权吞噬基层问责与群众信任。` });
+    }
+    if (q.specialistSabotageRisk >= 95 && q.specialistUsability <= 15) {
+      matched.push({ id: 'specialist_sabotage', factor: '技术部门集体瘫痪', actual: Number(q.specialistSabotageRisk.toFixed(1)), threshold: 95, explanation: `技术怠工风险达 ${q.specialistSabotageRisk.toFixed(1)} 且专家可用度跌至 ${q.specialistUsability.toFixed(1)}，核心调度彻底失灵。` });
+    }
+    if (matched.length) return { endingId: 'post_takeover_restoration', matchedPredicates: matched };
+  }
+  if (s.phase === 1 && (s.cooptedPoints ?? 0) >= 6) {
+    return {
+      endingId: 'coopted_pseudo_win',
+      matchedPredicates: [{ id: 'coopted', factor: '独立性让渡', actual: Math.round(s.cooptedPoints ?? 0), threshold: 6, explanation: `累计 ${Math.round(s.cooptedPoints ?? 0)} 点原则让步（红线 6），议席的代价是丧失独立决策权。` }],
+    };
+  }
+  if (p.partyPurity <= 12 || p.partyUnity <= 12 || r.cadres <= 0 || (r.members <= 2 && p.undergroundResilience <= 10)) {
+    const matched: EndingPredicateMatch[] = [];
+    if (p.partyPurity <= 12) matched.push({ id: 'purity', factor: '投机渗入溃散', actual: Math.round(p.partyPurity), threshold: 12, explanation: `党内纯洁度跌至 ${Math.round(p.partyPurity)}（底线 12），扩员与审查失衡令关键岗位失去信任。` });
+    if (p.partyUnity <= 12) matched.push({ id: 'unity', factor: '内部离心瓦解', actual: Math.round(p.partyUnity), threshold: 12, explanation: `党内团结度跌至 ${Math.round(p.partyUnity)}（底线 12），各自为政让跨区协作彻底断裂。` });
+    if (r.cadres <= 0) matched.push({ id: 'cadres', factor: '骨干断层', actual: r.cadres, threshold: 1, explanation: `留任脱产骨干仅 ${r.cadres} 人，独立工作线失去了统筹。` });
+    if (r.members <= 2 && p.undergroundResilience <= 10) matched.push({ id: 'underground_wipeout', factor: '地下网络覆灭', actual: r.members, threshold: 3, explanation: `在册正式党员仅余 ${r.members} 人且地下韧性跌至 ${Math.round(p.undergroundResilience)}，备用联络网无力接续。` });
+    return { endingId: 'internal_collapse', matchedPredicates: matched };
+  }
+  if (s.phase === 1 && p.coupClock >= 100) {
+    return {
+      endingId: 'missed_window_coup',
+      matchedPredicates: [{ id: 'coup_clock', factor: '窗口耗尽戒严', actual: Math.round(p.coupClock), threshold: 100, explanation: `戒严压力触顶 ${Math.round(p.coupClock)}（临界 100），拖延给了敌营重新协调与清场的时间。` }],
+    };
+  }
   if (s.phase === 2) {
     const targetHours = q.targetHours ?? q.consolidationTargetTurns * MONTH;
     const survivedHours = q.consolidationHours ?? q.consolidationTurnsSurvived * MONTH;
-    if (survivedHours >= targetHours && p.partyPurity >= 35) return 'total_victory';
-    if (survivedHours >= targetHours + 12 * MONTH && p.partyPurity < 35) return 'post_takeover_restoration';
+    if (survivedHours >= targetHours && p.partyPurity >= 35) {
+      return {
+        endingId: 'total_victory',
+        matchedPredicates: [{ id: 'consolidation_complete', factor: '守过巩固周期', actual: Math.floor(survivedHours / MONTH), threshold: Math.round(targetHours / MONTH), explanation: `完整守过 ${Math.floor(survivedHours / MONTH)} 个月巩固期且保持党内纯洁度 ${Math.round(p.partyPurity)}（底线 35），新政权在反扑与保供压力下站稳脚跟。` }],
+      };
+    }
+    if (survivedHours >= targetHours + 12 * MONTH && p.partyPurity < 35) {
+      return {
+        endingId: 'post_takeover_restoration',
+        matchedPredicates: [{ id: 'purity_erosion', factor: '变质失守', actual: Math.round(p.partyPurity), threshold: 35, explanation: `巩固期延宕至 ${Math.floor(survivedHours / MONTH)} 个月后党内纯洁度仍低于 35（当前 ${Math.round(p.partyPurity)}），政权在蜕化中丧失群众根基。` }],
+      };
+    }
   }
   return null;
 }
 
-export function advancePhase(s: SimulationState, stance: StruggleStance, work: Effort, dt = QUARTER): EndingId | null {
-  s.act = currentAct(s);
-  const terminal = determineEnding(s);
-  if (terminal) return terminal;
-  if (s.phase === 2) {
-    consolidate(s, work, dt);
-    return determineEnding(s);
-  }
-  if (stance !== 'armed_uprising') return null;
-  const checks = uprisingChecks(s);
-  const failures = Object.values(checks).filter(ok => !ok).length;
-  if (!failures) takeover(s);
-  else if (!checks.window || failures >= 2 || s.p1.leakBetrayalRisk >= 60) return 'adventurist_defeat';
-  else {
-    s.p1.coupClock = clamp(s.p1.coupClock + 33);
-    s.p1.fatigue = clamp(s.p1.fatigue + 14);
-    s.p1.spontaneity = clamp(s.p1.spontaneity - 16);
-    s.act = currentAct(s);
-  }
-  return determineEnding(s);
+export function determineEnding(s: SimulationState): EndingId | null {
+  return evaluateEnding(s)?.endingId ?? null;
 }
 
 type Fact = [number, string, string];
-function autopsy(s: SimulationState, id: EndingId): PostGameDebrief['causalAutopsy'] {
+function autopsy(s: SimulationState, id: EndingId, matchedPredicates: EndingPredicateMatch[] = []): PostGameDebrief['causalAutopsy'] {
   const { p1: p, p2: q, resources: r } = s;
   const hub = s.popGroups.hub_industrial_workers;
   const scaleReady = s.schemaVersion === 4 ? nationalOrgReadiness(s as V4State) : null;
+  const materials = (s as V4State).strategicNetwork?.materials;
+  const minFill = materials?.length ? Math.min(...materials.map(m => m.fill)) : 1;
+  const supplyStrained = q.cityMaintenance < 60 || minFill < 0.9 || supplyLoss(s) > 7;
   const facts: Record<EndingId, Fact[]> = {
     adventurist_defeat: [
       [58 - p.economicCrisis, '全国危机', `危机读数为 ${Math.round(p.economicCrisis)}，旧秩序仍有腾挪余地。`],
@@ -171,7 +241,7 @@ function autopsy(s: SimulationState, id: EndingId): PostGameDebrief['causalAutop
       [55 - p.spontaneity, '群众高潮', '急件里的热烈响应没有扩展为全国性的主动行动。'],
       [56 - p.effectiveOrgPower, '组织瓶颈', '调动能力取决于整条链条，外围、枢纽和纪律的缺口无法用声势代偿。'],
       ...(scaleReady && !scaleReady.ready ? [[100 * (1 - scaleReady.readiness), '全国组织规模', `在册正式党员 ${r.members} 人、脱产骨干 ${r.cadres} 人，尚未跨过全国接管门槛。`] as Fact] : []),
-      ...(s.climax?.outcome === 'failed' ? [[105, '交接失速', `交接之夜推进 ${s.climax.round} 轮后信心与延续度未能站稳，四项关键职能未能闭环。`] as Fact] : []),
+      ...(s.climax?.outcome === 'failed' ? [[105, '起义未竟', `起义之夜推进 ${s.climax.round} 轮后信心与延续度未能站稳，四项关键职能未能闭环。`] as Fact] : []),
       [52 - p.consciousness, '工联天花板', '愿意为工资交涉的工人，未必愿意承担接管责任。'],
       [42 - hub.support, '枢纽响应', '关键班组没有把零星声援变成集体承诺。'],
       [p.officerLoyalty * 0.83 - p.soldierAlienation, '军警分化', '基层的不满仍抵不过指挥层的约束。'],
@@ -188,11 +258,13 @@ function autopsy(s: SimulationState, id: EndingId): PostGameDebrief['causalAutop
       [100 - p.partyUnity, '内部离心', '各自为政让跨区协作无法维持。'], [p.leakBetrayalRisk, '泄密', '公开阵地与内部联络承担了相互传导的风险。'],
       [r.cadres ? 0 : 110, '骨干断层', `留任脱产骨干仅 ${r.cadres} 人，独立工作线失去了统筹。`],
       [100 - p.undergroundResilience, '联络损失', `累计确认 ${s.lostContactCount ?? 0} 处失联，备用网络难以接续。`]],
-    post_takeover_restoration: [[100 - q.cityMaintenance, '城市断供', '停电和缺粮让接管时积累的信任迅速流失。'],
-      [q.oldRemnantCounterattack, '旧势力反扑', '残存商路和境外联系把局部短缺放大成了政治压力。'],
-      [q.specialistSabotageRisk, '技术怠工', '账本与调度的监督滞后，专家拖延的损失由全城承担。'],
-      [q.cadreCorruption, '干部特权', '内部优待侵蚀了基层继续配合核算的意愿。'],
-      [q.postWinRelaxation, '胜后松懈', '接管后的生产纪律没能跟上居民的日常需要。']],
+    post_takeover_restoration: [
+      ...(supplyStrained ? [[Math.max(40, 100 - q.cityMaintenance), '城市断供', `城市维持读数 ${Math.round(q.cityMaintenance)}、三品最低满足率 ${Math.round(minFill * 100)}%，供应缺口削弱了基层信任。`] as Fact] : []),
+      ...(q.oldRemnantCounterattack >= 55 ? [[q.oldRemnantCounterattack, '旧势力反扑', `旧势力反扑读数 ${Math.round(q.oldRemnantCounterattack)}，残存商路和境外联系把局部摩擦放大成了政治压力。`] as Fact] : []),
+      ...(q.specialistSabotageRisk >= 55 || q.specialistUsability < 50 ? [[Math.max(q.specialistSabotageRisk, 100 - q.specialistUsability), '技术怠工', `技术怠工风险 ${Math.round(q.specialistSabotageRisk)}、专家可用度 ${Math.round(q.specialistUsability)}，账本与调度监督滞后。`] as Fact] : []),
+      ...(q.cadreCorruption >= 45 ? [[q.cadreCorruption, '干部特权', `干部腐化读数 ${Math.round(q.cadreCorruption)}，内部优待侵蚀了基层配合核算的意愿。`] as Fact] : []),
+      ...(q.postWinRelaxation >= 55 ? [[q.postWinRelaxation, '胜后松懈', `胜后松懈读数 ${Math.round(q.postWinRelaxation)}，接管后的生产纪律未能跟上日常需要。`] as Fact] : []),
+    ],
     total_victory: [[q.cityMaintenance, '民生保供', `守过 ${q.consolidationTurnsSurvived} 个月巩固期，城市的日常供应经受住了反扑。`],
       [q.specialistUsability, '核算与技术', '旧有技术经验在公开监督下转化为可持续的公共服务。'],
       [100 - q.cadreCorruption, '基层问责', '特权没有吞没基层监督，群众仍有能力纠正干部的决定。'],
@@ -213,18 +285,46 @@ function autopsy(s: SimulationState, id: EndingId): PostGameDebrief['causalAutop
     money + ((p.fiscalDeficit ?? 0) >= 65 ? '欠饷和补贴拖欠削弱了内阁调度。' : '') + foreign];
   if (id === 'adventurist_defeat' && !uprisingChecks(s).hubs) facts[id].push([105,'要地未稳','关键班组的承诺与当地实际控制未能同时到位。']);
   if (id === 'post_takeover_restoration' && supplyLoss(s) > 7) facts[id].push([105,'城乡断供','粮车与电力的缺口传到了市区。']);
-  return facts[id].sort((a, b) => b[0] - a[0]).slice(0, 3).map(([score, factor, explanation],i) => ({
-    factor, explanation: dispatchText(explanation + details[i]), verdict: id === 'total_victory' ? 'decisive_asset' : score > 0 ? 'fatal_drag' : 'turning_point',
-  }));
+
+  // 先列结局判定直接命中的硬条件，再用真正越过警戒线的同期助推因素补全，绝不捏造未发生的断供或松懈。
+  const result: PostGameDebrief['causalAutopsy'] = [];
+  const usedFactors = new Set<string>();
+  for (const m of matchedPredicates) {
+    const idx = result.length;
+    usedFactors.add(m.factor);
+    result.push({
+      factor: m.factor,
+      explanation: dispatchText(m.explanation + (details[idx] ?? '')),
+      verdict: id === 'total_victory' ? 'decisive_asset' : 'fatal_drag',
+    });
+    if (result.length >= 3) break;
+  }
+  const rest = facts[id]
+    .filter(([sc, factor]) => sc > 0 && !usedFactors.has(factor) && !(matchedPredicates.some(m => m.id === 'remnant_counterattack') && factor === '旧势力反扑'))
+    .sort((a, b) => b[0] - a[0]);
+  for (const [sc, factor, explanation] of rest) {
+    if (result.length >= 3) break;
+    const idx = result.length;
+    result.push({
+      factor,
+      explanation: dispatchText(explanation + (details[idx] ?? '')),
+      verdict: id === 'total_victory' ? 'decisive_asset' : matchedPredicates.length > 0 ? 'turning_point' : sc > 0 ? 'fatal_drag' : 'turning_point',
+    });
+  }
+  return result;
 }
 
-export function debrief(s: SimulationState, endingId: EndingId): PostGameDebrief {
+export function debrief(s: SimulationState, endingId: EndingId, matchedPredicates?: EndingPredicateMatch[]): PostGameDebrief {
   const { economicCrisis, profitRate, spontaneity, consciousness, fatigue, partyPurity, partyUnity, effectiveOrgPower,
     undisciplinedRiotRisk, leakBetrayalRisk, internationalProletariatSupport } = s.p1;
   const row = endings[endingId];
+  const resolvedMatches = matchedPredicates ?? (evaluateEnding(s)?.endingId === endingId ? evaluateEnding(s)!.matchedPredicates : []);
   const causal = (s.causalRecords ?? s.causalHistory ?? []).map(r => ({ ...r, summary: dispatchText(r.summary) }));
+  const summary=policySummary(s as V4State);
+  if(summary)causal.push({id:'policy-review',occurredAtHour:s.clock?.elapsedHours??0,category:'policy',causeIds:[],consequenceIds:[],summary});
   return { title: dispatchText(row.title), subtitle: dispatchText(row.subtitle), epilogue: dispatchText(row.epilogue), endingId, turnsPlayed: s.history.length, finalAct: s.act, finalPhase: s.phase,
-    causalAutopsy: autopsy(s, endingId), history: s.history,
+    matchedPredicates: resolvedMatches,
+    causalAutopsy: autopsy(s, endingId, resolvedMatches), history: s.history,
     chronicle: (s.chronicle ?? []).map(entry => ({ ...entry, text: dispatchText(entry.text) })),
     causalRecords: causal, causalHistory: causal, elapsedHours: s.clock?.elapsedHours,
     declassifiedMetrics: {

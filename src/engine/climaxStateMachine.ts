@@ -4,16 +4,17 @@ import { rankEditorialTopics, factionOverview } from './factionDynamics';
 import { buildEditorialDrafts } from './propagandaDesk';
 import { networkSummary } from './strategicNetwork';
 import { orgSummary } from './workforcePlanner';
-import type { ClientViewModel } from '../../data/schema/data_contract';
 import balance from '../../data/balance/v4_balance.json';
 import type { ClimaxOrder, ClimaxState, DomainId, LineEffort, QualitativeStatusLamp, V4State } from '../../data/schema/data_contract';
 import { domainScore } from './phaseAndEndings';
 export { domainScore };
 import { advanceClock, cap, MONTH, score, STAGE_HOURS } from './simulationClock';
 import { nationalOrgReadiness } from './organizationGrowth';
+import { archiveSuperseded } from './eventDeployment';
+import { drawEvents } from './contradictionEngines';
 const cfg = balance.climax;
 export const domainNames: Record<DomainId,string> = {
-  communication:'公共信息与联络',energy_transport:'能源与生活运输',payment_administration:'支付与行政服务',public_institutions:'公共机构与基层授权',
+  communication:'信息联络',energy_transport:'能源交通',payment_administration:'支付行政',public_institutions:'公共机构与兵营',
 };
 export const domains = Object.keys(domainNames) as DomainId[];
 const mean = (items:number[]) => items.reduce((a,b) => a + b,0) / items.length;
@@ -27,7 +28,7 @@ function service(s: V4State, id: DomainId) {
   }
 }
 export function beginClimax(s: V4State, objectiveWindow: boolean): ClimaxState {
-  if (s.phase !== 1 || s.act !== 3 || s.clock.stage !== 'act3a' || s.climax || s.ending || !objectiveWindow || !nationalOrgReadiness(s).ready) throw new Error('交接条件尚未形成');
+  if (s.phase !== 1 || s.act !== 3 || s.clock.stage !== 'act3a' || s.climax || s.ending || !objectiveWindow || !nationalOrgReadiness(s).ready) throw new Error('起义条件尚未形成');
   const p = s.p1, records = {} as ClimaxState['domains'];
   for (const id of domains) {
     const continuity = score(service(s,id)), legitimacy = score(.55 * p.consciousness + .45 * p.effectiveOrgPower);
@@ -38,6 +39,8 @@ export function beginClimax(s: V4State, objectiveWindow: boolean): ClimaxState {
   s.clock = { ...s.clock,stage:'act3b',stageEnteredAtHour:s.clock.elapsedHours };
   s.climax = { startedAtHour:s.clock.elapsedHours,round:0,maxRounds:cfg.maxRounds,momentum:score(.5 * p.effectiveOrgPower + .3 * p.consciousness + .2 * p.partyUnity),
     domains:records,rounds:[],outcome:'ongoing',accumulatedDisruption:0,unresolvedCommitments:0,inheritedLoss:0 };
+  archiveSuperseded(s);
+  drawEvents(s);
   return s.climax;
 }
 function inheritTransfer(s: V4State, c: ClimaxState) {
@@ -63,9 +66,9 @@ function inheritTransfer(s: V4State, c: ClimaxState) {
 // 本函数独占六小时时钟提交。先完成同一时段的人力、收支与自然演变，外层不得再次推进时钟。
 export function advanceClimax(s: V4State, orders: readonly ClimaxOrder[], paidWork: LineEffort) {
   const c = s.climax, bill = s.lastBudget, dt = STAGE_HOURS.act3b;
-  if (!c || s.ending || s.clock.stage !== 'act3b' || c.outcome !== 'ongoing' || c.round >= cfg.maxRounds || s.clock.elapsedHours !== c.startedAtHour + dt * c.round) throw new Error('交接记录已封存或缺期');
+  if (!c || s.ending || s.clock.stage !== 'act3b' || c.outcome !== 'ongoing' || c.round >= cfg.maxRounds || s.clock.elapsedHours !== c.startedAtHour + dt * c.round) throw new Error('起义记录已封存或缺期');
   if (!bill || bill.startsAtHour !== s.clock.elapsedHours || bill.endsAtHour !== s.clock.elapsedHours + dt) throw new Error('当班账目未结');
-  if (orders.some(o => !Object.hasOwn(domainNames,o.domain) || !['handover','continuity','confidence'].includes(o.focus)) || new Set(orders.map(o => o.domain)).size !== orders.length) throw new Error('交接单重复或不明');
+  if (orders.some(o => !Object.hasOwn(domainNames,o.domain) || !['handover','continuity','confidence'].includes(o.focus)) || new Set(orders.map(o => o.domain)).size !== orders.length) throw new Error('起义决断单重复或不明');
   const capacity = cap((paidWork.peripheral_mutual_aid + paidWork.intel_audit_discipline + paidWork.hub_factory_cells + paidWork.underground_network) / 2);
   const effort = capacity * Math.min(1,2 / Math.max(1,orders.length));
   const gap = cap((bill.payableTotal - bill.plannedPayment) / Math.max(1,bill.payableTotal));
@@ -107,7 +110,7 @@ export function climaxView(s: V4State) {
         : d.legitimacy <= d.confidence ? 'handover' : 'confidence';
       return {
         id, name: domainNames[id],
-        report: d.continuity < 40 ? '值守中断，民生受阻' : domainScore(d) < 60 ? '交接尚待复核' : '轮值与授权已获确认',
+        report: d.continuity < 40 ? '值守中断，民生受阻' : domainScore(d) < 60 ? '夺权进展尚待复核' : '轮值与授权已获确认',
         handoverTier: axisTier(d.legitimacy),
         continuityTier: axisTier(d.continuity),
         confidenceTier: axisTier(d.confidence),
@@ -139,7 +142,7 @@ export function stageLamps(s:V4State):QualitativeStatusLamp[]{
       tone:tone??(n<30?'danger':n<55?'amber':n<75?'calm':'bright')});
   }
   if(s.clock.stage==='act3b'&&s.climax){
-    add('climax','momentum','交接信心','各地授权仍须逐项兑现。');
+    add('climax','momentum','起义章节信心','各地授权仍须逐项兑现。');
     for(const id of domains)add('climax',id,domainNames[id],'以当班签收记录为准。');
     add('masses','spontaneity','群众自发性','各地自行停工、请愿与走上街头的意愿。');
     add('masses','consciousness','群众自觉性','共同判断形势、遵守约定与集体行动的能力。');
@@ -149,7 +152,7 @@ export function stageLamps(s:V4State):QualitativeStatusLamp[]{
     add(g,'cityMaintenance','城市基础维持率','水电、支付、交通、食品与医疗联合回单。');
     add(g,'oldRemnantCounterattack','旧势力残余反扑','各区复核撤资与囤货记录。',true);
     add(g,'treasury','新政权保供财政','核对可用余额与到期欠款。',false,s.lastBudget?.unpaidObligations?'欠款未清':values.treasury>50?'尚有余款':'周转吃紧');
-    add(g,'specialistUsability','技术专家可用度','值守和交接记录反映技术队伍的到岗情况。');
+    add(g,'specialistUsability','技术专家可用度','值守和技术交班记录反映技术队伍的到岗情况。');
     add(g,'specialistSabotageRisk','技术专家怠工/叛变风险','比对签字、交班与现场完工记录。',true);
     add(g,'cadreCorruption','干部特权腐化度','领用账与公示记录由基层复核。',true);
     add(g,'postWinRelaxation','“想舒口气”的松懈心态','各班组交接缺口与缺勤记录。',true);

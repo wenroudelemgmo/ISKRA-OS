@@ -2,7 +2,6 @@ import type {
   ClassCategoryId,
   ContradictionEngineId,
   ExternalFactionId,
-  FundraisingMethod,
   GamePhase,
   IdeologyId,
   OccupationCategoryId,
@@ -19,7 +18,7 @@ export function dispatchText(text: string) {
     .replace(/(危机读数为|供给|物价压力|财政缺口|资本外逃|封锁压力为|戒严压力达到|外部施压|列强裂痕|记为)\s+(\d+)(?![\d万亿人元%％])/g,
       (_,name,n)=>name.replace('危机读数为','危机程度')+(+n<35?'偏低':+n<65?'中等':'偏高'))
     .replace(/累计 \d+ 点让步/g,'接连让步')
-    .replace(/第[一二三四]幕[AB]?\s*·\s*/g,'').replace(/第三幕B交接之夜|第三幕B/g,'交接之夜')
+    .replace(/第三幕B交接之夜|交接之夜|第三幕B/g,'起义之夜').replace(/第[一二三四]幕[AB]?\s*·\s*/g,'')
     .replace(/全新 AI 排班系统/g, '全自动排班表').replace(/系统性公共利益/g, '关乎国计的公共利益')
     .replace(/系统提示/g, '柜台挂出告示').replace(/系统日志/g, '值班记录').replace(/系统架构师/g, '调度工程师')
     .replace(/系统隔三差五/g, '机房隔三差五').replace(/清算系统/g, '清算网').replace(/支付系统/g, '支付网')
@@ -35,8 +34,6 @@ export function dispatchText(text: string) {
     .replace(/发传单/g,'分送简报').replace(/军列/g,'军需列车').replace(/[%％]|\/\s*100\b/g,'');
 }
 
-export const PRIORITY_REGION_COST = { helpers: 4, funds: 8 } as const;
-export const PRIORITY_LIFELINE_COST = { helpers: 3, funds: 6 } as const;
 
 export const CLASS_LABELS: Record<ClassCategoryId, string> = {
   bourgeoisie: '资产阶级',
@@ -122,17 +119,30 @@ export const WORKLINE_META: Record<WorklineId, ReturnType<typeof line> & { id: W
   city_supply_defense: line('城市命脉保供与反破坏', '接管后稳住水电粮医交通支付，打击富农囤粮与旧势力残余破坏。', '需要大量帮手和调度经费', 2),
 });
 
-function fund(name: string, risky: boolean, shortDesc: string, blowbackHint: string) {
-  return { name, risky, shortDesc, blowbackHint };
+/** P2 使用独立文案，保留旧 ID 以兼容工作线、事件及存档协议。 */
+export const PHASE2_WORKLINE_IDS: WorklineId[] = [
+  'city_supply_defense','specialist_oversight','intel_audit_discipline','hub_factory_cells',
+  'economic_agitation','peripheral_mutual_aid','rural_outreach','underground_network',
+  'political_exposure','interparty_diplomacy',
+];
+const phase2Lines: Record<WorklineId, ReturnType<typeof line>> = {
+  city_supply_defense: line('城市命脉保供与应急抢修','保水电粮医、交通支付，排除断供破坏。','轮班与抢修物资',2),
+  specialist_oversight: line('留用技术专家监督与技工培养','高薪留用旧专家，公开监督、带徒传艺与自主攻关。','专业人员及培训费',2),
+  intel_audit_discipline: line('工农检察院与清党纪检','全民审计与公开清党，甄别入党申请，纠正官僚特权。','专职复核人员',2),
+  hub_factory_cells: line('国有核心产业与统一经济计划','推进大工业、能源和港口国有化，核算成本与计划增产。','驻厂专职与轮班',2),
+  economic_agitation: line('新工会与劳动保护','维护劳动权益，调解国企官僚摩擦，组织劳动竞赛。','工会代表与调解员',2),
+  peripheral_mutual_aid: line('全民社保与民生互助网','托幼、医疗与困难家庭兜底，支持社区互助。','社区服务人员',2),
+  rural_outreach: line('工农联盟与农业合作','协调土地改造与粮食税，组织农资下乡和自愿合作。','合作社与乡镇人员',2),
+  underground_network: line('人民武装与国家安全防线','抵御旧势力反扑，保卫主权数字设施。','地方值守与中央骨干',2),
+  political_exposure: line('苏维埃政务与公开宣教','基层议事、政务公开、公有出版与文化教育革命。','议事代表与编辑人员',2),
+  interparty_diplomacy: line('对外外交、外贸垄断与国际声援','维护外贸国家垄断，协商租让与易货，联络国际工运。','外贸与联络人员',2),
+  military_infiltration: line('原兵运工作线','并入人民武装与国家安全防线。','合并线',2),
+  legal_platform: line('原公域工作线','并入苏维埃政务与公开宣教。','合并线',2),
+};
+export function phaseWorklineMeta(id:WorklineId,phase:GamePhase) {
+  return phase===2 ? {id,...phase2Lines[id]} : WORKLINE_META[id];
 }
 
-export const FUNDRAISING_META: Record<FundraisingMethod, ReturnType<typeof fund> & { id: FundraisingMethod }> = indexed({
-  mass_dues: fund('群众小额捐款 / 会费', false, '依托互助站和群众基础聚沙成塔，同步校准侧面硬账。', '前期人少时非常穷，但最干净可靠。'),
-  sympathizer_bequest: fund('富人同情者捐助 / 遗产', false, '不流血获得一笔中大额经费，缓解燃眉之急。', '易扯官司、受金主掣肘或引发党内分钱争吵。'),
-  armed_expropriation: fund('武装“强征 / 剥夺”', true, '劫运钞车、黑客劫款或袭官库，瞬间注入巨额现金。', '赃款被追踪冻结、警方疯狂收网、吓跑市民且队伍易流氓化！'),
-  legal_front_business: fund('合法商业掩护 / 刊物收入', false, '细水长流、隐蔽性好，还能替核心打掩护。', '钱来得慢，摊子做大变成舍不得丢的合法包袱。'),
-  foreign_covert_aid: fund('外部暗援 / 境外资助', true, '紧急补充大额资金与设备。', '一旦曝光立刻背上“境外势力”骂名，民族派反感且易受拿捏！'),
-});
 
 function brief(name: string, shortDesc: string) {
   return { name, shortDesc };
@@ -146,6 +156,18 @@ export const STANCE_META: Record<StruggleStance, ReturnType<typeof brief> & { id
   armed_uprising: brief('发动武装起义与命脉夺权', '条件齐备时接管要地，仓促行事会让各区陷入孤立。'),
   strategic_retreat: brief('战略退却与喘息整顿', '公开承认困难保存主力、缓解疲惫，但可能错失敏感窗口。'),
 });
+
+/** 旧五槽仅作 P2 展示摘要，不写回 P1 姿态行为量。 */
+const phase2StanceLabels: Partial<Record<StruggleStance, ReturnType<typeof brief>>> = {
+  clandestine_buildup: brief('铁腕保供与专政御敌','稳固命脉，抵御反扑，持续值守会增加疲惫。'),
+  legal_public_agitation: brief('国有化剥夺与全民核算','加速国有化改制、技术留用与监督。'),
+  sector_strikes: brief('社会主义劳动竞赛与民主管理','以工会和群众管理保障劳动纪律。'),
+  general_political_strike: brief('工农联盟与喘息调适（新经济政策）','以农业合作和外贸缓解断供，容纳小生产。'),
+  strategic_retreat: brief('整风清党与工农群众监督','监督干部、甄别投机，守住纯洁度。'),
+};
+export function phaseStanceMeta(id:StruggleStance,phase:GamePhase) {
+  return phase===2&&phase2StanceLabels[id] ? { id,...phase2StanceLabels[id]! } : STANCE_META[id];
+}
 
 export const FACTION_META: Record<ExternalFactionId, ReturnType<typeof brief> & { id: ExternalFactionId }> = indexed({
   hard_right_oligarchs: brief('硬核右翼寡头党', '鼓吹强硬戒严、民族排外与铁腕清场。'),
@@ -178,7 +200,7 @@ export const EMERGENCY_FUNDING_META = {
   wartime_voucher: {
     id: 'wartime_voucher' as const,
     name: '应急承兑凭单',
-    shortDesc: '仅限交接之夜与接管巩固期发行，由工农互助账本背书，到期须全额兑付。',
+    shortDesc: '仅限起义之夜与接管巩固期发行，由工农互助账本背书，到期须全额兑付。',
     riskHint: '逾期未能兑付将计入欠账并动摇基层信任。',
   },
 } as const;

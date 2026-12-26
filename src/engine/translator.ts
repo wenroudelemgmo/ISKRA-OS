@@ -1,3 +1,4 @@
+import tuning from '../../data/balance/v4_balance.json';
 import { WORLD_BANDS } from './worldPremises';
 import { buildNationalProfile } from './nationalProfile';
 import { worklineDimensions } from './stanceSystem';
@@ -5,7 +6,7 @@ import { cashRunway } from './operatingBudget';
 import templates from '../../data/narrative/translator_templates.json';
 import type { ActiveEventCardView, ClientViewModel, IntelReportItem, QualitativeDossierEntry, QualitativeStatusLamp, SimulationState, V4State, V4TurnOrders } from '../../data/schema/data_contract';
 import { aggregateByClass, aggregateByOccupation, ideologies } from './classMatrix';
-import { dispatchText as qualitative, ENGINE_LABELS, FACTION_META, IDEOLOGY_LABELS, WORKLINE_META } from './metadata';
+import { dispatchText as qualitative, ENGINE_LABELS, FACTION_META, IDEOLOGY_LABELS, WORKLINE_META, phaseWorklineMeta } from './metadata';
 import { factions } from './enemyAI';
 import { donorGroups } from './partySystem';
 import { uprisingChecks } from './phaseAndEndings';
@@ -15,7 +16,7 @@ import { clamp } from './politicalEconomy';
 import { REGION_ROLE_LABELS, vital } from './regionalNodes';
 import { createInternational } from './internationalSystem';
 import { advanceCyber, cyberLamps } from './cyberSurveillance';
-import { LIFELINE_META, lifelineViews } from './modernSupplyChain';
+import { lifelineMeta, lifelineViews } from './modernSupplyChain';
 import { currencyBase, previewPeriod, responseCost } from './operatingBudget';
 import { classifyEventTrack,trackLabels } from './contradictionEngines';
 import { declinePreviewFor, fulfillment, partialPrepGap, periodDemand, politicalStance } from './eventDeployment';
@@ -50,8 +51,8 @@ for (const [key,label] of Object.entries({ exposed_housing_cartel:'烂尾楼案 
   exposed_union_sellout:'工会换届 · 密约已在厂门口张贴', truckers_aligned:'货运司机已同意联席交涉',
   freight_fractured:'货运车队各自复工', built_mesh_net:'备用通信网已接通', comms_blindspot:'部分街区仍无回音',
   mid_port_privatized:'港务经营权已易手', mid_port_defended:'港务工人保住了集体合约',
-  bank_keys_secured:'银行清算室完成交接', bank_keys_burned:'清算凭据受损，存户仍在门外等待',
-  uprising_blueprint_leaked:'值班安排疑已外泄', uprising_blueprint_ready:'各区交接班表已经会签',
+  bank_keys_secured:'银行清算室完成接管', bank_keys_burned:'清算凭据受损，存户仍在门外等待',
+  uprising_blueprint_leaked:'值班安排疑已外泄', uprising_blueprint_ready:'各区起义决断已经会签',
   p6_ai_audit_leaked:'标注园外包黑账曝光', p6_ai_silenced:'标注园风波暂被压下',
   p6_ai_hub_crisis:'算力中心决战前夜', p6_ai_dispatch_seized:'接管算力光纤调度台', p6_ai_dispatch_scorched:'算力集群遭远程清库',
   p6_depositor_worker_link:'城投储户与建工合流', p6_depositor_isolated:'储户建工分化孤立',
@@ -138,9 +139,9 @@ function fieldRecords(s: SimulationState): Pick<ClientViewModel,'regions'|'prior
   const flags = Object.entries(s.storyFlags ?? {}).filter(([,value]) => !!value).map(([key]) => flagLabels.get(key));
   return {
     regions: (s.regions ?? []).map(r => ({ id:r.id, name:qualitative(r.name), roleLabel:REGION_ROLE_LABELS[r.role], description:qualitative(r.description),
-      statusLabel:statusNames[r.hubStatus], hubStatus:r.hubStatus, isPriority:s.priorityRegionId === r.id,
+      statusLabel:statusNames[r.hubStatus], hubStatus:r.hubStatus,
       orgTier:tier(r.workerOrg,'仅有散线','班组相通','支部扎根'), unrestTier:tier(r.unrest,'街面平静','请愿渐密','停工蔓延'),
-      regimeTier:tier(r.regimeControl,'岗哨空虚','巡查断续','军警严守'),
+      regimeTier:s.phase===2?tier(r.supplyHealth,'服务缺口','部分承压','服务平稳'):tier(r.regimeControl,'岗哨空虚','巡查断续','军警严守'),
       ...(s.phase === 2 ? { supplyTier:tier(r.supplyHealth,'断供告急','配给吃紧','运转如常') } : {}) })),
     priorityRegionId:s.priorityRegionId ?? null,
     cadreRoster:(s.cadreRoster ?? []).map(c => {
@@ -149,12 +150,13 @@ function fieldRecords(s: SimulationState): Pick<ClientViewModel,'regions'|'prior
       return {
         id:c.id, codename:qualitative(c.codename), title:qualitative(c.title), background:qualitative(c.background),
         specialty: spec,
-        specialtyLabel: qualitative(WORKLINE_META[spec].name),
-        ...(sec ? { secondarySpecialty: sec, secondarySpecialtyLabel: qualitative(WORKLINE_META[sec].name) } : {}),
-        status:c.status, statusLabel:c.status === 'hiding' && c.onReserve ? '外地待命' : personnel[c.status], isReserve: Boolean(c.onReserve), assignedWorkline:c.assignedWorkline, bioNote:qualitative(c.bioNote),
+        leanLabel:({orthodox:'正统理论派',mass_organizer:'群众组织者',militant_underground:'强硬保卫派',intellectual_critic:'批判监督派'})[c.ideologyLean],
+        specialtyLabel: qualitative(phaseWorklineMeta(spec,s.phase).name),
+        ...(sec ? { secondarySpecialty: sec, secondarySpecialtyLabel: qualitative(phaseWorklineMeta(sec,s.phase).name) } : {}),
+        status:c.status, statusLabel:c.status==='hiding'&&s.phase===2?'暂离岗位':c.status === 'hiding' && c.onReserve ? '外地待命' : personnel[c.status], isReserve: Boolean(c.onReserve), assignedWorkline:c.assignedWorkline, bioNote:qualitative(c.bioNote),
         competenceTier:tier((c.competence - 50) * 2,'尚需带教','熟悉本行','能独当一面'), loyaltyTier:tier(c.loyalty,'去意已决','心有疑虑','立场坚定'),
-        heatTier:c.exposureHeat >= 82 ? '随时可能失联' : tier(c.exposureHeat,'行踪隐蔽','有人打听','有人盯梢'),
-        heatTone:c.exposureHeat >= 75 ? 'danger' : c.exposureHeat >= 33 ? 'amber' : 'calm',
+        heatTier:s.phase===2?'历史记录已归档':c.exposureHeat >= 82 ? '随时可能失联' : tier(c.exposureHeat,'行踪隐蔽','有人打听','有人盯梢'),
+        heatTone:s.phase===2?'calm':c.exposureHeat >= 75 ? 'danger' : c.exposureHeat >= 33 ? 'amber' : 'calm',
         ...(s.phase === 2 ? { corruptionTier:tier(c.corruptionDrift,'账目清白','优待渐多','私用成风') } : {}),
       };
     }),
@@ -200,6 +202,8 @@ function dossier(s: SimulationState, rows: ReturnType<typeof aggregateByClass> |
 }
 
 // 只有推进周期时写信、投递和出队。视图读取本身始终无副作用。
+import {teamDynamics} from './cadreRoster';
+import {policySummary} from './policyModifiers';
 export function publishReports(s: SimulationState, due: string[], briefing?: string, resolvedTurn = s.turn) {
   const { p1: p, turn } = s;
   const now = s.clock?.elapsedHours ?? 0;
@@ -210,6 +214,8 @@ export function publishReports(s: SimulationState, due: string[], briefing?: str
     feed.push({ id: [msgTurn, s.history.length, channel, feed.length].join('-'), turn: msgTurn, channel, sender:qualitative(sender), title:qualitative(title),
       body:qualitative(body), severity, reliabilityNote:qualitative(reliabilityNote) });
   };
+  const summary=policySummary(s as V4State);
+  if(summary)push('event_outcome','基层核查组','制度执行回报',summary,'info','执行组回报');
   const readyToDeliver = (entry: SimulationState['delayedReportQueue'][number]) =>
     entry.deliverAtHour !== undefined ? entry.deliverAtHour <= now : entry.deliverOnTurn <= turn;
   for (const entry of s.delayedReportQueue) if (readyToDeliver(entry)) feed.push(entry.report);
@@ -225,9 +231,9 @@ export function publishReports(s: SimulationState, due: string[], briefing?: str
   }
   if (s.clock?.stage === 'act3b' && s.climax) {
     const latest = s.climax.rounds.at(-1);
-    push('security_alert', '交接总值班室', latest ? `交接之夜 · 第 ${latest.round} 轮战报` : '交接之夜 · 动员令已签发',
-      latest ? (latest.progress > 0 ? '部分机构交接取得进展，仍须盯紧供能、清算与基层授权衔接。' : '本班次进展迟滞，多方仍在观望实效。')
-        : '全党转入六小时一班的昼夜交接节奏，请围绕四项公共职能分清主次、稳住秩序。',
+    push('security_alert', '起义总值班室', latest ? `起义之夜 · 第 ${latest.round} 轮战报` : '起义之夜 · 动员令已签发',
+      latest ? (latest.progress > 0 ? '部分战区夺权取得进展，仍须盯紧供能、清算与基层授权衔接。' : '本班次进展迟滞，多方仍在观望实效。')
+        : '全党转入六小时一班的昼夜值班节奏，请围绕四项公共职能分清主次、稳住秩序。',
       latest && latest.progress <= 0 ? 'critical' : 'warn', '当班交接簿', resolvedTurn);
   }
   const wire = templates.satiricalNewsWire;
@@ -261,17 +267,17 @@ export function publishReports(s: SimulationState, due: string[], briefing?: str
   }
   if (s.phase === 1 && (p.fiscalDeficit ?? 0) >= 65) push('public_news','财务组','军饷延期','驻地商户不再赊账，军属挤满了财政分局门厅。','warn','多地核对', resolvedTurn);
   if (s.phase === 2) {
-    for (const r of s.regions ?? []) if (vital(r) && (r.supplyHealth < 45 || r.hubStatus === 'regime_held')) {
-      push('security_alert','市政值班台',r.name + '断供警报',r.role === 'heavy_energy' ? '配电所已拉开分区闸刀，医院启用备用机组。' : '粮车未按期进城，面包房开始凭票限售。','critical','当班交接簿', resolvedTurn);
+    for (const r of s.regions ?? []) if (vital(r) && r.supplyHealth < 45) {
+      push('security_alert','市政值班台',r.name + '断供警报','本地公共服务承压，具体缺口需值班台确认。','critical','当班交接簿', resolvedTurn);
     }
     for (const c of s.cadreRoster ?? []) if (c.status === 'active' && c.corruptionDrift >= 35) {
-      push('security_alert','工人核账组',c.title + '名下出现特供单','仓库领用簿与公示账不符，代表要求经手人到场说明。','warn','账册待会签', resolvedTurn);
+      push('security_alert','工人核账组',c.title + '相关账务复核待办','估计存在账务复核需求，尚未经独立核实，不作个人违纪结论。','warn','账册待会签', resolvedTurn);
     }
     if (s.lifelines) {
       for (const id of ['power_cloud','payment_clearing','port_coldchain','medical_food'] as const) {
         const lf = s.lifelines[id];
-        if (lf && lf.stability < 40 && lf.oligarchStrikeRisk > 60) {
-          push('security_alert','供应链值守台',LIFELINE_META[id].name + '承压警报',LIFELINE_META[id].disruption,'critical','一线班组核报', resolvedTurn);
+        if (lf && lf.stability < 40) {
+          push('security_alert','供应链值守台',lifelineMeta(s,id).name + '服务缺口警报','公共服务稳定度偏低，具体原因尚待核实。','critical','一线班组核报', resolvedTurn);
         }
       }
     }
@@ -425,6 +431,15 @@ const channels:PressChannelId[]=['encrypted_mirror','factory_pamphlet','legal_te
 function previewLines(s:V4State,o:V4TurnOrders){
   const period = previewPeriod(s,o);
   const { plan,work,bill,preview,draft } = period;
+  const gap=preview.payableTotal-preview.plannedPayment;
+  if(preview.expenses.emergencyResponses>0&&(gap>0||preview.operatingNet<0||preview.runwayMonths<2.2)){
+    const original=previewPeriod(s,{...o,eventResponses:{},eventChoices:{}}).preview;
+    const crowd=Math.max(0,gap-(original.payableTotal-original.plannedPayment));
+    const amount=(n=0)=>n.toLocaleString('zh-CN')+' 元';
+    preview.warnings.unshift('急件签批提醒 · 未签急件预计自由结余 '+amount(original.projectedSpendableCash)+
+      (crowd?'，付款时将挤占常设线及培训等经费 '+amount(crowd):
+       '，签后预计自由结余 '+amount(preview.projectedSpendableCash)+'，储备承压')+'。可改选轻档或暂缓。');
+  }
   const pressChannelStatus=channels.map(channel=>{
     const left=(s.enemyOps?.sealedPressChannels[channel]??0)-s.clock.elapsedHours;
     return {channel,sealed:left>0,sealNote:qualitative(left>0?'渠道遭查封，距解封约 '+Math.ceil(left/DAY)+' 日':'发行渠道畅通')};
@@ -439,7 +454,8 @@ function previewLines(s:V4State,o:V4TurnOrders){
     const teamProfiles = draft.cadreRoster.filter(c => c.status === 'active' && teamIds.includes(c.id));
     const cadreCount = teamProfiles.length;
     const matchedSpecialtyCount = teamProfiles.filter(c => c.specialty === k || c.secondarySpecialty === k).length;
-    const crowdingWarning = cadreCount >= 3 ? qualitative(`同线集中 ${cadreCount} 名职业革命家，交叉暴露风险升高`) : null;
+    const dynamics=teamDynamics(draft,k,teamProfiles);
+    const crowdingWarning=dynamics.warning;
     const v=work[k],present=a.members+a.helpers+(a.localStaff??0)>0||cadreCount>0;
     const {localEfficiency:l,regionalBreadth:b,sustainedDepth:d}=dimensions[k];
     const powerLevel=!present||v<=0?0:b<.3||v<.36?1:b<.6||d<.42||v<.68?2:b<.82||d<.8||v<1?3:4;
@@ -450,22 +466,29 @@ function previewLines(s:V4State,o:V4TurnOrders){
     const warnings:string[]=[];
     if(s.phase===1&&WORKLINE_META[k].phase===2)warnings.push('接管后开放');
     else if(present){
-      if(cadreCount===0)warnings.push(SECRET_CORE_LINES.includes(k)?'秘密核心线缺职业革命家坐镇，易陷手工业风险':'无职业革命家坐镇，统筹效力折损');
+      if(cadreCount===0)warnings.push(s.phase===2?'暂缺主责人员，服务协调可能不足':SECRET_CORE_LINES.includes(k)?'秘密核心线缺职业革命家坐镇，易陷手工业风险':'无职业革命家坐镇，统筹效力折损');
       if(Math.min(bill.paidRatio[k],bill.paidRatio.infrastructure)<1)warnings.push('预算不足，欠付折损');
       if(!a.members&&!a.helpers)warnings.push('缺少实际出勤人手');
       if(powerLevel===4&&cadreCount<2)warnings.push('单人统筹接近上限，可增派专长骨干或转投薄弱线');
     }
-    if(k==='political_exposure'&&blocked)warnings.push('发行渠道遭查封，仅少量私下传阅');
-    if(k==='legal_platform'&&s.enemyOps?.publicAccountBanUntilHour>s.clock.elapsedHours)warnings.push('公域账号遭封禁，期间经营收入减半');
-    const targetFactionLabel = k === 'interparty_diplomacy' && plan.standing.diplomacyTargetFaction
+    if(s.phase===1&&k==='political_exposure'&&blocked)warnings.push('发行渠道遭查封，仅少量私下传阅');
+    if(s.phase===1&&k==='legal_platform'&&s.enemyOps?.publicAccountBanUntilHour>s.clock.elapsedHours)warnings.push('公域账号遭封禁，期间经营收入减半');
+    const targetFactionLabel = s.phase===1&&k === 'interparty_diplomacy' && plan.standing.diplomacyTargetFaction
       ? `主攻瓦解${FACTION_META[plan.standing.diplomacyTargetFaction].name} · ` : '';
-    return {powerLevel,powerLabel:qualitative([present ? '未形成有效战力' : '未派驻','局部试点','区域成网','跨区联动','全国纵深强劲'][powerLevel]),
+    const profile=tuning.work.profiles[k];
+    const profileLabel=s.phase===2?phaseWorklineMeta(k,s.phase).costHint:!profile.helperRequired?(k==='military_infiltration'?'高危秘密驻点 · 重资深党员与专职':'精干技术核心 · 无需外围帮手'):
+      profile.helperScale>=2000?'群众密集型 · 高度倚重外围帮手':profile.helperScale>=1300?'重人力产业线 · 需广泛党员与多地专职':'公开窗口 · 党员主办，帮手协作';
+    const staffingGuide=s.phase===2?'按公共服务工作量配班，专业人员和复核人员保持职责明确':!profile.helperRequired?'以专职和老党员组队，留出机动人手':
+      k==='rural_outreach'?'按农业就业规模铺设乡村驻点':k==='hub_factory_cells'?'按工业就业规模分设厂区班组':
+      k==='economic_agitation'?'随城镇与服务业用工量补充一线班组':profile.helperScale>=2000?'以多地专职带队，优先补足轮班帮手':'先配编采与接待党员，再补发行帮手';
+    const helperWarning=!profile.helperRequired&&a.helpers?(s.phase===2?'本线为专业服务线，普通外围班次不增效；可转投其他公共服务。':'本线为精干专业线，冗余外围帮手不增效且不收费，建议调往工厂、民生或互助线。'):null;
+    return {profileLabel,staffingGuide,helperWarning,powerLevel,powerLabel:qualitative([present ? (s.phase===2?'服务尚未形成':'未形成有效战力') : '未派驻','局部试点','区域成网','跨区联动','全国纵深强劲'][powerLevel]),
       localEfficiency:l>=.9?'本处运转顺畅':l>=.5?'本处可照常办事':l>0?'本处人手或经费吃紧':'尚无有效班次',
       regionalBreadth:b>=.82?'可支撑全国多地':b>=.6?'可跨区协作':b>=.3?'可串联周边据点':b>0?'仅覆局部少数节点，大部分地区尚未铺开':'尚无完整驻地班组',
       sustainedDepth:d>=.8?'长期积累扎实':d>=.42?'已有连续积累':'尚待持续跟进',
-      effectSummary:qualitative((focusRegionLabel?'驻点强攻'+focusRegionLabel+' · ':'')+targetFactionLabel+(present?'':'派驻后可')+effects[k]),
+      effectSummary:qualitative((focusRegionLabel?(s.phase===2?'服务地区：':'驻点强攻')+focusRegionLabel+' · ':'')+targetFactionLabel+(present?'':'派驻后可')+(s.phase===2?phaseWorklineMeta(k,s.phase).shortDesc:effects[k])),
       bottleneckWarning:warnings.length?qualitative(warnings.join('。')):null,focusRegionLabel,
-      cadreCount, matchedSpecialtyCount, crowdingWarning,
+      cadreCount, matchedSpecialtyCount, crowdingWarning,synergy:dynamics.synergy?'专长分工互补，交接顺畅。':undefined,
       deployedMembers, deployedHelpers, deployedLocalStaff};
   });
   const standingCentralSet = new Set<string>();
@@ -521,7 +544,7 @@ export function turnSummary(prev:V4State,s:V4State,work:LineEffort,progress:stri
   const fmtSignedYuan=(n:number)=>(n>0?'+':n<0?'-':'')+Math.abs(Math.round(n)).toLocaleString('zh-CN')+' 元';
   const core=s.organization.centralActive, names=s.lastPromotionNames?.join('、');
   const leaders=(Object.keys(work) as WorklineId[]).filter(k=>work[k]>0).sort((a,b)=>work[b]-work[a]).slice(0,3);
-  const main=leaders.map(k=>WORKLINE_META[k].name).join('、')||'各线未形成有效出勤';
+  const main=leaders.map(k=>phaseWorklineMeta(k,s.phase).name).join('、')||'各线未形成有效出勤';
   const issue=s.editorialHistory?.at(-1);
   const arrow=(n:number)=>Math.abs(n)<1e-6?'→':n>0?'↑':'↓';
   const shifts: readonly (readonly [string, number])[] = s.phase===2?[['城市保供',s.p2.cityMaintenance-prev.p2.cityMaintenance],['干部腐化',s.p2.cadreCorruption-prev.p2.cadreCorruption],['劳动纪律',s.p2.newLaborDiscipline-prev.p2.newLaborDiscipline]] as const:
@@ -572,24 +595,30 @@ export function buildClientView(state: SimulationState, previewOrders?: V4TurnOr
       ...(last.eventDigestLine ? { eventDigestLine: qualitative(last.eventDigestLine) } : {}),
     }:undefined;
     const lb = v4.lastBudget;
+    const monthly = v4.decisionMonthlyBudgets;
+    // 只接受与当前最后一张账单同一结算时点、连续且不重复的自然月清单。
+    const bills=lb&&monthly?.length&&monthly.length<=3&&monthly.at(-1)?.endsAtHour===lb.endsAtHour&&
+      monthly.every((b,i)=>b.endsAtHour>b.startsAtHour&&(i===0||monthly[i-1].endsAtHour===b.startsAtHour)) ? monthly : lb?[lb]:[];
+    const billSum=(get:(b:NonNullable<typeof lb>)=>number)=>bills.reduce((n,b)=>n+get(b),0);
+    const betweenBills=bills.reduce((n,b,i)=>i===0?n:n+b.openingCash-bills[i-1].projectedClosingCash-(bills[i-1].eventAdjustment??0),0);
     const lastBudgetSummary: LastBudgetSummaryView | undefined = lb ? {
-      operatingNet:(lb.operatingNet??(lb.projectedClosingCash-lb.openingCash-lb.income.emergency))+(lb.eventAdjustment??0),
-      principalRepaid:lb.principalRepaid??0,
+      operatingNet:billSum(b=>(b.operatingNet??(b.projectedClosingCash-b.openingCash-b.income.emergency))+(b.eventAdjustment??0))+betweenBills,
+      principalRepaid:billSum(b=>b.principalRepaid??0),
       restrictedCash:v4.finance.restrictedCash,spendableCash:s.resources.funds-v4.finance.restrictedCash,
       runwayMonths:cashRunway(v4.finance,s.resources.funds,v4.clock.elapsedHours,lb.monthlyCommitments??preview.budgetPreview.monthlyCommitments),
       turn: last?.turn ?? Math.max(1, v4.turn - 1),
-      periodDays: lb.meta?.periodDays ?? Math.round((lb.endsAtHour - lb.startsAtHour) / DAY),
-      openingCash: lb.openingCash,
-      totalIncome: lb.income.dues + (lb.income.helperDonations ?? 0) + lb.income.legalBusiness + lb.income.sympathizers + (lb.income.eventGrants ?? 0) + lb.income.emergency,
-      eventGrants: lb.income.eventGrants ?? 0,
-      payableTotal: lb.payableTotal,
-      plannedPayment: lb.plannedPayment,
-      unpaidObligations: lb.unpaidObligations,
-      lostServices: lb.lostServices,
-      eventAdjustment: lb.eventAdjustment ?? 0,
+      periodDays: Math.round((lb.endsAtHour-bills[0].startsAtHour)/DAY),
+      openingCash: bills[0].openingCash,
+      totalIncome:billSum(b=>(b.income.publicAppropriation??0)+b.income.dues+(b.income.helperDonations??0)+b.income.legalBusiness+b.income.sympathizers+(b.income.eventGrants??0)+b.income.emergency),
+      eventGrants:billSum(b=>b.income.eventGrants??0),
+      payableTotal:billSum(b=>b.payableTotal),
+      plannedPayment:billSum(b=>b.plannedPayment),
+      unpaidObligations:billSum(b=>b.unpaidObligations),
+      lostServices:billSum(b=>b.lostServices),
+      eventAdjustment:billSum(b=>b.eventAdjustment??0)+betweenBills,
       closingCash: lb.projectedClosingCash + (lb.eventAdjustment ?? 0),
-      eventCashLogs: (lb.eventCashLogs ?? []).map(item => ({ ...item, title: qualitative(item.title), choiceLabel: qualitative(item.choiceLabel) })),
-      tagCashLogs: (lb.tagCashLogs ?? []).map(item => ({ ...item, title: qualitative(item.title), choiceLabel: qualitative(item.choiceLabel) })),
+      eventCashLogs:bills.flatMap(b=>b.eventCashLogs??[]).map(item=>({...item,title:qualitative(item.title),choiceLabel:qualitative(item.choiceLabel)})),
+      tagCashLogs:bills.flatMap(b=>b.tagCashLogs??[]).map(item=>({...item,title:qualitative(item.title),choiceLabel:qualitative(item.choiceLabel)})),
     } : undefined;
     return { ...sv, ...preview, lastTurnSummary, ...(lastBudgetSummary ? { lastBudgetSummary } : {}) };
   })() : {};
@@ -602,7 +631,7 @@ export function buildClientView(state: SimulationState, previewOrders?: V4TurnOr
     turn, dateLabel: `第${Math.ceil(turn / 4)}年 · 第${(turn - 1) % 4 + 1}季度`, act: s.act, phase: s.phase,
     actLabel: templates.actLabels[s.act].replace(/^第.幕\s*·\s*/,''), countryId: s.countryId, countryName: qualitative(s.countryName), archetypeLabel: qualitative(s.archetypeLabel),
     resources: { cadres:s.resources.cadres, members:s.resources.members, helpers:s.resources.helpers, funds:s.resources.funds },
-    maxRecommendedWorklines: Math.min(s.resources.cadres, s.phase === 1 ? 10 : 12),
+    maxRecommendedWorklines: Math.min(s.resources.cadres, 10),
     channelFeed: s.reportHistory.map(item => ({ id:item.id, turn:item.turn, channel:item.channel, severity:item.severity,
       sender:qualitative(item.sender), title:qualitative(item.title), body:qualitative(item.body), reliabilityNote:qualitative(item.reliabilityNote) })),
     hardLedger: { ourDonorGroups, rivalCentristDonorGroups, ourUndergroundNodes: undergroundNodes,
@@ -618,11 +647,9 @@ export function buildClientView(state: SimulationState, previewOrders?: V4TurnOr
     phase2Lamps: s.phase === 2 && q.unlocked ? [lamp('specialistStatus', q.specialistUsability - q.specialistSabotageRisk / 5),
       lamp('cityMaintenance', q.cityMaintenance), lamp('cadreCorruption', q.cadreCorruption)] : [],
     activeEvents: s.schemaVersion === 4 ? [] : buildActiveEvents(s),
-    factionBriefs: factions.map(id => ({ id, name: FACTION_META[id].name, relation: p.factionRelations[id],
-      activityNote: (p.factionStrength[id] > 70 ? '声势正盛。' : p.factionStrength[id] > 45 ? '积极活动。' : p.factionStrength[id] > 25 ? '局部活跃。' : '日渐式微。') + FACTION_META[id].shortDesc })),
+    factionBriefs: factions.map(id => ({ id, name: FACTION_META[id].name, relation: p.factionRelations[id] })),
     lastStance: s.lastStance, lastFundraising: s.lastFundraising, partyRuleMode: p.partyRuleMode,
     cyberLamps: cyberLamps(s).map(item => ({ ...item, label: qualitative(item.label), tierText: qualitative(item.tierText), briefNote: qualitative(item.briefNote) })),
-    lastCyberOp: s.lastCyberOp ?? 'passive_opsec',
     lifelines: lifelineViews(s).map(item => ({ ...item, name: qualitative(item.name), stabilityTier: qualitative(item.stabilityTier),
       leverageTier: qualitative(item.leverageTier), sabotageTier: qualitative(item.sabotageTier), briefNote: qualitative(item.briefNote) })),
     priorityLifelineId: s.priorityLifelineId ?? null,

@@ -1,10 +1,10 @@
 import balance from '../../data/balance/v4_balance.json';
 import type { ExternalFactionId, StandingOrders, V4State, V4TurnOrders, WorkforceAvailability, WorkforcePlan, WorkforceReservation, WorklineAllocation, WorklineId } from '../../data/schema/data_contract';
-import { activeProfessionals, availablePromotionSeats, newcomers, trainees } from './organizationGrowth';
+import { rotationBase, activeProfessionals, availablePromotionSeats, newcomers, trainees } from './organizationGrowth';
 import { deploymentRequests, eventCatalog, periodDemand, type EventCatalog } from './eventDeployment';
 import { cap, count, hours, stepHours } from './simulationClock';
 const cfg = balance.work, rates = balance.organization.attendance;
-import {byLine,worklines,compressAllocations} from './stanceSystem';
+import {byLine,worklines,compressAllocations,bridgePhase2StandingOrders} from './stanceSystem';
 import {currentCampaigns,campaignCap} from './modernSupplyChain';
 import { secretCoreCoverage } from './cadreRoster';
 import { factionIds } from './factionDynamics';
@@ -13,15 +13,46 @@ export {byLine,worklines,compressAllocations,currentCampaigns};
 export {computeWorklineEffectiveness} from './stanceSystem';
 type Focus=Partial<Record<WorklineId,RegionRoleTag|null>>;
 export const fieldLines:WorklineId[]=['hub_factory_cells','peripheral_mutual_aid','underground_network','rural_outreach','military_infiltration','city_supply_defense'];
-import { cellAttendance, cellCapacityMembers, vettingCapacity } from './organizationGrowth';
+import { cellCapacityMembers, vettingCapacity } from './organizationGrowth';
 export const phaseTwoLine = (id: WorklineId) => id === 'specialist_oversight' || id === 'city_supply_defense';
-export function availableWorkforce(s: V4State): WorkforceAvailability {
-  const o = s.organization, attendance = 1 - cap(s.p1.fatigue / 100) * .55;
-  const leaders = count(o.branchLeaders - trainees(o, 'professional'));
-  const regular = leaders + count(o.veterans - trainees(o, 'branch')) * cellAttendance(o);
-  return { professionalStaff: activeProfessionals(o), members: Math.floor(regular * rates.members * attendance) + availableNew(s), helpers: Math.floor(o.helpers * rates.helpers * attendance) };
+/** Registered service capacity is not the nominal roll. Pre-consolidation and old saves fall back to the original counts. */
+export function effectiveServiceRegister(s: V4State) {
+  const o=s.organization, newCount=newcomers(o), mature=o.branchLeaders+o.veterans;
+  const roster=rotationBase(s);
+  const reg=s.phase===2?(o.serviceRegister??roster):roster;
+  const registeredNew=count(reg.newcomers);
+  if(registeredNew>count(reg.members))throw new RangeError('登记预备人数超出服务名册');
+  const regularMembers=Math.min(mature,reg.members-registeredNew);
+  const eligibleNew=Math.min(newCount,registeredNew);
+  return {members:regularMembers+eligibleNew,regularMembers,newcomers:eligibleNew,helpers:Math.min(o.helpers,count(reg.helpers))};
 }
-function availableNew(s: V4State) { return Math.floor(newcomers(s.organization) * cellAttendance(s.organization)*rates.newcomers * (1 - cap(s.p1.fatigue / 100) * .55)); }
+export function initializeServiceRegister(s: V4State) {
+  if(s.phase!==2)return;
+  const {members,newcomers,helpers}=effectiveServiceRegister(s); // validate existing cap on load as well
+  const r=s.organization.serviceRegister??={members,newcomers,helpers};
+  r.lastSyncedHour??=s.clock.elapsedHours;
+  r.verificationBacklog??=0;
+}
+function serviceAttendance(s: V4State) {
+  const o=s.organization, reg=effectiveServiceRegister(s);
+  const leaders=Math.min(o.branchLeaders,reg.regularMembers), veterans=reg.regularMembers-leaders;
+  const subjects=veterans+reg.newcomers;
+  const cellFactor=1-.5*Math.max(0,subjects-cellCapacityMembers(o))/Math.max(1,subjects);
+  return {reg,leaders,veterans,cellFactor,fatigueFactor:1-cap(s.p1.fatigue/100)*.55};
+}
+export function availableWorkforce(s: V4State): WorkforceAvailability {
+  const o=s.organization,{reg,leaders,veterans,cellFactor,fatigueFactor}=serviceAttendance(s);
+  const regular=Math.max(0,leaders-trainees(o,'professional'))+Math.max(0,veterans-trainees(o,'branch'))*cellFactor;
+  const a=s.phase===2&&o.serviceRegister?.attendance;
+  if(a)return {professionalStaff:activeProfessionals(o),members:Math.min(Math.floor(a.members),Math.floor(regular)+reg.newcomers),helpers:Math.min(reg.helpers,Math.floor(a.helpers))};
+  return {professionalStaff:activeProfessionals(o),members:Math.floor(regular*rates.members*fatigueFactor)+availableNew(s),helpers:Math.floor(reg.helpers*rates.helpers*fatigueFactor)};
+}
+function availableNew(s: V4State) {
+  const {reg,cellFactor,fatigueFactor}=serviceAttendance(s);
+  const a=s.phase===2&&s.organization.serviceRegister?.attendance;
+  if(a)return Math.min(reg.newcomers,Math.floor(a.newcomers),availableWorkforce(s).members);
+  return Math.floor(reg.newcomers*cellFactor*rates.newcomers*fatigueFactor);
+}
 export function inheritStandingOrders(s: V4State, o: V4TurnOrders = {}): StandingOrders {
   const last = s.standingOrders, free = availableWorkforce(s);
   const reserveMembers = Math.min(free.members,count(o.reserveMembers ?? last?.reserveMembers ?? 0));
@@ -111,7 +142,8 @@ export function inheritStandingOrders(s: V4State, o: V4TurnOrders = {}): Standin
   const rawTarget = Object.hasOwn(o, 'diplomacyTargetFaction') ? o.diplomacyTargetFaction : last?.diplomacyTargetFaction;
   if (rawTarget && !factionIds.includes(rawTarget)) throw new Error('统战目标政党不明');
   const diplomacyTargetFaction: ExternalFactionId | null = rawTarget ?? null;
-  return {allocations,cadreAssignments,cadreTeamAssignments,reserveMembers,reserveHelpers,worklineFocusRegions,diplomacyTargetFaction};
+  const standing={allocations,cadreAssignments,cadreTeamAssignments,reserveMembers,reserveHelpers,worklineFocusRegions,diplomacyTargetFaction};
+  return s.phase===2?bridgePhase2StandingOrders(standing):standing;
 }
 export function planWorkforce(s: V4State, orders: V4TurnOrders = {}, dt = stepHours(s.clock), catalog: EventCatalog = eventCatalog): WorkforcePlan {
   if (hours(dt) > stepHours(s.clock)) throw new RangeError('排班超出本期');

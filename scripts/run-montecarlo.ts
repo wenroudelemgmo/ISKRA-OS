@@ -4,14 +4,15 @@ import { MONTH, YEAR, STAGE_HOURS, stepHours } from '../src/engine/simulationClo
 import { buildActiveEvents } from '../src/engine/translator';
 import { eventCatalog, periodDemand } from '../src/engine/eventDeployment';
 import { responseCost } from '../src/engine/operatingBudget';
-import { computeWorklineEffectiveness } from '../src/engine/stanceSystem';
+import { computeWorklineEffectiveness,distributeLines } from '../src/engine/stanceSystem';
 class SimulationTimeout extends Error {}
 import {
   activeProfessionals, availableWorkforce, buildClientView, createDefaultOrders, createInitialState,
-  domains, domainScore, fundingLimits, listCountries, nationalOrgReadiness, pressAgenda, readyForUprising,
+  domains, domainScore, listCountries, nationalOrgReadiness, pressAgenda, readyForUprising,
   serializeState, stepTurn, uprisingChecks,
 } from '../src/engine';
 import { eventById, eventAllowed,classifyEventTrack, eventCooldownHours } from '../src/engine/contradictionEngines';
+import { PHASE2_WORKLINE_IDS } from '../src/engine/metadata';
 import { lines } from '../src/engine/partySystem';
 import type {
   ClimaxOrder, CountryArchetypeId, EndingId, SimulationState, TurnOrders, V4State, WorklineId,
@@ -96,7 +97,7 @@ export function strategyOrders(state: SimulationState, strategy: Strategy): Turn
         });
         reserveRatio = 0.05;
       } else if (s.phase === 2) {
-        priority = ['city_supply_defense', 'specialist_oversight', 'intel_audit_discipline', 'rural_outreach', 'hub_factory_cells', 'peripheral_mutual_aid'];
+        priority = [...PHASE2_WORKLINE_IDS];
         reserveRatio = 0.15;
         if (s.p2.cadreCorruption > 28 || p.partyPurity < 75) {
           o.purgeAction = p.peripheralCoverage >= 45 ? 'grassroots_review' : 'frontline_probation';
@@ -226,34 +227,12 @@ export function strategyOrders(state: SimulationState, strategy: Strategy): Turn
     }
   }
 
-  if(strategy==='辩证列宁' && s.turn>3){
-    const load=freeCashPool/Math.max(W,fixed);
-    reserveRatio=Math.max(reserveRatio,load<1?.62:load<3?.47:.3);
-  }
   const reserveMembers = Math.max(Math.floor(avail.members*reserveRatio),limitM-spareM);
   const reserveHelpers = Math.max(Math.floor(avail.helpers*reserveRatio),limitH-spareH);
   o.reserveMembers=reserveMembers; o.reserveHelpers=reserveHelpers;
-  let remM=avail.members-reserveMembers, remH=avail.helpers-reserveHelpers;
+  const remM=avail.members-reserveMembers, remH=avail.helpers-reserveHelpers;
   const reservedLocal = Math.max(0,eventStaff-spareK-freeCentral);
-  let remLocal = s.organization.local.active-reservedLocal;
-
-  priority.forEach((id, i) => {
-    const left = priority.length - i;
-    const weight = i < 4 ? 1.35 : 0.8;
-    const members = i === priority.length - 1 ? remM : Math.min(remM, Math.round((remM / left) * Math.min(1.5, weight)));
-    const helpers = i === priority.length - 1 ? remH : Math.min(remH, Math.round((remH / left) * Math.min(1.5, weight)));
-    // 每条缺少中央负责人的线先补一名地方骨干，避免余数全压在末位。
-    const localStaff = strategy === '辩证列宁'
-      ? Math.ceil(remLocal / left)
-      : Math.floor(remLocal / left);
-    o.allocations[id] = {
-      cadreAssigned: i < activeCentral,
-      members,
-      helpers,
-      localStaff,
-    };
-    remM -= members; remH -= helpers; remLocal -= localStaff;
-  });
+  o.allocations=distributeLines(priority,remM,remH,s.organization.local.active-reservedLocal,activeCentral);
 
   if (strategy === '辩证列宁') {
     // 优先保证每条主力线 1 名最匹配职业革命家；人手充裕时按专长给高优线配第 2 名组成核心小组（不超过 2 人防扎堆暴露）
@@ -358,21 +337,32 @@ export function batch(country: CountryArchetypeId, strategy: Strategy, n: number
   let counterGames = 0, consolidated = 0, timeouts = 0, invariantFailures = 0;
   let window = 0, climaxCount = 0, takeover = 0, turns = 0, maxMembers = 0, maxCadres = 0, special = 0;
   const errors: string[] = [];
+  let agriculture=0,services=0,agrShard=0,srvShard=0;
   for (let seed = start; seed < start + n; seed++) {
     try {
+      const seen=new Set<string>();
+      const observe=(x:V4State)=>{
+        if(x.turn<=10)for(const item of x.eventInstances)seen.add(item.eventId);
+      };
+      observe(createInitialState(country,seed));
       const s = play(strategy, seed, country,280,x=>{
+        observe(x);
         const {free,runway}=liquidity(x);
         peakCash=Math.max(peakCash,x.resources.funds);
         if(x.phase===2){late.push(runway);lateCash.push(free)}
         else if(x.act===2){mid.push(runway);midCash.push(free)}
       });
       centralArrests+=s.cadreRoster.filter(c=>c.status==='arrested').length;
+      const topics=[...seen].map(id=>eventTopic(eventById.get(id)!).domain);
+      agriculture+=Number(topics.includes('A'));services+=Number(topics.includes('S'));
+      agrShard+=Number([...seen].some(id=>id.startsWith('EV_V11_AGR_')));
+      srvShard+=Number([...seen].some(id=>id.startsWith('EV_V11_SRV_')));
       const year=s.history.find(h=>h.elapsedHours===YEAR);
       if(year && year.members!==undefined && year.helpers!==undefined){
         annualSamples++;
         annualMembers.push(year.members);
         annualHelpers.push(year.helpers);
-        if(year.members>=1300 && year.members<=2200 && year.helpers>=18000 && year.helpers<=35000)annualInRange++;
+        if(year.members>=4500 && year.members<=11500 && year.helpers>=65000 && year.helpers<=160000)annualInRange++;
       }
       counts[s.ending!.endingId]++;
       if (s.history.some(h => h.act === 3)) window++;
@@ -403,11 +393,12 @@ export function batch(country: CountryArchetypeId, strategy: Strategy, n: number
   return {
     国家: listCountries().find(c => c.id === country)!.codeName,
     策略: strategy,
+    agriculture,services,agrShard,srvShard,
     二幕月数:median(mid),重建月数:median(late),二幕自由金:median(midCash),重建自由金:median(lateCash),现金峰值:peakCash,
     局数: n,
     ...counts,
     第三幕: window,
-    交接之夜: climaxCount,
+    起义之夜: climaxCount,
     接管: takeover,
     满期前复辟: earlyRestorations,
     反扑告急: remnantPeaks.filter(v => v > 65).length,
@@ -439,8 +430,8 @@ export function runMonteCarlo(n = 20, start = 1) {
     const act2=trace.find(x=>x.stage==='act2')?.turn;
     if (trace.length!==13 || !year || trace[0].net<=0 || trace.some(x=>x.localActive<2*x.centralActive))
       throw new Error(c.codeName+' 年度财政、名册或逐期记录异常');
-    if (c.id===mainCountry && (year.members<1300 || year.members>2200 || year.helpers<18000 ||
-        year.helpers>35000 || year.raidCount<2 || year.raidCount>6))
+    if (c.id===mainCountry && (year.members<4500 || year.members>11500 || year.helpers<65000 ||
+        year.helpers>160000 || year.raidCount<2 || year.raidCount>6))
       throw new Error('维拉尼亚年度扩员或反扑频率越界');
     return {国家:c.codeName,首期常规结余:trace[0].net,进入二幕:act2,一年党员:year.members,一年帮手:year.helpers,
       一年反扑:year.raidCount,中央:year.centralActive,地方:year.localActive};
@@ -449,8 +440,8 @@ export function runMonteCarlo(n = 20, start = 1) {
   if(STAGE_HOURS.act2!==720 || checkpoints.filter(x=>x.进入二幕 && x.进入二幕>=4 && x.进入二幕<=6).length<4)
     throw new Error('危机节奏偏离月度步长或筑网期过短、过长');
   const rows=countries.flatMap(c=>strategies.map(strategy=>batch(c.id,strategy,n,start)));
-  console.table(rows.map(({国家,策略,局数,total_victory,第三幕,交接之夜,接管,巩固满期,中央峰值,中央峰值中位,中央达十人,遭反扑,错误,超时,守恒违背})=>
-    ({国家,策略,局数,胜局:total_victory,第三幕,交接之夜,接管,巩固满期,中央峰值,中央峰值中位,中央达十人,遭反扑,错误,超时,守恒违背})));
+  console.table(rows.map(({国家,策略,局数,total_victory,第三幕,起义之夜,接管,巩固满期,中央峰值,中央峰值中位,中央达十人,遭反扑,错误,超时,守恒违背})=>
+    ({国家,策略,局数,胜局:total_victory,第三幕,起义之夜,接管,巩固满期,中央峰值,中央峰值中位,中央达十人,遭反扑,错误,超时,守恒违背})));
   const summary=strategies.map(策略=>{
     const group=rows.filter(r=>r.策略===策略);
     const sum=(key:'局数'|'total_victory'|'接管'|'巩固满期'|'遭反扑'|'错误'|'超时'|'守恒违背'|'中央达十人')=>group.reduce((t,r)=>t+r[key],0);
@@ -462,12 +453,13 @@ export function runMonteCarlo(n = 20, start = 1) {
     国家:r.国家, 胜率:r.胜率, 招安:r.coopted_pseudo_win, 冒进:r.adventurist_defeat,
     政变:r.missed_window_coup, 内部崩溃:r.internal_collapse, 接管:r.接管, 接管后复辟:r.post_takeover_restoration,
     满期前复辟:r.满期前复辟, 反扑告急:r.反扑告急, 平均反扑峰值:r.平均反扑峰值,
-    未进第三幕:r.局数-r.错误-r.第三幕, 第三幕未交接:r.第三幕-r.交接之夜, 交接失败:r.交接之夜-r.接管,
+    未进第三幕:r.局数-r.错误-r.第三幕, 第三幕未起义:r.第三幕-r.起义之夜, 起义失败:r.起义之夜-r.接管,
     中央不足十人:r.局数-r.错误-r.中央达十人,
   })));
   const main=rows.find(r=>r.国家===countries.find(c=>c.id===mainCountry)!.codeName&&r.策略==='辩证列宁')!;
   const route=summary.find(r=>r.策略==='辩证列宁')!;
   const correct=rows.filter(r=>r.策略==='辩证列宁');
+  console.table(correct.map(r=>({国家:r.国家,主线局数:r.局数,前十期农业遇到局数:r.agriculture,服务:r.services,农业新片:r.agrShard,服务新片:r.srvShard})));
   console.table(rows.map(({国家,策略,二幕月数,重建月数,二幕自由金,重建自由金,现金峰值})=>({国家,策略,二幕月数,重建月数,二幕自由金,重建自由金,现金峰值})));
   console.log('维拉尼亚第360天',main.年度样本,'局，党员范围',main.一年党员,'帮手范围',main.一年帮手,'两项达标',main.年度达标,
     '七国主线终局中央在押合计',correct.reduce((sum,r)=>sum+r.中央在押,0));
@@ -508,8 +500,76 @@ export function traceCountry(country = mainCountry, seed = 1, periods = 13) {
   }
   return rows;
 }
+import { eventTopic } from '../src/engine/eventTopics';
+const styles=['十线90','六线85','轻档85','最贵90','合法95','辩证列宁'] as const;
+export function playerOrders(s:V4State,style:typeof styles[number]){
+  if(style==='辩证列宁')return strategyOrders(s,style);
+  const o=createDefaultOrders(s), avail=availableWorkforce(s);
+  o.editorialTopic=pressAgenda(s).recommendedEditorialTopics[0];
+  o.editorialChannel='encrypted_mirror';
+  if(s.p1.partyUnity<72||s.p1.partyPurity<75)o.purgeAction=s.p1.peripheralCoverage>=45?'grassroots_review':'frontline_probation';
+  const focus:WorklineId[]=['political_exposure','underground_network','hub_factory_cells','peripheral_mutual_aid','economic_agitation','intel_audit_discipline'];
+  const selected=s.phase===2?[...PHASE2_WORKLINE_IDS]:style.endsWith('85')?focus:lines.filter(k=>!['specialist_oversight','city_supply_defense'].includes(k));
+  const usage=style.endsWith('85')?.85:style==='合法95'?.95:.9;
+  const weight=(k:WorklineId)=>k==='legal_platform'&&style==='合法95'?4:1;
+  const publicLines=selected.filter(k=>!['underground_network','military_infiltration','interparty_diplomacy','intel_audit_discipline','specialist_oversight'].includes(k));
+  const divide=(ids:WorklineId[],n:number,k:WorklineId)=>{
+    const units=ids.flatMap(id=>Array<WorklineId>(weight(id)).fill(id));
+    return units.reduce((a,id,i)=>a+(id===k?Math.floor(n/units.length)+Number(i<n%units.length):0),0);
+  };
+  o.reserveMembers=o.reserveHelpers=0;
+  o.cadreAssignments={};o.cadreTeamAssignments={};
+  for(const k of lines)o.allocations[k]={members:divide(selected,Math.floor(usage*avail.members),k),
+    helpers:divide(publicLines,Math.floor(usage*avail.helpers),k),localStaff:divide(selected,s.organization.local.active,k),
+    cadreAssigned:selected.includes(k)};
+  o.eventResponses={};o.eventChoices={};
+  let heavy=false,handled=0;
+  const short=stepHours(s.clock)<=72;
+  const threshold=(short?1.6:12)*s.nationalScale.medianMonthlyIncome;
+  for(const card of buildActiveEvents(s)){
+    const opts=card.responseRequirements!.map(r=>({id:r.choiceId,cost:r.estimatedCost??r.demand.fixedCost})).sort((a,b)=>a.cost-b.cost);
+    const expensive=style==='最贵90', light=style==='轻档85';
+    const score=(r:typeof opts[number])=>{
+      const c=card.choices.find(c=>c.id===r.id)!;
+      return Number(isBadRoute(c))*10+['已有基础','尚欠火候','准备薄弱','极易受挫'].indexOf(c.prepAssessment)*2+
+        Number((heavy||short)&&r.cost>threshold)*20;
+    };
+    const pick=expensive?opts.at(-1)!:light?opts[0]:[...opts].sort((a,b)=>score(a)-score(b)||b.cost-a.cost)[0];
+    if(!expensive&&!light&&(handled>=(short?2:4)||((heavy||short)&&pick.cost>threshold)))continue;
+    if(pick.cost>threshold)heavy=true;
+    handled++;
+    o.eventResponses[card.instanceId!]={choiceIds:[pick.id],priority:1};
+  }
+  return o;
+}
+export function stress(seed=1,detail=false){
+  for(const c of listCountries()){
+    const results=styles.map(style=>{
+      let s=createInitialState(c.id,seed),loss=0,first=0,peak=0,covered=0,time=0;
+      const run:number[]=[],seen=new Set<string>(),freq={A:0,I:0,S:0,M:0,G:0,AGR:0,SRV:0};
+      for(let t=1;t<=24&&!s.ending;t++){
+        if(t<=10)for(const x of s.eventInstances)if(!seen.has(x.id)){
+          seen.add(x.id);freq[eventTopic(eventById.get(x.eventId)!).domain]++;
+          if(x.eventId.includes('_AGR_'))freq.AGR++;
+          if(x.eventId.includes('_SRV_'))freq.SRV++;
+        }
+        s=stepTurn(s,playerOrders(s,style));
+        const b=s.lastBudget!,{free,runway}=liquidity(s);
+        run.push(runway);peak=Math.max(peak,free);
+        if(b.lostServices||b.unpaidObligations){first ||=t;loss++}
+        time+=b.endsAtHour-b.startsAtHour;
+        if(runway>=2&&runway<=6)covered+=b.endsAtHour-b.startsAtHour;
+        if(detail&&style==='十线90')console.log(t,free,runway,b.income,b.expenses,b.meta?.obligatoryReliefHeads);
+      }
+      return {style,T:run.length,T8:run[7],mid:median(run.slice(7)),min:Math.min(...run),end:run.at(-1),first,loss,peak,pct:Math.round(100*covered/time),freq,run,
+        ending:s.ending?.endingId,months:time/MONTH};
+    });
+    console.log(JSON.stringify({country:c.codeName,seed,results}));
+  }
+}
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  if(process.argv.includes('--cases')) {
+  if(process.argv.includes('--stress')) stress(Number(process.argv[3]??1));
+  else if(process.argv.includes('--cases')) {
     const s=createInitialState(mainCountry,1);
     const c=s.cadreRoster[0];
     c.specialty='political_exposure'; c.competence=95;
@@ -529,5 +589,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     for (const c of listCountries()) console.log(JSON.stringify({country:c.codeName, rows:traceCountry(c.id,1,24)}));
   } else if(process.argv.includes('--sample')) {
     for(const c of listCountries()) console.log(JSON.stringify(batch(c.id,'辩证列宁',Number(process.argv[3]??20),Number(process.argv[4]??1))));
-  } else runMonteCarlo();
+  } else {
+    stress();
+    runMonteCarlo();
+  }
 }

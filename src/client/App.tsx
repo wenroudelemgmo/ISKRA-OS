@@ -49,8 +49,8 @@ const STAGE_TRANSITION_NOTICE: Record<SimulationStage, string> = {
   act1: '地下筑网与国情摸底',
   act2: '局势升温 · 危机发酵，多方角逐',
   act3a: '决断在即 · 留意军警与联络安全',
-  act3b: '交接之夜 · 逐班核对回报',
-  act4: '权力移交完成 · 进入二十四个月保供巩固期',
+  act3b: '起义之夜 · 逐班决断攻坚',
+  act4: '无产阶级夺权胜利 · 进入二十四个月专政巩固期',
 };
 
 function emptyAllocations(): Record<WorklineId, WorklineAllocation> {
@@ -252,8 +252,6 @@ export const App: React.FC = () => {
       defaults.editorialTopic = pressAgenda(loaded).recommendedEditorialTopics[0];
     }
     defaults.editorialChannel = loaded.lastEditorialChannel ?? 'encrypted_mirror';
-    defaults.reserveMembers = 0;
-    defaults.reserveHelpers = 0;
     const ready = syncNamedCadreOrders(loaded, defaults);
     if (importing) {
       const result = confirmImport(record, prompt => window.confirm(prompt));
@@ -558,7 +556,7 @@ export const App: React.FC = () => {
         setOrders((prev) => {
           if (!prev) return prev;
           const freshState: V4State = { ...simState, standingOrders: undefined };
-          const defaults = createDefaultOrders(freshState);
+          const defaults = createDefaultOrders(freshState,true);
           return syncNamedCadreOrders(simState, {
             ...prev,
             allocations: defaults.allocations,

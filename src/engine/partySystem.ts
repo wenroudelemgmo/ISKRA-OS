@@ -1,8 +1,8 @@
-import type { FundraisingMethod, SimulationState, TurnOrders, WorklineId } from '../../data/schema/data_contract';
-import { FUNDRAISING_META, PRIORITY_LIFELINE_COST, PRIORITY_REGION_COST, WORKLINE_META } from './metadata';
+import type { SimulationState, WorklineId } from '../../data/schema/data_contract';
+import { WORKLINE_META } from './metadata';
+import {recordPractice,modifiers} from './policyModifiers';
 import { advanceGroups, aggregate, groupIds, workerIds } from './classMatrix';
 import { clamp, unit, type Effort } from './politicalEconomy';
-import { plant } from './contradictionEngines';
 import { enemyState } from './enemyAI';
 import type { V4State,V4TurnOrders,StanceOutcome } from '../../data/schema/data_contract';
 import { QUARTER, decayForHours } from './simulationClock';
@@ -49,9 +49,12 @@ export function advanceParty(s:V4State,o:V4TurnOrders,w:Effort,a:StanceOutcome,d
   const audit=w.intel_audit_discipline, aid=w.peripheral_mutual_aid, net=w.underground_network, retreat=levels.strategic_retreat;
   p.partyRuleMode=o.partyRuleMode??p.partyRuleMode;
   const central=p.partyRuleMode==='formal_centralism';
+  recordPractice(s,p.partyRuleMode,audit>0?1:0);
+  if(o.purgeAction==='grassroots_review')recordPractice(s,o.purgeAction,audit);
+  const rules=modifiers(s);
   for(const id of lines)p.preparedness[id]=persist(p.preparedness[id],.91,w[id]*23);
   p.legalPresence=persist(p.legalPresence,.96,w.legal_platform*(9+6*levels.legal_public_agitation));
-  p.undergroundResilience=persist(p.undergroundResilience,.96,10*net+3*retreat+3*levels.clandestine_buildup);
+  p.undergroundResilience=persist(p.undergroundResilience,.96,10*net*rules.security+3*retreat+3*levels.clandestine_buildup);
   const coreCov = secretCoreCoverage(s);
   const craftGap = coreCov.covered <= 1 ? 1 - coreCov.ratio : Math.max(0, 0.5 - coreCov.ratio);
   const helperSpread = Math.max(0, (s.organization.helpers / Math.max(1, s.organization.centralActive * 220)) - 1);
@@ -63,6 +66,7 @@ export function advanceParty(s:V4State,o:V4TurnOrders,w:Effort,a:StanceOutcome,d
   p.rhetoricHypocrisy=update(p.rhetoricHypocrisy,levels.general_political_strike*p.legalBaggage/10-audit);
   const review=o.purgeAction==='grassroots_review'?audit*unit(p.peripheralCoverage/60)*unit(p.intelAccuracy/65):0;
   const probation=o.purgeAction==='frontline_probation'?Math.max(w.hub_factory_cells,w.rural_outreach,aid):0;
+  if(probation)recordPractice(s,'frontline_probation',probation);
   if(s.phase===1){
     const ops = enemyState(s);
     const intake=unit(s.organization.newcomers.reduce((n,c)=>n+c.count,0)/Math.max(1,s.resources.members)*6);

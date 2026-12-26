@@ -207,5 +207,47 @@
   },
   "EV_V11_ATL_34": {
     "debtStress": 64
+  },
+  "EV_V15_D01F_49": {
+    "inflationRate": 75
+  },
+  "EV_V15_D02G_40": {
+    "inflationRate": 75
+  },
+  "EV_V15_D02G_50": {
+    "inflationRate": 75
+  },
+  "EV_V15_D02L_49": {
+    "inflationRate": 75
+  },
+  "EV_V15_D04H_41": {
+    "inflationRate": 75
+  },
+  "EV_V15_D06S_50": {
+    "inflationRate": 75
+  },
+  "EV_V15_D07A_40": {
+    "inflationRate": 75
+  },
+  "EV_V15_D07D_44": {
+    "inflationRate": 75
+  },
+  "EV_V15_D08A_48": {
+    "inflationRate": 76
+  },
+  "EV_V15_D09J_39": {
+    "inflationRate": 75
+  },
+  "EV_V15_D10C_49": {
+    "inflationRate": 75
+  },
+  "EV_V15_D11C_35": {
+    "inflationRate": 75
+  },
+  "EV_V15_D12A_34": {
+    "inflationRate": 75
+  },
+  "EV_V15_D12K_49": {
+    "spontaneity": 55
   }
 }

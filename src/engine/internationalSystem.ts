@@ -10,7 +10,8 @@ export function createInternational(s: SimulationState): InternationalState {
 export function blockadePressure(s: SimulationState) {
   const a = s.international ?? createInternational(s);
   // 金融清算限制比货运禁令更难绕开，列强分歧仍能打开部分替代航线。
-  return a.hegemonPressure * (1 - .0045 * a.foreignLaborWave) * (1 - .005 * a.greatPowerRivalry);
+  const clearing=s.phase===2?1-(s.cyber?.clearingAutonomy??0)*.003:1;
+  return a.hegemonPressure * (1 - .0045 * a.foreignLaborWave) * (1 - .005 * a.greatPowerRivalry)*clearing;
 }
 import { MONTH, QUARTER, naturalSteps } from './simulationClock';
 import { draw } from './prng';

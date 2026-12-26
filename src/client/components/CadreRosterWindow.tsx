@@ -10,7 +10,7 @@ import type {
   TurnOrders,
   WorklineId,
 } from '@data/schema/data_contract';
-import { FACTION_META, WORKLINE_META } from '@engine/index';
+import { FACTION_META, phaseWorklineMeta, PHASE2_WORKLINE_IDS } from '@engine/index';
 import { soundManager } from '@client/audio/soundManager';
 
 interface CadreRosterWindowProps {
@@ -39,7 +39,6 @@ const PHASE1_LINES: WorklineId[] = [
   'interparty_diplomacy',
 ];
 
-const PHASE2_LINES: WorklineId[] = ['specialist_oversight', 'city_supply_defense'];
 
 const PURGE_OPTIONS: Array<{ id: PurgeAction; label: string; desc: string }> = [
   { id: 'none', label: '常规运转', desc: '不额外整顿，扩张期纯洁度随新血入党自然稀释。' },
@@ -74,7 +73,7 @@ export const CadreRosterWindow: React.FC<CadreRosterWindowProps> = ({
   const roster = view.cadreRoster ?? [];
   const cadreDirectives = orders.cadreDirectives ?? [];
   const availableWorklines =
-    view.phase === 2 ? [...PHASE2_LINES, ...PHASE1_LINES] : PHASE1_LINES;
+    view.phase === 2 ? PHASE2_WORKLINE_IDS : PHASE1_LINES;
 
   const findAssignedWorkline = (cadreId: string): WorklineId | '' => {
     for (const [wl, list] of Object.entries(orders.cadreTeamAssignments ?? {})) {
@@ -280,7 +279,7 @@ export const CadreRosterWindow: React.FC<CadreRosterWindowProps> = ({
                 </button>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 5 }}>
-                {PURGE_OPTIONS.map((p) => (
+                {PURGE_OPTIONS.filter(p => view.phase === 1 || p.id !== 'top_down_cleanse').map((p) => (
                   <button
                     key={p.id}
                     type="button"
@@ -327,7 +326,7 @@ export const CadreRosterWindow: React.FC<CadreRosterWindowProps> = ({
                 <strong style={{ color: '#60a5fa' }}>{assignedCentral}</strong> · 机动待命{' '}
                 <strong style={{ color: '#fbbf24' }}>{Math.max(0, deployableCentral - assignedCentral)}</strong>
               </span>
-              <span>单条工作线可同时派驻多名专长对口骨干协作，但同线满 3 人以上会抬高交叉暴露风险。</span>
+              <span>{view.phase===2?'多人同线可协作，请明确主责、避免重复审批并保持复核独立。':'单条工作线可同时派驻多名专长对口骨干协作，但同线满 3 人以上会抬高交叉暴露风险。'}</span>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -378,12 +377,12 @@ export const CadreRosterWindow: React.FC<CadreRosterWindowProps> = ({
                             color: '#bfdbfe',
                           }}
                         >
-                          专长：{c.specialtyLabel}
+                          {c.leanLabel} · 专长：{c.specialtyLabel}
                           {c.secondarySpecialtyLabel ? ` · 兼通 ${c.secondarySpecialtyLabel}` : ''}
                         </span>
                       </div>
                       <span style={{ fontSize: 11, color: isMatched ? '#86efac' : '#94a3b8' }}>
-                        {assignedWl ? `坐镇：${WORKLINE_META[assignedWl].name}${isMatched ? ' (对口)' : ''}` : '机动待命'}
+                        {assignedWl ? `坐镇：${phaseWorklineMeta(assignedWl,view.phase).name}${isMatched ? ' (对口)' : ''}` : '机动待命'}
                       </span>
                     </div>
 
@@ -394,7 +393,7 @@ export const CadreRosterWindow: React.FC<CadreRosterWindowProps> = ({
                     <div
                       style={{
                         display: 'grid',
-                        gridTemplateColumns: view.phase === 2 && c.corruptionTier ? 'repeat(4, 1fr)' : 'repeat(3, 1fr)',
+                        gridTemplateColumns: view.phase===2&&!c.corruptionTier?'repeat(2, 1fr)':'repeat(3, 1fr)',
                         gap: 6,
                         background: '#0b0f13',
                         padding: '5px 7px',
@@ -411,7 +410,7 @@ export const CadreRosterWindow: React.FC<CadreRosterWindowProps> = ({
                         <div style={{ color: '#748596', fontSize: 10 }}>原则立场</div>
                         <div style={{ color: '#4ade80', fontWeight: 600 }}>{c.loyaltyTier}</div>
                       </div>
-                      <div>
+                      {view.phase===1 && <div>
                         <div style={{ color: '#748596', fontSize: 10 }}>暴露热度</div>
                         <div
                           style={{
@@ -421,7 +420,7 @@ export const CadreRosterWindow: React.FC<CadreRosterWindowProps> = ({
                         >
                           {c.heatTier}
                         </div>
-                      </div>
+                      </div>}
                       {view.phase === 2 && c.corruptionTier && (
                         <div>
                           <div style={{ color: '#748596', fontSize: 10 }}>特权苗头</div>
@@ -439,7 +438,7 @@ export const CadreRosterWindow: React.FC<CadreRosterWindowProps> = ({
                         ) : isActive ? (
                           pendingAction === 'protect_hide' || pendingAction === 'expel_cadre' ? (
                             <span style={{ fontSize: 11.5, color: '#fbbf24' }}>
-                              已下达{pendingAction === 'protect_hide' ? '转入潜伏' : '火线除名'}令，本周期已自动撤离工作线
+                              已下达{pendingAction==='protect_hide'?(view.phase===2?'暂离岗位':'转入潜伏'):'撤销任职'}令，本周期已自动撤离工作线
                             </span>
                           ) : (
                             <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, color: '#cbd5e1' }}>
@@ -463,7 +462,7 @@ export const CadreRosterWindow: React.FC<CadreRosterWindowProps> = ({
                                   const match = c.specialty === wl ? ' ★对口' : c.secondarySpecialty === wl ? ' ·兼通' : '';
                                   return (
                                     <option key={wl} value={wl}>
-                                      {WORKLINE_META[wl].name}{match}
+                                      {phaseWorklineMeta(wl,view.phase).name}{match}
                                     </option>
                                   );
                                 })}
@@ -471,7 +470,7 @@ export const CadreRosterWindow: React.FC<CadreRosterWindowProps> = ({
                             </label>
                           )
                         ) : (
-                          <span style={{ fontSize: 11.5, color: '#93c5fd' }}>当前潜伏待命中，召回后可重新派驻工作线</span>
+                          <span style={{ fontSize: 11.5, color: '#93c5fd' }}>{view.phase===2?'暂离岗位，可按程序恢复工作':'当前潜伏待命中，召回后可重新派驻工作线'}</span>
                         )}
 
                         {!c.isReserve && (
@@ -486,7 +485,7 @@ export const CadreRosterWindow: React.FC<CadreRosterWindowProps> = ({
                                   onToggleDirective(c.id, 'protect_hide');
                                 }}
                               >
-                                {pendingAction === 'protect_hide' ? '✓ 已下令转潜伏' : '转入潜伏降温'}
+                                {view.phase===2?(pendingAction==='protect_hide'?'✓ 已安排暂离':'暂离岗位'):(pendingAction==='protect_hide'?'✓ 已下令转潜伏':'转入潜伏降温')}
                               </button>
                             )}
                             {isHiding && (
@@ -511,9 +510,9 @@ export const CadreRosterWindow: React.FC<CadreRosterWindowProps> = ({
                                 onToggleDirective(c.id, 'internal_audit');
                               }}
                             >
-                              {pendingAction === 'internal_audit' ? '✓ 已排定审查' : '党内谈话审查'}
+                              {view.phase===2?(pendingAction==='internal_audit'?'✓ 已安排复核':'安排账务复核'):(pendingAction==='internal_audit'?'✓ 已排定审查':'党内谈话审查')}
                             </button>
-                            <button
+                            {view.phase===1 && <button
                               type="button"
                               className={`retro-btn small ${pendingAction === 'expel_cadre' || confirmExpelId === c.id ? 'danger' : ''}`}
                               onClick={() => {
@@ -538,7 +537,7 @@ export const CadreRosterWindow: React.FC<CadreRosterWindowProps> = ({
                                 : confirmExpelId === c.id
                                   ? '再次点击确认除名'
                                   : '火线除名'}
-                            </button>
+                            </button>}
                           </div>
                         )}
                       </div>
@@ -555,7 +554,7 @@ export const CadreRosterWindow: React.FC<CadreRosterWindowProps> = ({
             <div className="inset-panel" style={{ marginBottom: 9, borderColor: '#b45309' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, marginBottom: 4, flexWrap: 'wrap' }}>
                 <span style={{ fontWeight: 700, fontSize: 12, color: '#fde68a' }}>
-                  多党双向关系档案（由你在「紧急待办」议会法案与重大抉择中的实际立场自然演化）
+                  {view.phase===2?'苏维埃协商与旧势力动向':'多党双向关系档案'}
                 </span>
                 <button
                   type="button"
@@ -569,7 +568,7 @@ export const CadreRosterWindow: React.FC<CadreRosterWindowProps> = ({
                 </button>
               </div>
               <div style={{ fontSize: 11, color: '#94a3b8' }}>
-                双方关系不由中枢凭空指定：你在议会和危机中的每一次揭露、联署或让步，都会真实改变各党对我方的态度与其内部裂变。可在左侧「外部派别统战」工作线中指定主攻瓦解的目标政党。
+                {view.phase===2?'保供履约影响盟党对建设拨款的支持。外部封锁下，失约会加剧旧势力的经济阻挠。':'议会和危机中的历史抉择会改变各党关系。'}
               </div>
             </div>
 
@@ -589,7 +588,7 @@ export const CadreRosterWindow: React.FC<CadreRosterWindowProps> = ({
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
               {(factionOverview?.factions ?? []).map((f) => {
-                const isTarget = orders.diplomacyTargetFaction === f.id;
+                const isTarget = view.phase===1&&orders.diplomacyTargetFaction === f.id;
                 const attTone = f.theirAttitudeTone ?? 'amber';
                 const currentRel = orders.factionRelations?.[f.id] ?? view.factionBriefs.find((b) => b.id === f.id)?.relation;
                 const isMerged = currentRel === 'unprincipled_merger';

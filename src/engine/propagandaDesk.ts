@@ -58,6 +58,7 @@ function publicationStatus(s: V4State, w: Effort) {
 export function canPublishEditorial(s: V4State, work: Effort) {
   return publicationStatus(s,work).ready;
 }
+import {recordPractice} from './policyModifiers';
 export function publishTurnEditorial(s: V4State, o: V4TurnOrders, w: Effort) {
   const topic = o.editorialTopic;
   const orders = topic !== undefined && !isEditorialTopicEligible(s,topic) ? { ...o, editorialTopic:undefined } : o;
@@ -72,7 +73,7 @@ export function publishEditorial(s:V4State,o:V4TurnOrders,w:Effort){
   const p=s.p1,q=s.p2, c=s.cyber;
   const channel=o.editorialChannel??'encrypted_mirror';
   if(!['factory_pamphlet','encrypted_mirror','legal_tech_shell'].includes(channel))throw new Error('发行渠道不明');
-  const delivery=channel==='factory_pamphlet'?w.hub_factory_cells:channel==='legal_tech_shell'?w.legal_platform:w.underground_network;
+  const delivery=channel==='factory_pamphlet'?w.hub_factory_cells:channel==='legal_tech_shell'?(s.phase===2?w.political_exposure:w.legal_platform):w.underground_network;
   const reports = editing > 0 ? Math.max(1, Math.floor(cfg.press.reviewTarget*cap(.65*editing+.5*w.intel_audit_discipline))) : 0;
   const receipts=(s.regions??[]).filter(r=>r.workerOrg+40*cap(delivery)+20*cap(w.peripheral_mutual_aid)>=26).length;
   const sealed=(s.enemyOps?.sealedPressChannels[channel]??0)>now;
@@ -81,6 +82,7 @@ export function publishEditorial(s:V4State,o:V4TurnOrders,w:Effort){
   const v=factor*cap(editing)*cap(reports/cfg.press.reviewTarget)*cap(receipts/cfg.press.receiptTarget)*(previous?.topicId===topic?cfg.press.repeatPenalty:1);
   const draft=resolveEditorialDraft(s,topic,agenda);
   const reach=v*(draft.recommended?1.35:1);
+  if(topic==='p2_youth_tech_night_school')recordPractice(s,topic,Math.min(reach,w.specialist_oversight));
   const prepare=(line:keyof typeof p.preparedness,n:number)=>{p.preparedness[line]=score(p.preparedness[line]+n*reach);};
   const reinforce=(id:DomainId,key:'legitimacy'|'continuity'|'confidence',n:number)=>{
     const d=s.climax?.domains[id];

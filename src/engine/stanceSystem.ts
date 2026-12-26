@@ -20,12 +20,54 @@ export function assertWorkforceReservations(s:V4State){
 }
 const cfg = balance.work;
 import type {WorklineId,WorkforcePlan,StancePreviewItem,StanceIntensity} from '../../data/schema/data_contract';
-import {teamQualityMultiplier} from './cadreRoster';
-import {dispatchText} from './metadata';
+import {teamQualityMultiplier,teamDynamics} from './cadreRoster';
+import {modifiers} from './policyModifiers';
+import {dispatchText,PHASE2_WORKLINE_IDS} from './metadata';
+import type {StandingOrders} from '../../data/schema/data_contract';
 export const worklines=Object.keys(balance.finance.lineWeights) as WorklineId[];
 export function byLine<T>(fn:(id:WorklineId)=>T):Record<WorklineId,T>{
   return Object.fromEntries(worklines.map(id=>[id,fn(id)])) as Record<WorklineId,T>;
 }
+// 两对旧线只归并一次。原始排班凭据不改，同一中央成员不能在两线重复占位。
+export function bridgePhase2StandingOrders(standing:StandingOrders):StandingOrders{
+  const r=structuredClone(standing);
+  r.cadreTeamAssignments??={};
+  const ids=(id:WorklineId)=>[...new Set([...(r.cadreTeamAssignments?.[id]??[]),...(r.cadreAssignments[id]?[r.cadreAssignments[id]!]:[])])];
+  for(const [from,to] of [['legal_platform','political_exposure'],['military_infiltration','underground_network']] as const){
+    const old=r.allocations[from], target=r.allocations[to];
+    const used=new Set(PHASE2_WORKLINE_IDS.filter(k=>k!==to).flatMap(ids));
+    const team=[...new Set([...ids(to),...ids(from)])].filter(id=>!used.has(id));
+    if(old.hours!==undefined && (old.members||old.helpers||old.localStaff||old.cadreAssigned))
+      target.hours=Math.min(target.hours??old.hours,old.hours);
+    target.members+=old.members;
+    target.helpers+=old.helpers;
+    target.localStaff=(target.localStaff??0)+(old.localStaff??0);
+    target.cadreAssigned=team.length>0;
+    r.cadreTeamAssignments[to]=team;
+    r.cadreAssignments[to]=team[0]??null;
+    r.allocations[from]={members:0,helpers:0,localStaff:0,cadreAssigned:false};
+    r.cadreTeamAssignments[from]=[];
+    r.cadreAssignments[from]=null;
+    if(r.worklineFocusRegions){
+      if(from==='military_infiltration'&&r.worklineFocusRegions[from])r.worklineFocusRegions[to]??=r.worklineFocusRegions[from];
+      delete r.worklineFocusRegions[from];
+    }
+  }
+  r.diplomacyTargetFaction=null;
+  return r;
+}
+
+export function phase2GovernanceEffort(w:LineEffort):Record<StanceId,number>{
+  const e=(k:WorklineId)=>cap(w[k]);
+  return {
+    clandestine_buildup:.45*e('city_supply_defense')+.35*e('underground_network')+.20*e('peripheral_mutual_aid'),
+    legal_public_agitation:.45*e('hub_factory_cells')+.30*e('specialist_oversight')+.25*e('intel_audit_discipline'),
+    sector_strikes:.40*e('economic_agitation')+.35*e('hub_factory_cells')+.25*e('political_exposure'),
+    general_political_strike:.45*e('rural_outreach')+.30*e('interparty_diplomacy')+.25*e('peripheral_mutual_aid'),
+    strategic_retreat:.55*e('intel_audit_discipline')+.45*e('political_exposure'),
+  };
+}
+
 export function compressAllocations(input:LineEffort,capacity:number):LineEffort{
   const total=sum(worklines.map(k=>input[k]));
   if(total<=count(capacity))return {...input};
@@ -35,29 +77,54 @@ export function compressAllocations(input:LineEffort,capacity:number):LineEffort
   for(const k of order.slice(0,spare))result[k]++;
   return result;
 }
+export function distributeLines(ids:WorklineId[],members:number,helpers:number,local:number,central:number){
+  const result=byLine(()=>({members:0,helpers:0,localStaff:0,cadreAssigned:false}));
+  for(const [key,n] of [['members',members],['helpers',helpers],['localStaff',local]] as const){
+    const weights=ids.map(id=>{
+      const p=cfg.profiles[id];
+      const governing=ids.includes('city_supply_defense');
+      const priority=governing&&['city_supply_defense','specialist_oversight','intel_audit_discipline','underground_network','rural_outreach','hub_factory_cells'].includes(id)?1.28:1;
+      return priority*(key==='helpers'?p.helperScale:key==='members'?Math.sqrt(p.memberScale):Math.sqrt(p.localStaffScale));
+    });
+    const total=weights.reduce((n,w)=>n+w,0);
+    if(!total)continue;
+    let used=0;
+    ids.forEach((id,i)=>{
+      const before=Math.round(n*used/total);
+      used+=weights[i];
+      result[id][key]=Math.round(n*used/total)-before;
+    });
+  }
+  ids.slice(0,central).forEach(id=>result[id].cadreAssigned=true);
+  return result;
+}
 export function worklineDimensions(s:V4State,plan:WorkforcePlan,paid:Readonly<Record<string,number>>){
-  const size=(s.nationalScale.adultPopulation/balance.organization.referenceAdults)**cfg.targetExponent;
+  const shares=s.demographics?.employmentSectorShares;
   const districts=Math.sqrt(s.nationalScale.administrativeRegions/24 * (s.regions?.length||6)/6);
   return byLine(id=>{
     const r=plan.reservations.find(a=>a.id===id);
     const sustainedDepth=cap(s.p1.preparedness[id]/80);
     if(!r)return {localEfficiency:0, regionalBreadth:0,sustainedDepth,effort:0};
-    const publicLine=['legal_platform','peripheral_mutual_aid','city_supply_defense'].includes(id);
-    const labor=r.members-r.newcomers*(1-cfg.newcomerWeight)+r.helpers*(publicLine?cfg.publicHelperWeight:cfg.helperWeight);
+    const profile=cfg.profiles[id];
+    const sector=!shares?1:id==='rural_outreach'?shares.agriculture/.20:id==='hub_factory_cells'?shares.industry/.26:
+      id==='economic_agitation'?(shares.services+s.nationalScale.urbanLaborForce/s.nationalScale.laborForce)/1.2:1;
+    const size=(s.nationalScale.adultPopulation/balance.organization.referenceAdults)**profile.popExponent*Math.sqrt(.5+.5*sector);
+    const labor=r.members-r.newcomers*(1-cfg.newcomerWeight)+r.helpers*profile.helperWeight*profile.helperCapRatio;
     const team = s.cadreRoster.filter(c => c.status === 'active' && r.centralIds.includes(c.id));
     const discipline = cap(Math.min(s.p1.partyPurity, s.p1.partyUnity) / 60);
-    const quality = team.length ? teamQualityMultiplier(team, id, discipline)
+    const dynamics=team.length?teamDynamics(s,id,team):undefined;
+    const quality = dynamics ? teamQualityMultiplier(team, id, discipline)*dynamics.quality
       : r.professionalStaff ? cfg.deputy : cfg.unled;
     const funded=Math.min(cap(paid[id]??0),cap(paid.infrastructure??0))**balance.finance.paidExponent;
     const local=r.professionalStaff-r.centralIds.length;
-    const duty=funded*r.hours/plan.hours;
-    const localEfficiency=-Math.expm1(-labor/cfg.target)*quality*(.91+.19*-Math.expm1(-local/2))*duty;
+    const diversion=id==='intel_audit_discipline'?modifiers(s).auditCost:1;
+    const duty=funded*r.hours/plan.hours*(1-(dynamics?.friction??0))*diversion;
+    const localEfficiency=-Math.expm1(-labor/profile.localTarget)*quality*(.91+.19*-Math.expm1(-local/profile.localStaffScale))*duty;
     // 并行承载需要驻地与正式联络人；群众/公开线另需外围梯队，秘密兵运/审查/地下核心线不要求把外围帮手塞进军营或内审组。
-    const clandestineLine=['military_infiltration','underground_network','intel_audit_discipline','interparty_diplomacy','specialist_oversight'].includes(id);
-    const seats=1-Math.exp(-local/((clandestineLine?2.6:3.2)*districts));
-    const members=1-Math.exp(-(r.members-.65*r.newcomers)/((clandestineLine?95:175)*size));
-    const helpers=1-Math.exp(-r.helpers/(1450*size));
-    const regionalBreadth=(clandestineLine?Math.sqrt(seats*members):Math.cbrt(seats*members*helpers))*duty;
+    const seats=-Math.expm1(-local/(profile.localStaffScale*districts));
+    const members=-Math.expm1(-(r.members-.65*r.newcomers)/(profile.memberScale*size));
+    const helpers=profile.helperRequired?-Math.expm1(-r.helpers/(profile.helperScale*size)):0;
+    const regionalBreadth=(profile.helperRequired?Math.cbrt(seats*members*helpers):Math.sqrt(seats*members))*duty;
     const effort=localEfficiency*(.54+.34*regionalBreadth+.12*sustainedDepth);
     return {localEfficiency,regionalBreadth,sustainedDepth,effort};
   });
@@ -88,7 +155,7 @@ function stanceDrivers(s: V4State, w: LineEffort) {
     const next = gate || (rank===3 ? '已全力展开' : need+'，补充驻地专职与常班人手');
     return { active: rank>0, intensity:Math.max(1,rank) as StanceIntensity, basis, next };
   };
-  const closed = action ? '' : '交接与重建期间暂停';
+  const closed = action ? '' : '起义之夜与重建期间暂停';
   return {
     clandestine_buildup: thresholds(defense,'地下加密网、情报审查的平均出勤','提高两线平均出勤'),
     legal_public_agitation: thresholds(visible,'合法阵地、政治揭露的平均出勤','提高两线平均出勤'),
@@ -101,6 +168,7 @@ function stanceDrivers(s: V4State, w: LineEffort) {
   };
 }
 export function deriveStancePlan(s:V4State, w:LineEffort):StancePlan {
+  if(s.phase===2)return {clandestineBuildup:false,legalPublicActivity:false,sectorAction:false,generalPoliticalStrike:false,strategicRetreat:false};
   const d = stanceDrivers(s,w);
   return {
     clandestineBuildup:d.clandestine_buildup.active, legalPublicActivity:d.legal_public_agitation.active,
@@ -142,7 +210,8 @@ export function evaluateStances(s: V4State, o: V4TurnOrders, w: LineEffort): Sta
   };
   const load = ids.reduce((n,k) => n + 3 * levels[k],0);
   const capacity = s.organization.centralActive + s.organization.local.active + s.organization.branchLeaders * cfg.leaderCapacity;
-  const coordination = coordinationFactor(load, capacity) * cellAttendance(s.organization);
+  // 公共服务的实付班次与能力已经在 plan 中计算，无需沿用地下支部名册惩罚。
+  const coordination = s.phase===2 ? 1 : coordinationFactor(load, capacity) * cellAttendance(s.organization);
   const { clandestine_buildup: internal, legal_public_agitation: visible, sector_strikes: sector, general_political_strike: general, strategic_retreat: retreat } = levels;
   return { levels, coordination, pressure:load, mobilization:coordination * combinedGain(visible,sector,general),
     exposure: visible + .6 * sector + 1.6 * general + .1 * internal,
@@ -150,12 +219,36 @@ export function evaluateStances(s: V4State, o: V4TurnOrders, w: LineEffort): Sta
     costFactor:1 + cfg.overhead * (internal + visible + sector + 2 * general + .25 * retreat) };
 }
 export function buildStancePreviews(s: V4State, o: V4TurnOrders, w: LineEffort): Record<StanceId, StancePreviewItem> {
+  if(s.phase===2){
+    const eff=phase2GovernanceEffort(w);
+    const basis:Record<StanceId,string>={
+      clandestine_buildup:'命脉保供、人民武装国安与社保互助',
+      legal_public_agitation:'国企计划、专家监督与工农检察',
+      sector_strikes:'新工会、国企计划与苏维埃政务',
+      general_political_strike:'农业合作、对外贸易与民生互助',
+      strategic_retreat:'工农检察与苏维埃公开监督',
+    };
+    const notes:Record<StanceId,string>={
+      clandestine_buildup:'压制反扑、稳固城市命脉，全力值守会累积疲惫。',
+      legal_public_agitation:'推进大资本改制、核算与技术留用，急进会增加磨合。',
+      sector_strikes:'以民主管理提振产业工人支持与劳动纪律，克服松懈。',
+      general_political_strike:'缓和封锁、通胀和农商摩擦，私营改造放缓，小生产波动增加。',
+      strategic_retreat:'公开清党，甄别投机渗入，保护党内纯洁与廉政。',
+    };
+    return Object.fromEntries(ids.map(id=>{
+      const rank=[.25,.5,.75].filter(x=>eff[id]>=x).length;
+      return [id,{id,active:rank>0,intensity:Math.max(1,rank) as StanceIntensity,
+        triggerBasis:basis[id],nextCondition:rank===3?'本期投入较充足':'补足服务缺口与实付班次',
+        effectNote:notes[id],riskNote:'新增投入会占用其他服务的人员与经费。',dependencyWarning:null}];
+    })) as Record<StanceId, StancePreviewItem>;
+  }
+
   const plan = deploymentStances(s,o,w), drivers = stanceDrivers(s,w);
   const tierWords: Record<StanceIntensity, string> = { 1: '轻度', 2: '常规', 3: '全力' };
   const make = (id: StanceId, active: boolean, intensity: StanceIntensity, effect: string, risk: string, depWarn: string | null): StancePreviewItem => ({
     id, active, intensity,
     triggerBasis: dispatchText(drivers[id].basis),
-    nextCondition: dispatchText(drivers[id].active && !active ? '交接决断令已下达，不能退却' : drivers[id].next),
+    nextCondition: dispatchText(drivers[id].active && !active ? '起义决断令已下达，不能退却' : drivers[id].next),
     effectNote: dispatchText(effect),
     riskNote: dispatchText(risk),
     dependencyWarning: depWarn ? dispatchText(depWarn) : null,
@@ -193,7 +286,7 @@ export function buildStancePreviews(s: V4State, o: V4TurnOrders, w: LineEffort):
     strategic_retreat: make(
       'strategic_retreat', plan.strategicRetreat, i5,
       `${tierWords[i5]}有序保存主力、大幅缓解群众疲惫、压低警方收网压力并加固地下韧性。`,
-      '会主动压低街头自发热度，与全面政治停摆和交接决断令互斥。',
+      '会主动压低街头自发热度，与全面政治停摆和起义决断令互斥。',
       (w.underground_network + w.intel_audit_discipline) <= 0.02 ? '「地下加密网」与「情报审查」均未出勤，退却易失控溃散！' : null,
     ),
   };

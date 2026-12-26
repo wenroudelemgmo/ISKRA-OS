@@ -9,6 +9,15 @@ const rootDir = path.resolve(__dirname, '..');
 const csvPath = path.join(rootDir, 'data', 'events', 'events_master.csv');
 const jsonPath = path.join(rootDir, 'data', 'events', 'events_compiled.json');
 const mdPath = path.join(rootDir, 'data', 'events', 'events_master.md');
+const manifestPath = path.join(rootDir, 'data', 'schema', 'event_manifest.json');
+const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+const VALID_TRIGGERS = new Set(manifest.triggers);
+const VALID_EFFECTS = new Set(manifest.effects);
+const VALID_WORKLINES = new Set(manifest.worklines);
+const VALID_ENGINES = new Set(manifest.engines);
+const VALID_DELAYED_TAGS = new Set(manifest.delayedTags);
+const VALID_COUNTRIES = new Set(manifest.countries);
+const VALID_POLICIES = new Set(manifest.policies);
 
 function parseCSV(text) {
   const cleaned = text.replace(/^\uFEFF/, '');
@@ -58,7 +67,7 @@ function parseCSV(text) {
   return rows.filter((r) => r.some((c) => c.trim() !== ''));
 }
 
-function parseTriggers(str) {
+function parseTriggers(str, ctx = '') {
   if (!str || !str.trim()) return [];
   return str
     .split(';')
@@ -67,39 +76,60 @@ function parseTriggers(str) {
     .map((expr) => {
       const m = expr.match(/^([a-zA-Z0-9_.]+)\s*(>=|<=|==|>|<)\s*(-?\d+(?:\.\d+)?)$/);
       if (!m) {
-        throw new Error(`无法解析触发条件表达式: "${expr}"`);
+        throw new Error(`${ctx}无法解析触发条件表达式: "${expr}"`);
       }
-      return { metric: m[1], op: m[2], value: Number(m[3]) };
+      const key = m[1];
+      const val = Number(m[3]);
+      if (!Number.isFinite(val)) throw new Error(`${ctx}触发数值非有限数: "${expr}"`);
+      if (!key.startsWith('story.') && !VALID_TRIGGERS.has(key)) {
+        throw new Error(`${ctx}未在 event_manifest.json 注册的触发指标: "${key}"`);
+      }
+      return { metric: key, op: m[2], value: val };
     });
 }
 
-function parseEffects(str) {
+function parseEffects(str, ctx = '') {
   const out = {};
   if (!str || !str.trim()) return out;
   for (const part of str.split(';')) {
     const s = part.trim();
     if (!s) continue;
     const idx = s.indexOf(':');
-    if (idx < 0) throw new Error(`无法解析数值效果表达式（需要 key:val）: "${s}"`);
+    if (idx < 0) throw new Error(`${ctx}无法解析数值效果表达式（需要 key:val）: "${s}"`);
     const k = s.slice(0, idx).trim();
     const v = Number(s.slice(idx + 1).trim());
-    if (Number.isNaN(v)) throw new Error(`效果数值非数字: "${s}"`);
+    if (!Number.isFinite(v)) throw new Error(`${ctx}效果数值非有限数: "${s}"`);
+    if (!VALID_EFFECTS.has(k)) {
+      throw new Error(`${ctx}未在 event_manifest.json 注册的效果键: "${k}"`);
+    }
     out[k] = v;
   }
   return out;
 }
 
-function parseCheck(str) {
+function parseCheck(str, ctx = '') {
   if (!str || !str.trim()) return {};
   const parts = str.split(';').map((s) => s.trim()).filter(Boolean);
   const res = {};
   for (const p of parts) {
     const [k, v] = p.split('=').map((x) => x.trim());
-    if (k === 'workline') res.checkWorkline = v;
-    else if (k === 'metric') res.checkMetric = v;
-    else if (k === 'threshold') res.threshold = Number(v);
-    else if (k === 'failTag') res.plantTagOnFail = v;
-    else if (k === 'winTag') res.plantTagOnSuccess = v;
+    if (k === 'workline') {
+      if (!VALID_WORKLINES.has(v)) throw new Error(`${ctx}无效工作线: "${v}"`);
+      res.checkWorkline = v;
+    } else if (k === 'metric') {
+      if (!v.startsWith('story.') && !VALID_TRIGGERS.has(v)) throw new Error(`${ctx}无效检定指标: "${v}"`);
+      res.checkMetric = v;
+    } else if (k === 'threshold') {
+      const n = Number(v);
+      if (!Number.isFinite(n)) throw new Error(`${ctx}无效检定阈值: "${v}"`);
+      res.threshold = n;
+    } else if (k === 'failTag') {
+      if (!VALID_DELAYED_TAGS.has(v)) throw new Error(`${ctx}无效 failTag: "${v}"`);
+      res.plantTagOnFail = v;
+    } else if (k === 'winTag') {
+      if (!VALID_DELAYED_TAGS.has(v)) throw new Error(`${ctx}无效 winTag: "${v}"`);
+      res.plantTagOnSuccess = v;
+    }
   }
   return res;
 }
@@ -168,8 +198,15 @@ const eventMap = new Map();
 for (const rec of records) {
   const id = rec.event_id;
   if (!id) throw new Error(`第 ${rec._line} 行缺少 event_id`);
+  const ctx = `第 ${rec._line} 行 (${id}[${rec.choice_id}]) `;
   if (!eventMap.has(id)) {
     const countryFilter = parseList(rec.country_filter);
+    if (countryFilter) {
+      for (const cid of countryFilter) {
+        if (!VALID_COUNTRIES.has(cid)) throw new Error(`${ctx}无效 country_filter: "${cid}"`);
+      }
+    }
+    if (!VALID_ENGINES.has(rec.engine)) throw new Error(`${ctx}无效 engine: "${rec.engine}"`);
     const requireFlags = parseList(rec.require_flags);
     eventMap.set(id, {
       id,
@@ -183,7 +220,7 @@ for (const rec of records) {
       weight: Number(rec.weight || 10),
       sourceSender: rec.sender || '加密中继站',
       summary: rec.summary,
-      triggers: parseTriggers(rec.triggers),
+      triggers: parseTriggers(rec.triggers, ctx),
       ...(countryFilter ? { countryFilter } : {}),
       ...(requireFlags ? { requireFlags } : {}),
       choices: [],
@@ -204,9 +241,25 @@ for (const rec of records) {
   if (demandTier && !VALID_DEMAND_TIERS.has(demandTier)) {
     throw new Error(`第 ${rec._line} 行 (${id}[${rec.choice_id}]) 无效的 demand_tier: "${demandTier}"`);
   }
-  const checkMeta = parseCheck(rec.prep_check);
+  const checkMeta = parseCheck(rec.prep_check, ctx);
   const setFlagsOnSuccess = parseFlags(rec.set_flags_success);
   const setFlagsOnFail = parseFlags(rec.set_flags_fail);
+  if (setFlagsOnSuccess) {
+    for (const fk of Object.keys(setFlagsOnSuccess)) {
+      if (fk.startsWith('policy_enact:')) {
+        const pid = fk.slice('policy_enact:'.length);
+        if (!VALID_POLICIES.has(pid)) throw new Error(`${ctx}无效制度登记旗标: "${fk}"`);
+        if (setFlagsOnFail && Object.hasOwn(setFlagsOnFail, fk)) {
+          throw new Error(`${ctx}禁止成败双分支同时写制度登记旗标: "${fk}"`);
+        }
+      }
+    }
+  }
+  if (setFlagsOnFail) {
+    for (const fk of Object.keys(setFlagsOnFail)) {
+      if (fk.startsWith('policy_enact:')) throw new Error(`${ctx}失败分支不允许登记制度旗标: "${fk}"`);
+    }
+  }
   ev.choices.push({
     id: rec.choice_id,
     label: rec.choice_label,
@@ -218,8 +271,8 @@ for (const rec of records) {
       ...(setFlagsOnFail ? { setFlagsOnFail } : {}),
       successNarrative: rec.success_text,
       failureNarrative: rec.failure_text,
-      successEffects: parseEffects(rec.success_effects),
-      failureEffects: parseEffects(rec.failure_effects),
+      successEffects: parseEffects(rec.success_effects, ctx),
+      failureEffects: parseEffects(rec.failure_effects, ctx),
     },
   });
 }
@@ -231,9 +284,10 @@ for (const ev of compiled) {
   }
 }
 
-fs.writeFileSync(jsonPath, JSON.stringify(compiled, null, 2) + '\n', 'utf8');
+fs.writeFileSync(jsonPath, JSON.stringify(compiled) + '\n', 'utf8');
 
-// 同步生成一份方便人类在编辑器里直接浏览的 Markdown 表格
+// 同步生成一份方便人类在编辑器里直接浏览的 Markdown 表格（超 2500 卡时自动切换为紧凑统计索引以保极速编译）
+const fullMd = process.argv.includes('--full-md') || compiled.length <= 2500;
 const mdLines = [
   '# 政治模拟事件总表（自动由 `events_master.csv` 同步生成）',
   '',
@@ -243,26 +297,44 @@ const mdLines = [
   '',
 ];
 
-for (const ev of compiled) {
-  mdLines.push(`## [${ev.id}] ${ev.title}`);
-  const scopeBits = [
-    `第 ${ev.phase} 阶段（第 ${ev.minAct}–${ev.maxAct} 幕）`,
-    `矛盾引擎：\`${ev.engine}\``,
-    `发件来源：${ev.sourceSender}`,
-  ];
-  if (ev.countryFilter) scopeBits.push(`专属国家：\`${ev.countryFilter.join(', ')}\``);
-  if (ev.requireFlags) scopeBits.push(`前置剧情链：\`${ev.requireFlags.join(' && ')}\``);
-  mdLines.push(`- **配置**：${scopeBits.join(' | ')}`);
-  mdLines.push(`- **触发阈值**：\`${ev.triggers.map((t) => `${t.metric} ${t.op} ${t.value}`).join(' && ') || '常规轮换'}\``);
-  mdLines.push(`- **急件正文**：${ev.summary}`);
-  mdLines.push('');
-  mdLines.push('| 选项 | 按钮标题 | 立场提示 | 准备充分结果 | 缺乏准备/硬上后果 |');
-  mdLines.push('| :--- | :--- | :--- | :--- | :--- |');
-  for (const c of ev.choices) {
-    const esc = (s) => (s || '').replace(/\|/g, '｜').replace(/\n/g, ' ');
-    mdLines.push(`| **${c.id}** | ${esc(c.label)} | ${esc(c.stanceHint)} | ${esc(c.rule.successNarrative)} | ${esc(c.rule.failureNarrative)} |`);
+if (fullMd) {
+  for (const ev of compiled) {
+    mdLines.push(`## [${ev.id}] ${ev.title}`);
+    const scopeBits = [
+      `第 ${ev.phase} 阶段（第 ${ev.minAct}–${ev.maxAct} 幕）`,
+      `矛盾引擎：\`${ev.engine}\``,
+      `发件来源：${ev.sourceSender}`,
+    ];
+    if (ev.countryFilter) scopeBits.push(`专属国家：\`${ev.countryFilter.join(', ')}\``);
+    if (ev.requireFlags) scopeBits.push(`前置剧情链：\`${ev.requireFlags.join(' && ')}\``);
+    mdLines.push(`- **配置**：${scopeBits.join(' | ')}`);
+    mdLines.push(`- **触发阈值**：\`${ev.triggers.map((t) => `${t.metric} ${t.op} ${t.value}`).join(' && ') || '常规轮换'}\``);
+    mdLines.push(`- **急件正文**：${ev.summary}`);
+    mdLines.push('');
+    mdLines.push('| 选项 | 按钮标题 | 立场提示 | 准备充分结果 | 缺乏准备/硬上后果 |');
+    mdLines.push('| :--- | :--- | :--- | :--- | :--- |');
+    for (const c of ev.choices) {
+      const esc = (s) => (s || '').replace(/\|/g, '｜').replace(/\n/g, ' ');
+      mdLines.push(`| **${c.id}** | ${esc(c.label)} | ${esc(c.stanceHint)} | ${esc(c.rule.successNarrative)} | ${esc(c.rule.failureNarrative)} |`);
+    }
+    mdLines.push('');
   }
+} else {
+  const byPhase = { 1: 0, 2: 0 };
+  const byEngine = {};
+  for (const ev of compiled) {
+    byPhase[ev.phase] = (byPhase[ev.phase] || 0) + 1;
+    byEngine[ev.engine] = (byEngine[ev.engine] || 0) + 1;
+  }
+  mdLines.push(`- 第一阶段：${byPhase[1]} 条 | 第二阶段：${byPhase[2]} 条`);
+  mdLines.push(`- 引擎分布：${Object.entries(byEngine).map(([k, v]) => `\`${k}\`=${v}`).join(' · ')}`);
   mdLines.push('');
+  mdLines.push('| ID | 阶段 | 幕次 | 引擎 | 分类 | 标题 |');
+  mdLines.push('| :--- | :---: | :---: | :--- | :--- | :--- |');
+  for (const ev of compiled) {
+    const esc = (s) => (s || '').replace(/\|/g, '｜').replace(/\n/g, ' ');
+    mdLines.push(`| ${ev.id} | P${ev.phase} | ${ev.minAct}-${ev.maxAct} | ${ev.engine} | ${esc(ev.category)} | ${esc(ev.title)} |`);
+  }
 }
 
 fs.writeFileSync(mdPath, mdLines.join('\n'), 'utf8');

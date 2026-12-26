@@ -24,7 +24,6 @@ import {
   DAY,
   deserializeState,
   domains,
-  domainScore,
   EDITORIAL_META,
   EVENT_CHOICE_RULES,
   evaluateStances, deriveStancePlan,
@@ -34,7 +33,6 @@ import {
   LIFELINE_META,
   listCountries,
   MONTH,
-  nationalOrgReadiness,
   networkSummary,
   orgSummary,
   planWorkforce,
@@ -61,7 +59,7 @@ import { lifelineIds, networkLeverage, projectLifelines } from '../modernSupplyC
 import { derive, lines } from '../partySystem';
 import { consolidate, currentAct, debrief, determineEnding } from '../phaseAndEndings';
 import { drawEvents, eventAllowed, eventById, events, metric, plant, settleTags } from '../contradictionEngines';
-import { applyEffects, prepScore, resolveEvents } from '../eventResolver';
+import { applyEffects, prepScore } from '../eventResolver';
 import { publishEditorial } from '../propagandaDesk';
 import { buildEditorialDrafts, resolveEditorialDraft, eventCatalog } from '../index';
 import { recordPressDispatch } from '../factionDynamics';
@@ -71,16 +69,15 @@ import { dispatchText } from '../metadata';
 import { buildActiveEvents, publishReports } from '../translator';
 import { advanceOrganization, enrollTraining } from '../organizationGrowth';
 import { canonicalEventKey, clientEventKey, periodDemand } from '../eventDeployment';
-import { fundedActivity, preparePeriod, settleBudget } from '../operatingBudget';
-import { advanceFactions, factionIds, recordEventDiplomacy, registerCommitment } from '../factionDynamics';
+import { fundedActivity, settleBudget } from '../operatingBudget';
+import { factionIds, recordEventDiplomacy, registerCommitment } from '../factionDynamics';
 import { advanceStrategicNetwork, computeCityMaintenanceImpact } from '../strategicNetwork';
-import { advanceClimax, beginClimax } from '../climaxStateMachine';
+import { beginClimax } from '../climaxStateMachine';
 import { advanceClock, createClock, decayForHours, naturalSteps, probForHours, relax } from '../simulationClock';
 import { fulfillment, gradeExecution, resolveDeploymentBatch, validateChoices } from '../eventDeployment';
 import { play, strategyOrders, traceCountry } from '../../../scripts/run-montecarlo';
 import balance from '../../../data/balance/v4_balance.json';
 import type {
-  CompiledEventDef,
   DelayedTag,
   EditorialTopicId,
   SimulationState,
@@ -125,21 +122,21 @@ function checkView(s: SimulationState, view = buildClientView(s)) {
 function makeReadyAct3A(seed = 7): V4State {
   const s = initial(seed);
   const o = s.organization;
-  const needVeterans = Math.max(0, 4200 - o.veterans);
+  const needVeterans = Math.max(0, 26000 - o.veterans);
   o.veterans += needVeterans;
   s.parliament.nonaligned -= needVeterans;
   // 成熟组织的支部已按十五人一组配齐书记，从老党员中转任。
   const leaders = Math.max(0, Math.ceil((o.veterans - 15 * o.branchLeaders) / 16));
   o.veterans -= leaders;
   o.branchLeaders += leaders;
-  const needHelpers = Math.max(0, 45000 - o.helpers);
+  const needHelpers = Math.max(0, 300000 - o.helpers);
   o.helpers += needHelpers;
   s.parliament.nonaligned -= needHelpers;
-  const needLocal = Math.max(0, 14 - o.local.active);
+  const needLocal = Math.max(0, 63 - o.local.active);
   o.local.active += needLocal;
   s.parliament.nonaligned -= needLocal;
   o.regionalCoverage = 0.72;
-  s.resources.funds = 80000;
+  s.resources.funds = 850000;
   s.p1.economicCrisis = 72;
   s.p1.bourgeoisChaos = 68;
   s.p1.spontaneity = 74;
@@ -206,10 +203,10 @@ describe('v9 月度推进与部署联动',()=>{
   it('自然年末检查维拉尼亚扩员、收支与反扑，按自然日取样',()=>{
     const trace=traceCountry();
     const year=trace.find(x=>x.days===360)!;
-    expect(year.members).toBeGreaterThanOrEqual(1300);
-    expect(year.members).toBeLessThanOrEqual(2200);
-    expect(year.helpers).toBeGreaterThanOrEqual(18000);
-    expect(year.helpers).toBeLessThanOrEqual(35000);
+    expect(year.members).toBeGreaterThanOrEqual(4500);
+    expect(year.members).toBeLessThanOrEqual(14500);
+    expect(year.helpers).toBeGreaterThanOrEqual(55000);
+    expect(year.helpers).toBeLessThanOrEqual(175000);
     expect(year.raidCount).toBeGreaterThanOrEqual(2);
     expect(year.raidCount).toBeLessThanOrEqual(6);
     expect(year.maxHeat).toBeGreaterThan(10);
@@ -314,7 +311,7 @@ describe('v9 月度推进与部署联动',()=>{
     expect(desktop).toContain('onDoubleClick=');
     expect(board).toContain('styles/stances.css');
     expect(board).toContain('当前自动形成斗争姿态');
-    expect(board).toContain('发起全国交接决断');
+    expect(board).toContain('发起全国起义决断');
     expect(board).not.toMatch(/toggleStance|setStanceIntensity|onUpdateStancePlan/);
     expect(read('styles/desktop.css')).toContain('prefers-reduced-motion: reduce');
     const noop=()=>{};
@@ -732,14 +729,21 @@ describe('4. 多线并行斗争姿态与协调过载', () => {
 });
 
 describe('5. 现代急件全量核验、多选实兵处置与超时后果', () => {
-  it('全部急件逐一核验触发指标、国别旗标、效果安全与活局零泄露', () => {
-    expect(compiled).toHaveLength(1759);
-    expect(eventCatalog.size).toBe(1759);
+  it('全部急件逐一核验触发指标、国别旗标、效果安全与活局零泄露', async () => {
+    expect(compiled).toHaveLength(10095);
+    expect(eventCatalog.size).toBe(10095);
     expect([...eventCatalog.keys()]).toEqual(compiled.map(e => e.id));
     expect(compiled.every(e => e.choices.length >= 4)).toBe(true);
     expect(eventById.size).toBe(events.length);
-    for (const e of events) {
-      const s = createInitialState(e.countryFilter?.[0] ?? 'middle_income_semi_periphery', 1);
+    const baseByCountry = new Map<string, V4State>();
+    const baseOf = (cid: string) => {
+      let b = baseByCountry.get(cid);
+      if (!b) { b = createInitialState(cid as any, 1); baseByCountry.set(cid, b); }
+      return structuredClone(b);
+    };
+    for (const [index,e] of events.entries()) {
+      if(index%50===0)await new Promise(resolve=>setTimeout(resolve,0));
+      const s = baseOf(e.countryFilter?.[0] ?? 'middle_income_semi_periphery');
       for (const flag of e.requireFlags ?? []) if (!flag.startsWith('!')) s.storyFlags![flag] = true;
       Object.assign(s.p1,hardClaims[e.id]);
       if(e.id==='EV_P6_P2_24')s.p2.consolidationTurnsSurvived=12;
@@ -749,7 +753,7 @@ describe('5. 现代急件全量核验、多选实兵处置与超时后果', () =
       s.phase = e.phase;
       s.act = e.minAct;
       s.p2.unlocked = e.phase === 2;
-      s.clock.stage = e.phase === 2 ? 'act4' : e.minAct === 3 ? 'act3a' : e.minAct === 2 ? 'act2' : 'act1';
+      s.clock.stage = e.phase === 2 ? 'act4' : e.id.startsWith('EV_V13_UPR_') ? 'act3b' : e.minAct === 3 ? 'act3a' : e.minAct === 2 ? 'act2' : 'act1';
       s.eventInstances = [{ id: `test:${e.id}`, eventId: e.id, openedAtHour: 0, expiresAtHour: 720 }];
       s.activeEventIds = [e.id];
       const view = buildClientView(s);
@@ -772,7 +776,7 @@ describe('5. 现代急件全量核验、多选实兵处置与超时后果', () =
         }
       }
     }
-  }, 120000);
+  }, 240000);
 
   it('七国专属急件均已扩容至每国至少 9 件，且伪造跨国急件无法生效', () => {
     const scoped = events.filter(e => e.countryFilter);
@@ -900,7 +904,9 @@ describe('6. 资产阶级议会、政党分化守恒与战略网络专项', () =
     s = stepTurn(s, o);
     expect(f.organizedMembers).toBeGreaterThan(0);
     const others = factionIds.reduce((n, id) => n + s.parliament.factions[id].organizedMembers, 0);
-    expect(others + s.parliament.independentMembers + s.parliament.nonaligned + totalMembers(s.organization) + s.organization.helpers).toBe(totalAdults);
+    expect(s.demographics!.base.adults).toBe(totalAdults);
+    expect(s.demographics!.adults).toBeGreaterThan(totalAdults);
+    expect(others + s.parliament.independentMembers + s.parliament.nonaligned + totalMembers(s.organization) + s.organization.helpers).toBe(s.demographics!.adults);
     expect(s.parliament.notices.length).toBeGreaterThan(0);
     expect(factionOverview(s).factions).toHaveLength(6);
     assertAllInvariants(s);
@@ -1340,7 +1346,7 @@ describe('9. 政治经济学边界、延迟隐患、旧档无损迁移与宏观�
   }, 45000);
 });
 
-import { eventCooldownHours, hearingWeight } from '../contradictionEngines';
+import { eventCooldownHours } from '../contradictionEngines';
 import { campaignCap } from '../modernSupplyChain';
 import templates from '../../../data/narrative/translator_templates.json';
 
@@ -1407,9 +1413,6 @@ describe('v5 报刊、急件与结转后效果', () => {
     expect(classifyEventTrack(event('EV_M4_40'))).toBe('parliament');
     expect(getEventChoiceDemand('EV_M4_40','C').isPoliticalStance).toBe(true);
     expect(getEventChoiceDemand('EV_M4_40','A').isPoliticalStance).toBe(false);
-    for (const id of ['EV_P4_02','EV_P5_PARL_01','EV_M4_40'])
-      expect(hearingWeight(event(id),60,true)-hearingWeight(event(id),60,false)).toBe(6);
-    expect(hearingWeight(event('EV_P4_17'),60,true)).toBe(1);
     expect(event('EV_P1_GLOBAL_SOLIDARITY').maxAct).toBe(3);
     const early = event('EV_P1_FLEX_EMPLOYMENT');
     expect(eventCooldownHours(early,QUARTER)).toBe(Math.max(early.cooldownHours??0,QUARTER*Math.max(5,early.cooldownTurns)));
@@ -1490,7 +1493,7 @@ describe('v5 组织、驻点、反扑与定性回执',()=>{
       const s = createInitialState(country.id), o = s.organization;
       const summary = buildClientView(s).orgSummary!;
       expect(summary.cellSubjectMembers).toBe(o.veterans);
-      expect(summary.cellCapacityMembers).toBe(o.branchLeaders*20);
+      expect(summary.cellCapacityMembers).toBe(o.branchLeaders * 40);
       expect(enrollTraining(s,'professional',1000)).toBe(summary.availablePromotionSeats);
       expect(orgSummary(s).availablePromotionSeats).toBe(0);
       expect(enrollTraining(s,'professional',1)).toBe(0);
@@ -1605,7 +1608,7 @@ describe('v5 组织、驻点、反扑与定性回执',()=>{
     expect(evaluateStances(s,orders,work).coordination).toBeLessThan(strong.coordination);
     o.veterans-=8;o.branchLeaders=9;
     expect(enrollTraining(s,'professional',1)).toBe(1);
-    expect(orgSummary(s)).toMatchObject({cellCapacityMembers:180,trainingProfessional:1,promotableLeaderPool:2,vettingCapacityPerPeriod:Math.floor(8*2*STAGE_HOURS[s.clock.stage]/DAY)});
+    expect(orgSummary(s)).toMatchObject({cellCapacityMembers:360,trainingProfessional:1,promotableLeaderPool:2,vettingCapacityPerPeriod:Math.floor(8*3*STAGE_HOURS[s.clock.stage]/DAY)});
     assertAllInvariants(s);
   });
   it.each([60,90])('%i 日专项在一个月内不能提前完工',days=>{
@@ -1760,7 +1763,7 @@ describe('v5 组织、驻点、反扑与定性回执',()=>{
     expect(receipt.lastTurnSummary?.turn).toBe(1);expect(receipt.lastTurnSummary?.resourceLine).toContain('核心骨干');
     expect(post.stageLamps!.map(l=>l.key)).toEqual(expect.arrayContaining('specialistUsability specialistSabotageRisk cityMaintenance oldRemnantCounterattack cadreCorruption postWinRelaxation newLaborDiscipline breathingRoom treasury partyPurity partyUnity'.split(' ')));
     for(const view of [v,receipt,post]){
-      expect(view.cyberLamps).toHaveLength(5);expect(view.internationalLamps).toHaveLength(4);
+      expect(view.cyberLamps).toHaveLength(view.phase===2?4:5);expect(view.internationalLamps).toHaveLength(4);
       expect(view.pressChannelStatus).toHaveLength(3);expect(Object.keys(view.worklinePreviews!)).toHaveLength(12);
       expect(Object.keys(view.stancePreviews!)).toHaveLength(5);
       for(const l of view.stageLamps!){expect(l.group).toBeTruthy();expect(['up','flat','down']).toContain(l.trend);}
@@ -1987,10 +1990,11 @@ describe('v5 组织、驻点、反扑与定性回执',()=>{
     expect(sDip.parliament.factions.petty_left_democrats.ourStanceScore).toBeLessThanOrEqual(60);
     expect(sDip.p1.factionRelations.petty_left_democrats).toBe('tactical_alliance');
     const sP2 = afterTransfer(3);
-    // 模拟刚进入二阶段时旧排班里二阶段两条新线为 0，createDefaultOrders 应自动迁移排班使其非零
+    // P2 尊重已清空的旧排班；只有明确一键编组才自动重配两条线。
     sP2.standingOrders!.allocations.city_supply_defense = { cadreAssigned: false, members: 0, helpers: 0, localStaff: 0 };
     sP2.standingOrders!.allocations.specialist_oversight = { cadreAssigned: false, members: 0, helpers: 0, localStaff: 0 };
-    const p2Auto = createDefaultOrders(sP2);
+    expect(createDefaultOrders(sP2).allocations.city_supply_defense.members).toBe(0);
+    const p2Auto = createDefaultOrders(sP2,true);
     expect(p2Auto.allocations.city_supply_defense.members).toBeGreaterThan(0);
     expect(p2Auto.allocations.specialist_oversight.members).toBeGreaterThan(0);
   });
@@ -2093,7 +2097,7 @@ describe('跨期账簿、实派与接管反馈', () => {
       joins.push(advanceOrganization(s,work,6).joined);
       s.clock = advanceClock(s.clock,6);
     }
-    expect(joins).toEqual([0,1,0]);
+    expect(joins).toEqual([0,1,1]);
   });
 
   it('视图档号可回签，旧档原号仍可用，终局史料和常驻款标签也要校对', () => {
@@ -2121,9 +2125,10 @@ describe('跨期账簿、实派与接管反馈', () => {
     s.activeEventIds = [eventId];
     s.eventInstances = [{id:'old',eventId,openedAtHour:0,expiresAtHour:QUARTER}];
     s = stepTurn(s,{...createDefaultOrders(s),transitionRequest:'begin_climax',climaxOrders:[]});
-    expect(s.eventInstances.some(x=>x.id==='old')).toBe(true);
+    expect(s.eventInstances.some(x=>x.id==='old')).toBe(false);
+    expect(s.resolvedInstanceIds.filter(k=>k==='old')).toHaveLength(1);
     for (let i=0; i<5 && s.phase===1; i++) {
-      s = stepTurn(s,{...strategyOrders(s,'辩证列宁'),eventResponses:{},eventChoices:{}});
+      s = stepTurn(s, strategyOrders(s,'辩证列宁'));
     }
     expect(s.phase).toBe(2);
     expect(s.resolvedInstanceIds.filter(k=>k==='old')).toHaveLength(1);

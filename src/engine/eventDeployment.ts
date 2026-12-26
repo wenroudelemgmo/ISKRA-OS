@@ -127,28 +127,33 @@ export function declinePreviewFor(e: CompiledEventDef): { severity: EventDecline
   };
 }
 function enrich(source:CompiledEventDef):CompiledEventDef {
-  const e = structuredClone(source), pair = parallel[e.id];
-  const period = e.phase === 2 ? STAGE_HOURS.act4 : e.minAct >= 3 ? STAGE_HOURS.act3a : e.minAct >= 2 ? STAGE_HOURS.act2 : STAGE_HOURS.act1;
-  e.cooldownHours ??= period * e.cooldownTurns;
-  e.durationHours ??= period;
-  e.declineSeverity ??= inferDeclineSeverity(e);
-  e.onTimeout ??= e.phase === 2 ? {effects:{postWinRelaxation:2,specialistUsability:-1},narrative:'回单逾期，值守缺口无人补上。'} : {effects:{fatigue:1,peripheralCoverage:-1},narrative:'联络员未等到答复，约定到期撤销，外围声势略有回落。'};
-  for (const c of e.choices) {
-    if (!c.demand) {
-      const tier = inferDemandTier(e, c);
-      const base = TIER_BASE[tier];
-      c.demand = {
-        scope:tier,
-        members: base.m,
-        helpers: base.h,
-        professionalStaff: base.k(1),
-        durationHours: base.hours,
-        fixedCost: base.cost,
-      };
-    }
-    c.exclusionGroups ??= pair ? (pair.includes(c.id) ? [e.id+':'+c.id] : pair.map(k=>e.id+':'+k)) : [e.id+':route'];
-    c.sharedBenefitGroup ??= e.id;
-  }
+  const pair = parallel[source.id];
+  const period = source.phase === 2 ? STAGE_HOURS.act4 : source.minAct >= 3 ? STAGE_HOURS.act3a : source.minAct >= 2 ? STAGE_HOURS.act2 : STAGE_HOURS.act1;
+  const e: CompiledEventDef = {
+    ...source,
+    cooldownHours: source.cooldownHours ?? period * source.cooldownTurns,
+    durationHours: source.durationHours ?? period,
+    declineSeverity: source.declineSeverity ?? inferDeclineSeverity(source),
+    onTimeout: source.onTimeout ?? (source.phase === 2 ? {effects:{postWinRelaxation:2,specialistUsability:-1},narrative:'回单逾期，值守缺口无人补上。'} : {effects:{fatigue:1,peripheralCoverage:-1},narrative:'联络员未等到答复，约定到期撤销，外围声势略有回落。'}),
+    choices: source.choices.map((orig) => {
+      const c: EventChoiceDef = { ...orig };
+      if (!c.demand) {
+        const tier = inferDemandTier(source, c);
+        const base = TIER_BASE[tier];
+        c.demand = {
+          scope:tier,
+          members: base.m,
+          helpers: base.h,
+          professionalStaff: base.k(1),
+          durationHours: base.hours,
+          fixedCost: base.cost,
+        };
+      }
+      c.exclusionGroups ??= pair ? (pair.includes(c.id) ? [source.id+':'+c.id] : pair.map(k=>source.id+':'+k)) : [source.id+':route'];
+      c.sharedBenefitGroup ??= source.id;
+      return c;
+    }),
+  };
   return e;
 }
 export const eventCatalog = new Map<string,CompiledEventDef>((compiled as unknown as CompiledEventDef[]).map(e => [e.id,enrich(e)]));
@@ -187,11 +192,25 @@ export function validateChoices(event: CompiledEventDef, ids: readonly string[])
     return c;
   });
 }
+export function isUprisingNightEvent(e: CompiledEventDef) {
+  return e.id.startsWith('EV_V13_UPR_') && e.phase === 1 && e.minAct === 3 && e.maxAct === 3;
+}
+export const isNightServiceEvent = isUprisingNightEvent;
+export const nightDomains = {
+  信息联络:'communication', 能源交通:'energy_transport', 支付行政:'payment_administration', 公共机构与兵营:'public_institutions',
+} as const;
+export function nightDomain(e:CompiledEventDef) {
+  return isUprisingNightEvent(e) ? nightDomains[e.category.split('/')[1] as keyof typeof nightDomains] : undefined;
+}
+export function stageAllowsEvent(s: V4State, e: CompiledEventDef) {
+  if (s.clock.stage === 'act3b') return isNightServiceEvent(e);
+  return !e.id.startsWith('EV_V13_UPR_');
+}
 export function applicable(s: V4State, e: CompiledEventDef) {
-  return currentClaimsHold(s,e.id) && e.phase === s.phase && e.minAct <= s.act && e.maxAct >= s.act && (!e.countryFilter || e.countryFilter.includes(s.countryId)) &&
+  return stageAllowsEvent(s,e) && currentClaimsHold(s,e.id) && e.phase === s.phase && e.minAct <= s.act && e.maxAct >= s.act && (!e.countryFilter || e.countryFilter.includes(s.countryId)) &&
     (e.requireFlags ?? []).every(k => { const key = k.replace(/^!/, ''); const set = Object.hasOwn(s.storyFlags ?? {},key) && Boolean(s.storyFlags?.[key]); return k.startsWith('!') ? !set : set; });
 }
-// 交接短班可能早于原急件期限结束。换幕后撤回不再适用的来件，不重复施加逾期惩罚。
+// 起义短班可能早于原急件期限结束。换幕后撤回不再适用的来件，不重复施加逾期惩罚。
 export function archiveSuperseded(s: V4State, terminal = false) {
   s.eventInstances = s.eventInstances.filter(x => {
     const event = eventCatalog.get(x.eventId);
@@ -220,24 +239,46 @@ export function deploymentRequests(s: V4State, o: V4TurnOrders, catalog: EventCa
 }
 // 规模弹性、重复布点的场地印务费、跨区交通与法律医疗预备（工资单位）。
 const schedules:Record<EventDemandTier,[number,number,number]>={
-  micro:[0,0,0], political_small:[0,0,0], political_big:[.29,.38,.15],
-  technical:[.32,.65,.26], community_service:[.31,.75,.3], field_normal:[.38,1,.46],
-  public_forum:[.46,2,.95],field_intense:[.5,2.8,1.8],city_service:[.53,4,2.4],
+  micro:[0,0,0], political_small:[0,0,0], political_big:[.22,.9,.45],
+  technical:[.22,.75,.3], community_service:[.22,.8,.32], field_normal:[.24,.95,.42],
+  public_forum:[.25,1.7,.85],field_intense:[.26,2.35,1.3],city_service:[.29,1.6,.9],
 };
+import {rotationBase} from './organizationGrowth';
 export function periodDemand(s: V4State, demand: EventResourceDemand, dt: number): EventResourceDemand {
   const W = Math.max(100, count(Math.round(s.nationalScale.medianMonthlyIncome)));
+  // 六小时只调一班，保留器材起付额；未标层级的旧报价同样结算。
+  if (s.clock.stage === 'act3b' && dt === STAGE_HOURS.act3b) {
+    return {...demand, members:Math.ceil(demand.members*.22), helpers:Math.ceil(demand.helpers*.16),
+      professionalStaff:Math.min(1,demand.professionalStaff), fixedCost:Math.ceil(W*demand.fixedCost/100*.08),
+      durationHours:Math.min(dt,demand.durationHours)};
+  }
   const [elasticity,venue,reserve]=schedules[demand.scope??'micro'];
-  const network=.55*s.resources.members/420+.45*s.organization.helpers/2600;
+  const radius=(s.nationalScale.adultPopulation/cfg.organization.referenceAdults)**.32;
+  const softCap=(n:number,knee:number)=>n<=knee?n:Math.round(knee+knee*Math.log1p((n-knee)/knee));
+  const service = s.phase === 2 ? s.organization.serviceRegister??rotationBase(s) : undefined;
+  const membersCount = service
+    ? Math.min(s.resources.members, service.members + s.resources.cadres)
+    : softCap(s.resources.members, Math.round(6200 * radius));
+  const helperCount = service
+    ? Math.min(s.organization.helpers, service.helpers)
+    : softCap(s.organization.helpers, Math.round(48000 * radius));
+  const reach=Math.max(1,membersCount*14);
+  const excess=Math.max(0,helperCount-reach);
+  const connected=helperCount-excess+.25*reach*Math.log1p(4*excess/reach);
+  const network=.55*membersCount/420+.45*connected/2600;
   const geography=(s.nationalScale.adultPopulation/36e6)**.13;
   const stage=s.phase===2?1.26:s.act===3?1.18:s.act===2?1.1:1;
+  // 三日窗口改办现场分班，重案仍需连续值守。器材和人手按同一批次缩放。
+  const shift=dt<=72?(demand.scope==='field_intense'||demand.scope==='city_service'?.23:.085):
+    elasticity&&s.act===2?.32+.68*Math.min(1,network/16):1;
   const scale=elasticity?Math.max(.6,geography*stage*network**elasticity):1;
   const members=Math.round(demand.members*scale),helpers=Math.round(demand.helpers*scale);
-  const fixedCost=Math.round(W*(demand.fixedCost/100*(.25+.75*scale)+venue*scale+reserve*Math.sqrt(scale)));
+  const fixedCost=Math.round(W*(demand.fixedCost/100*(.45+.55*scale)+(venue+reserve)*Math.sqrt(scale)));
   // A signed response during handover needs one full shift, even for a longer Act 3A order.
   const durationHours = (s.clock.stage === 'act3a' || s.clock.stage === 'act3b') && dt === STAGE_HOURS.act3b
     ? Math.min(dt, demand.durationHours) : demand.durationHours;
   const professionalStaff=elasticity?Math.max(demand.professionalStaff,Math.round(Math.max(1,demand.professionalStaff)*scale**.72)):demand.professionalStaff;
-  return { professionalStaff, members, helpers, fixedCost, durationHours };
+  return { professionalStaff:Math.ceil(professionalStaff*shift), members:Math.ceil(members*shift), helpers:Math.ceil(helpers*shift), fixedCost:Math.ceil(fixedCost*shift), durationHours };
 }
 export function fulfillment(d: EventResourceDemand, r: WorkforceReservation | undefined, funding: number) {
   if (!r) return 0;
@@ -245,15 +286,15 @@ export function fulfillment(d: EventResourceDemand, r: WorkforceReservation | un
   return Math.min(fraction(r.members,d.members),fraction(r.helpers,d.helpers),fraction(r.professionalStaff,d.professionalStaff),fraction(r.hours,d.durationHours),cap(funding));
 }
 export function deploymentPreparation(s: SimulationState, rule: EventOutcomeRule, work: LineEffort | undefined, metric: (key: string) => number) {
-  const line = rule.checkWorkline;
+  const oldLine = rule.checkWorkline;
+  const line = s.phase !== 2 ? oldLine : oldLine === 'legal_platform' ? 'political_exposure'
+    : oldLine === 'military_infiltration' ? 'underground_network' : oldLine;
   if (line) return cap(s.p1.preparedness[line] + 32 * (work?.[line] ?? 0),100);
   return rule.checkMetric ? metric(rule.checkMetric) : 100;
 }
 export function gradeExecution(n: number): ResolutionGrade {
   return n >= tuning.full ? 'full_success' : n >= tuning.partial ? 'partial_success' : n >= tuning.failed ? 'failed' : 'backfire';
 }
-type EffectKey = keyof V4State['p1'] | keyof V4State['p2'] | keyof NonNullable<V4State['cyber']>
-  | keyof V4State['enemyOps'] | keyof V4State['cadreRoster'][number] | 'cooptedPoints';
 const losses: ReadonlySet<string> = new Set([
   'fatigue','policeStingMeter','enemyPanicUnity','coupClock','legalBaggage','cadreCorruption','cooptedPoints',
   'leakBetrayalRisk','undisciplinedRiotRisk','oldRemnantCounterattack','specialistSabotageRisk','postWinRelaxation',

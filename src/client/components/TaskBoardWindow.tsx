@@ -21,8 +21,9 @@ import {
   LIFELINE_META,
   REGION_ROLE_LABELS,
   SECRET_CORE_LINES,
-  STANCE_META,
-  WORKLINE_META,
+  phaseStanceMeta,
+  phaseWorklineMeta,
+  PHASE2_WORKLINE_IDS,
   factionIds,
   fieldLines,
 } from '@engine/index';
@@ -69,7 +70,6 @@ interface TaskBoardWindowProps {
   onToggleBeginClimax: () => void;
   onUpdateClimaxOrders: (next: ClimaxOrder[]) => void;
   onUpdateEmergencyFunding: (next: EmergencyFundingOrder[]) => void;
-  onUpdateReliefRecipients: (count: number) => void;
 }
 
 type BoardTab = 'worklines' | 'stances_finance';
@@ -108,6 +108,8 @@ const ALL_REGIONS: RegionRoleTag[] = [
 ];
 
 function adaptiveStep(avail: number, baseSmall: number, baseLarge: number): [number, number] {
+  if (avail >= 40000) return [baseSmall * 250, baseLarge * 250];
+  if (avail >= 15000) return [baseSmall * 100, baseLarge * 100];
   if (avail >= 5000) return [baseSmall * 25, baseLarge * 25];
   if (avail >= 2000) return [baseSmall * 10, baseLarge * 10];
   if (avail >= 400) return [baseSmall * 3, baseLarge * 4];
@@ -150,9 +152,8 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
   onToggleBeginClimax,
   onUpdateClimaxOrders,
   onUpdateEmergencyFunding,
-  onUpdateReliefRecipients,
 }) => {
-  const [tab, setTab] = useState<BoardTab>('worklines');
+  const [tab, setTab] = useState<BoardTab>(requestedTab ?? 'worklines');
   const [showAllDormant, setShowAllDormant] = useState<boolean>(false);
   const [expandedIds, setExpandedIds] = useState<Set<WorklineId>>(() => new Set());
   const [showLineBreakdown, setShowLineBreakdown] = useState<boolean>(false);
@@ -169,7 +170,7 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
   }, [view.turn]);
 
   const visibleWorklines =
-    view.phase === 2 ? [...PHASE2_WORKLINES, ...PHASE1_WORKLINES] : PHASE1_WORKLINES;
+    view.phase === 2 ? PHASE2_WORKLINE_IDS : PHASE1_WORKLINES;
 
   const roster = view.cadreRoster ?? [];
   const rosterById = useMemo(() => new Map(roster.map((c) => [c.id, c])), [roster]);
@@ -206,11 +207,13 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
   const budget = view.budgetPreview;
   const [mSmall, mBig] = adaptiveStep(periodAvailM, 2, 10);
   const [hSmall, hBig] = adaptiveStep(periodAvailH, 5, 25);
+  const lSmall = totalLocalStaff >= 250 ? 5 : 1;
+  const lBig = totalLocalStaff >= 400 ? 50 : totalLocalStaff >= 120 ? 20 : totalLocalStaff >= 30 ? 5 : 0;
 
   const stances = Object.values(view.stancePreviews ?? {});
   const enabledStanceCount = stances.filter(item => item.active).length;
   const totalIncome = budget
-    ? budget.income.dues + (budget.income.helperDonations ?? 0) + budget.income.legalBusiness + budget.income.sympathizers + (budget.income.eventGrants ?? 0) + budget.income.emergency
+    ? (budget.income.publicAppropriation ?? 0) + budget.income.dues + (budget.income.helperDonations ?? 0) + budget.income.legalBusiness + budget.income.sympathizers + (budget.income.eventGrants ?? 0) + budget.income.emergency
     : 0;
   const isDeficit = Boolean(budget && (budget.unpaidObligations > 0 || budget.plannedPayment < budget.payableTotal));
 
@@ -311,14 +314,14 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
   const dormantLines = visibleWorklines.filter((id) => !isLineActiveOrExpanded(id));
 
   const renderWorklineCard = (id: WorklineId) => {
-    const meta = WORKLINE_META[id];
+    const meta = phaseWorklineMeta(id,view.phase);
     const alloc = orders.allocations[id];
     const teamIds = getTeamForLine(id);
     const localN = alloc.localStaff ?? 0;
     const isActive = teamIds.length > 0 || localN > 0 || alloc.members > 0 || alloc.helpers > 0;
     const unsupervisedWarn = isActive && teamIds.length === 0 && localN === 0;
     const isP2 = meta.phase === 2;
-    const isSecretCore = SECRET_CORE_SET.has(id);
+    const isSecretCore = view.phase===1&&SECRET_CORE_SET.has(id);
     const lineCost = budget?.expenses.worklines[id] ?? 0;
     const preview = view.worklinePreviews?.[id];
     const powerLevel = preview?.powerLevel ?? 0;
@@ -399,7 +402,7 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
             {addableCadres.map((c) => {
               const currentWl = findCadreCurrentWorkline(c.id);
               const matchTag = c.specialty === id ? '★对口 ' : c.secondarySpecialty === id ? '·兼通 ' : '';
-              const moveTag = currentWl ? ` [调自:${WORKLINE_META[currentWl].name.slice(0, 4)}]` : ' [待命]';
+              const moveTag = currentWl ? ` [调自:${phaseWorklineMeta(currentWl,view.phase).name.slice(0, 4)}]` : ' [待命]';
               return (
                 <option key={c.id} value={c.id}>
                   {matchTag}{c.codename}·{c.title} ({c.competenceTier}){moveTag}
@@ -421,7 +424,7 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
                 <span
                   key={cid}
                   className={`cadre-chip ${isPrimary ? 'matched' : isSecondary ? 'secondary' : ''}`}
-                  title={`主专长：${c.specialtyLabel}${c.secondarySpecialtyLabel ? ` / 兼通：${c.secondarySpecialtyLabel}` : ''} · 暴露：${c.heatTier}`}
+                  title={`${c.leanLabel} · ${c.loyaltyTier} · 主专长：${c.specialtyLabel}${c.secondarySpecialtyLabel ? ` / 兼通：${c.secondarySpecialtyLabel}` : ''} ${view.phase===1?`· 暴露：${c.heatTier}`:''}`}
                 >
                   <span>
                     {isPrimary ? '★ ' : isSecondary ? '· ' : ''}
@@ -483,11 +486,18 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
               )}
             </div>
             <div className="workline-feedback-note">
+              <strong style={{color:'#93c5fd'}}>{preview.profileLabel}</strong>
+              <div>{preview.staffingGuide}</div>
+              {preview.helperWarning&&<div role="status" style={{color:'#fdba74'}}>{preview.helperWarning}</div>}
+              {id==='legal_platform'&&budget&&lineCost>0&&<strong style={{color:budget.income.legalBusiness>=lineCost?'#86efac':'#fdba74'}}>
+                {budget.income.legalBusiness>=lineCost?'当前净创收':'高压承压净支出'} {fmtYuan(Math.abs(budget.income.legalBusiness-lineCost))} · 未摊共用设施
+              </strong>}
               <div>当班执行　{preview.localEfficiency}</div>
               <div>覆盖预估　{preview.regionalBreadth}</div>
               <div>历期积累　{preview.sustainedDepth}</div>
             </div>
             <div className="workline-feedback-note">{preview.effectSummary}</div>
+            {preview.synergy && <div className="workline-feedback-note" style={{color:'#86efac'}}>{preview.synergy}</div>}
             {preview.crowdingWarning && (
               <div className="workline-bottleneck" style={{ borderLeftColor: '#ef4444', color: '#fecaca' }}>
                 ⚠ {preview.crowdingWarning}
@@ -504,7 +514,7 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
             <span style={{ color: '#93c5fd' }}>
               党员 {alloc.members}
               {preview?.deployedMembers !== undefined && preview.deployedMembers < alloc.members && (
-                <span style={{ color: '#fbbf24', fontSize: 10 }} title="本期急件临时借调部分兵力，下期任务结束后自动恢复原配额">
+                <span style={{ color: '#fbbf24', fontSize: 10 }} title="本期急件临时借调部分人手，下期任务结束后自动恢复原配额">
                   {' '}(实派{preview.deployedMembers})
                 </span>
               )}
@@ -544,8 +554,10 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
               )}
             </span>
             <div className="alloc-stepper-btns">
-              <button type="button" className="step-btn" disabled={localN <= 0} onClick={() => adjustLineField(id, 'localStaff', -1)}>-</button>
-              <button type="button" className="step-btn" disabled={freeLocal <= 0} onClick={() => adjustLineField(id, 'localStaff', 1)}>+</button>
+              {lBig > 0 && <button type="button" className="step-btn" disabled={localN <= 0} title={`-${lBig}`} onClick={() => adjustLineField(id, 'localStaff', -lBig)}>«</button>}
+              <button type="button" className="step-btn" disabled={localN <= 0} title={`-${lSmall}`} onClick={() => adjustLineField(id, 'localStaff', -lSmall)}>-</button>
+              <button type="button" className="step-btn" disabled={freeLocal <= 0} title={`+${lSmall}`} onClick={() => adjustLineField(id, 'localStaff', lSmall)}>+</button>
+              {lBig > 0 && <button type="button" className="step-btn" disabled={freeLocal <= 0} title={`+${lBig}`} onClick={() => adjustLineField(id, 'localStaff', lBig)}>»</button>}
             </div>
           </div>
         </div>
@@ -578,7 +590,7 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
         )}
 
         {/* 外部派别统战线内嵌主攻瓦解目标党（双边态度由急件抉择演化，此项仅决定集中盯防揭露对象） */}
-        {id === 'interparty_diplomacy' && (
+        {view.phase===1&&id === 'interparty_diplomacy' && (
           <div className="workline-region-row">
             <span style={{ color: '#94a3b8' }}>主攻瓦解目标党：</span>
             <select
@@ -609,26 +621,27 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
       <div className="win-pinned-header">
         <div
           className="summary-pill-row"
-          title={`在册全党：正式党员 ${wf?.rosterMembers ?? view.resources.members} 人、外围帮手 ${wf?.rosterHelpers ?? view.resources.helpers} 人、脱产骨干 ${wf ? wf.rosterCentral + wf.rosterLocal : deployableCentral + totalLocalStaff} 人。急件兵力仅占本周期、下期自动归队；常设工作线按旧排班续派。`}
+          title={`在册全党：正式党员 ${wf?.rosterMembers ?? view.resources.members} 人、外围帮手 ${wf?.rosterHelpers ?? view.resources.helpers} 人、脱产骨干 ${wf ? wf.rosterCentral + wf.rosterLocal : deployableCentral + totalLocalStaff} 人。急件人手仅占本周期、下期自动归队；常设工作线按旧排班续派。`}
         >
           <span className="summary-stat">
             <span className="k">骨干余</span>
             <span className="v" style={{ color: '#4ade80' }}>中{freeCentral}·地{freeLocal}</span>
           </span>
-          <span className="summary-stat" title={`在册 ${wf?.rosterMembers ?? view.resources.members} → 本期可出勤 ${periodAvailM} ＝ 常设线 ${wf?.standingDeployedMembers ?? usedMembers} ＋ 本期急件 ${eventLocked.members} ＋ 空闲 ${mobileMembers}`}>
-            <span className="k">党员</span>
+          <span className="summary-stat" title={`在册党员 ${(wf?.rosterMembers ?? view.resources.members).toLocaleString('zh-CN')} 人 → 本期中央可排轮班出勤 ${periodAvailM} ＝ 常设线 ${wf?.standingDeployedMembers ?? usedMembers} ＋ 本期急件 ${eventLocked.members} ＋ 空闲 ${mobileMembers}（其余党员由各地工厂与农村基层支部就地留守运转）`}>
+            <span className="k">{view.phase === 2 ? '党员(在册/轮班)' : '党员'}</span>
             <span className="v" style={{ color: worklineOverbooked.members > 0 ? '#fbbf24' : '#60a5fa' }}>
-              出勤{periodAvailM}（线{wf?.standingDeployedMembers ?? usedMembers}·急{eventLocked.members}·余{mobileMembers}）
+              {view.phase === 2 ? `册${(wf?.rosterMembers ?? view.resources.members).toLocaleString('zh-CN')}·班` : '出勤'}{periodAvailM}（线{wf?.standingDeployedMembers ?? usedMembers}·急{eventLocked.members}·余{mobileMembers}）
             </span>
           </span>
           <span className="summary-stat" title={`在册 ${wf?.rosterHelpers ?? view.resources.helpers} → 本期可出勤 ${periodAvailH} ＝ 常设线 ${wf?.standingDeployedHelpers ?? usedHelpers} ＋ 本期急件 ${eventLocked.helpers} ＋ 空闲 ${mobileHelpers}`}>
             <span className="k">帮手</span>
             <span className="v" style={{ color: worklineOverbooked.helpers > 0 ? '#fbbf24' : '#cbd5e1' }}>
-              出勤{periodAvailH}（线{wf?.standingDeployedHelpers ?? usedHelpers}·急{eventLocked.helpers}·余{mobileHelpers}）
+              {view.phase===2?'册'+(wf?.rosterHelpers??view.resources.helpers).toLocaleString('zh-CN')+'·班':'出勤'}{periodAvailH}（线{wf?.standingDeployedHelpers ?? usedHelpers}·急{eventLocked.helpers}·余{mobileHelpers}）
             </span>
           </span>
         </div>
 
+        {((orders.reserveMembers??0)>0||(orders.reserveHelpers??0)>0)&&<small>留备已含在机动余量中，急件优先。党员 {Math.min(mobileMembers,orders.reserveMembers??0)} 人 · 帮手 {Math.min(mobileHelpers,orders.reserveHelpers??0)} 人</small>}
         {budget && (() => {
           const spendable = budget.spendableCash ?? Math.max(0, budget.openingCash - budget.restrictedCash);
           const projSpendable = budget.projectedSpendableCash ?? Math.max(0, budget.projectedClosingCash - budget.restrictedCash);
@@ -747,7 +760,7 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
               className={`tab-btn ${tab === 'worklines' ? 'active' : ''}`}
               onClick={() => { soundManager.play('tick'); setTab('worklines'); }}
             >
-              {view.stage === 'act3b' ? '★ 交接攻坚' : `工作线部署 (${activeLines.length})`}
+              {view.stage === 'act3b' ? '★ 起义之夜' : `工作线部署 (${activeLines.length})`}
             </button>
             <button
               type="button"
@@ -791,7 +804,7 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
           <div className="climax-panel">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 5, flexWrap: 'wrap', gap: 6 }}>
               <strong style={{ fontSize: 13, color: '#fecaca' }}>
-                🔥 交接之夜 · 第 {view.climaxView.round} / 5 轮（每 6 小时）
+                🔥 起义之夜 · 第 {view.climaxView.round} / 5 轮（每 6 小时）
               </strong>
               <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, padding: '1px 6px', background: '#450a0a', border: '1px solid #f87171', color: '#fef2f2' }}>
                 势头：{view.climaxView.momentumLabel}
@@ -799,7 +812,7 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
             </div>
             <div style={{ fontSize: 11, color: '#fca5a5', marginBottom: 7, lineHeight: 1.45 }}>
               已选 <strong>{(orders.climaxOrders ?? []).length}</strong> 项主攻（建议选 1–2 项保满额效率，连守 3–5 轮稳住四项职能即完成移交）。
-              <span style={{ color: '#fde68a' }}> 交接行动力来自「外围互助、情报审查、枢纽工厂、地下加密网」四条工作线。</span>
+              <span style={{ color: '#fde68a' }}> 本阶段按六小时完成值班与应急事项，结算保留实际时间。</span>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
               {view.climaxView.domains.map((dom) => {
@@ -848,7 +861,7 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
         {tab === 'worklines' && (
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, marginBottom: 6, fontSize: 11, color: '#94a3b8', flexWrap: 'wrap' }}>
-              <span>每条线可派驻多名对口职业革命家组成核心小组；排班每期自动沿用。</span>
+              <span>{view.phase===2?'各服务线按工作需求排班、独立监督；合并或退役的旧线不会重复占用人手。':'每条线可派驻多名对口职业革命家组成核心小组；排班每期自动沿用。'}</span>
               <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
                 {onConfirmDeploymentAndNext && (
                   <button
@@ -887,9 +900,9 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
                 {dormantLines.map((id) => (
                   <div key={id} className="workline-dormant-row">
                     <div style={{ minWidth: 0 }}>
-                      <strong style={{ color: '#cbd5e1' }}>{WORKLINE_META[id].name}</strong>
+                      <strong style={{ color: '#cbd5e1' }}>{phaseWorklineMeta(id,view.phase).name}</strong>
                       <span style={{ color: '#748596', marginLeft: 6, fontSize: 10.5 }}>
-                        {WORKLINE_META[id].shortDesc.slice(0, 26)}…
+                        {phaseWorklineMeta(id,view.phase).shortDesc.slice(0, 26)}…
                       </span>
                     </div>
                     <button
@@ -934,19 +947,20 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
             <div className="inset-panel" style={{ marginBottom: 9 }}>
               <section className="stance-board">
                 <header>
-                  <strong>当前自动形成斗争姿态 · {enabledStanceCount} 项</strong>
+                  <strong>{view.phase===2?'自动形成执政方略（实付工作摘要）':'当前自动形成斗争姿态'} · {enabledStanceCount} 项</strong>
                   <button type="button" className="retro-btn small" onClick={() => setTab('worklines')}>
-                    {view.stage === 'act3b' ? '返回交接攻坚' : '调整工作线部署'} ↗
+                    {view.stage === 'act3b' ? '返回起义之夜' : '调整工作线部署'} ↗
                   </button>
                 </header>
                 {stances.map(item => (
                   <article key={item.id} data-active={item.active}>
                     <header>
-                      <strong>{STANCE_META[item.id].name}</strong>
+                      <strong>{phaseStanceMeta(item.id,view.phase).name}</strong>
                       <span>{item.active ? '已展开 · ' + item.intensity + ' 档' : '尚未展开'}</span>
                     </header>
                     <p>{item.triggerBasis}</p>
                     <p className="stance-next">{item.nextCondition}</p>
+                    {item.dependencyWarning && <p style={{ color: '#fbbf24', fontSize: 11, margin: '2px 0' }}>⚠ {item.dependencyWarning}</p>}
                     <div className="stance-notes">
                       <span>{item.active ? '实效' : '展开后'}　{item.effectNote}</span>
                       <span>代价　{item.riskNote}</span>
@@ -962,7 +976,7 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
                 return (
                   <div style={{ marginTop: 8, paddingTop: 7, borderTop: '1px solid #24303d' }}>
                     <div style={{ fontSize: 11, color: '#fde68a', fontWeight: 700, marginBottom: 4 }}>
-                      全国交接决断条件自检（情报定性评估，齐备 {readinessChecklist.length - missingChecks.length}/{readinessChecklist.length}）：
+                      全国起义决断条件自检（情报定性评估，齐备 {readinessChecklist.length - missingChecks.length}/{readinessChecklist.length}）：
                     </div>
                     <div className="uprising-check-grid">
                       {readinessChecklist.map((item) => (
@@ -981,7 +995,7 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
                     </div>
                     {confirmUnreadyClimax && !isArmed && !allReady && (
                       <div style={{ fontSize: 11, color: '#fecaca', background: 'rgba(153, 27, 27, 0.4)', border: '1px solid #ef4444', padding: '5px 7px', marginBottom: 5 }}>
-                        ⚠ 尚有 {missingChecks.length} 项核心条件未具备（{missingChecks.slice(0, 3).map((x) => x.label).join('、')}），仓促推进极易导致全线溃败！确认仍要强行下达交接令？
+                        ⚠ 尚有 {missingChecks.length} 项核心条件未具备（{missingChecks.slice(0, 3).map((x) => x.label).join('、')}），仓促推进极易导致全线溃败！确认仍要强行下达起义令？
                       </div>
                     )}
                     <button
@@ -1006,12 +1020,12 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
                       }}
                     >
                       {isArmed
-                        ? '⚠ 已挂起交接令（点击撤销）'
+                        ? '⚠ 已挂起起义令（点击撤销）'
                         : confirmUnreadyClimax
-                          ? '确认强行挂起交接决断令（高危盲动！）'
+                          ? '确认强行挂起起义决断令（高危盲动！）'
                           : allReady
-                            ? '★ 条件已齐备！发起全国交接决断'
-                            : '★ 发起全国交接决断（当前未齐备，仓促发动将致败亡）'}
+                            ? '★ 条件已齐备！发起全国起义决断'
+                            : '★ 发起全国起义决断（当前未齐备，仓促发动将致败亡）'}
                     </button>
                   </div>
                 );
@@ -1025,12 +1039,16 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
               {budget && (() => {
                 const exp = budget.expenses;
                 const meta = budget.meta;
-                const periodLabel = meta ? (meta.periodDays > 0 ? `${meta.periodDays}日` : '6小时') : '本期';
+                const quarterlyPreview = view.phase===2 && view.timeStepLabel==='按季推进';
+                const periodLabel = quarterlyPreview ? '首月30日预估' : meta ? (meta.periodDays > 0 ? `${meta.periodDays}日` : '6小时') : '本期';
                 const activeWorklineEntries = (Object.entries(exp.worklines) as Array<[WorklineId, number]>)
                   .filter(([, v]) => v > 0)
                   .sort((a, b) => b[1] - a[1]);
                 const worklineSum = activeWorklineEntries.reduce((acc, [, v]) => acc + v, 0);
                 const incomeRows: Array<{ label: string; value: number; color: string; note?: string }> = [
+                  ...(view.phase === 2 || (budget.income.publicAppropriation ?? 0) > 0
+                    ? [{ label: '公有财政保供拨款', value: budget.income.publicAppropriation ?? 0, color: '#38bdf8', note: '按在岗脱产专职定额拨付' }]
+                    : []),
                   { label: '党员党费', value: budget.income.dues, color: '#4ade80' },
                   { label: '群众捐款与报费', value: budget.income.helperDonations ?? 0, color: '#86efac' },
                   {
@@ -1054,35 +1072,55 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
                   : undefined;
                 const expenseRows: Array<{ label: string; value: number; note?: string }> = [
                   { label: '脱产人员生活费', value: exp.professionalStaff, note: staffNote },
-                  { label: '被捕与潜伏家属补助', value: exp.supportedStaff ?? 0 },
+                  { label: view.phase===2?'未在岗人员及家属保障':'被捕与潜伏家属补助', value: exp.supportedStaff ?? 0 },
                   { label: '一线出勤食宿与路费', value: exp.fieldAllowance ?? 0 },
                   {
                     label: '各线器材、印务与物料',
                     value: exp.worklineMaterials ?? 0,
                     note: view.phase === 2 ? '含留用专家酬金与保供抢修备件' : undefined,
                   },
-                  { label: '秘密据点与通联维护', value: exp.infrastructure },
+                  { label: view.phase===2?'公共服务设施与通联维护':'秘密据点与通联维护', value: exp.infrastructure },
                   { label: '骨干与支部轮训费', value: exp.training, note: trainNote },
-                  { label: '罢工与困难家庭救济', value: exp.relief, note: reliefNote },
+                  { label: view.phase===2?'生活保障与困难家庭救济':'罢工与困难家庭救济', value: exp.relief, note: reliefNote },
                   { label: '急件专项处置费', value: exp.emergencyResponses },
                   ...(exp.campaigns > 0 ? [{ label: '地方专项项目支出', value: exp.campaigns }] : []),
                   { label: '到期凭单与欠账兑付', value: exp.debtService },
                 ];
                 const lastB = view.lastBudgetSummary;
+                const t=meta?.treasury,r=meta?.registerAccounting;
                 return (
                   <>
                     <div className="ledger-section" style={{ marginBottom: 9 }}>
-                      <div className="ledger-row"><span>账面总现金</span><strong>{fmtYuan(budget.openingCash)}</strong></div>
+                      {r&&<div className="ledger-row"><span>轮班登记 · 党员 / 帮手</span><strong>{r.serviceMembers} / {r.serviceHelpers}</strong></div>}
+                      {r&&<div className="ledger-row"><span>核实缴费 · 党员 / 帮手</span><strong>{r.contributionMembers} / {r.contributionHelpers}</strong></div>}
+                      {t&&<details>
+                        <summary>
+                          国家保供建设财政 · {periodLabel} · 经常差额 {fmtYuan(t.income-t.expenses)}
+                          {meta?.publicTreasuryStatus === 'unverified' ? '（公有拨款待核）' : ''}
+                        </summary>
+                        {Object.entries({期初国库:t.opening,公企上缴:t.receipts.dividend,粮税售款:t.receipts.grainSales,工商税:t.receipts.businessTax,外贸结余:t.receipts.trade,
+                          财政收入:t.income,命脉运维:t.spending.maintenance,建设投资:t.spending.construction,国防:t.spending.defense,社保:t.spending.welfare,
+                          专家薪资:t.spending.experts,亏损补贴:t.spending.subsidy,利息:t.spending.interest,错付:t.spending.errors,拨付党务:t.spending.party,财政支出:t.expenses,
+                          经常差额:t.income-t.expenses,存款净动用:t.opening-t.cash,发债融资:t.bonds,偿还本金:t.principal,未偿公债:t.debt,期末国库:t.cash}).map(([k,n])=><div className="ledger-row" key={k}><span>{k}</span><strong>{fmtYuan(n)}</strong></div>)}
+                        <small>拨付党务与下方保供拨款相抵。经常差额、动用上期存款与发债融资分列，发债和还本不计入收支。</small>
+                      </details>}
+                      <div className="ledger-row"><span>党务账面现金</span><strong>{fmtYuan(budget.openingCash)}</strong></div>
                       <div className="ledger-row"><span>受限专款</span><span>{fmtYuan(budget.openingRestricted)}</span></div>
                       <div className="ledger-row"><span>自由运营金</span><strong>{fmtYuan(budget.spendableCash ?? 0)}</strong></div>
                       <div className="ledger-row"><span>预计经营净现金流（剔除应急筹资与还本）</span><strong style={{color:budget.operatingNet<0?'#fca5a5':'#86efac'}}>{fmtYuan(budget.operatingNet)}</strong></div>
-                      <div className="ledger-row"><span>无新进账可维持</span><strong>{budget.runwayMonths.toFixed(1)} 个月</strong></div>
+                      <div className="ledger-row"><span>停收必付底座跑道</span><strong>{budget.runwayMonths.toFixed(2)} 个月</strong></div>
+                      {(()=>{
+                        const months=meta?.periodDays?meta.periodDays/30:1/120;
+                        const net=(budget.operatingNet-(budget.payableTotal-budget.plannedPayment))/months;
+                        return <div className="ledger-row"><span>按当前排班月净额 {fmtYuan(net)}</span>
+                          <strong style={{color:net<0?'#fdba74':'#86efac'}}>{net<0?'约 '+((budget.spendableCash??0)/-net).toFixed(2)+' 个月见底':'按此计划暂不耗用储备'}</strong></div>;
+                      })()}
                       <small>预留未来三十天到期款后，按生活费、抚恤、救济、轮训与通联每月 {fmtYuan(budget.monthlyCommitments)} 估算。急件另计。</small>
                     </div>
                     <div className="ledger-grid" style={{ marginBottom: 9 }}>
                       <div className="ledger-section">
                         <div className="ledger-section-title" style={{ color: '#86efac' }}>
-                          <span>进项明细（{periodLabel}）</span>
+                          <span>进项明细（{periodLabel}{quarterlyPreview?'，后两月滚动重算':''}）</span>
                           <span>+{fmtYuan(totalIncome)}</span>
                         </div>
                         {incomeRows.map((row) => (
@@ -1134,7 +1172,7 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
                               <div className="ledger-sublist">
                                 {activeWorklineEntries.map(([wid, amt]) => (
                                   <div key={wid} className="ledger-subrow">
-                                    <span>{WORKLINE_META[wid].name}（含食宿路费与物料）</span>
+                                    <span>{phaseWorklineMeta(wid,view.phase).name}（含食宿路费与物料）</span>
                                     <span>-{fmtYuan(amt)}</span>
                                   </div>
                                 ))}
@@ -1148,14 +1186,14 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
                     {lastB && (
                       <div className="ledger-section" style={{ marginBottom: 9, borderColor: '#2d4b3e', background: '#0c1512' }}>
                         <div className="ledger-section-title" style={{ color: '#93c5fd' }}>
-                          <span>上期（第 {lastB.turn} 期）实结回执与事件资金流水</span>
+                          <span>上次实际决策回执（{lastB.periodDays||0} 日；不足一日为短班）与资金流水</span>
                           <span style={{ color: '#86efac' }}>期末 {fmtYuan(lastB.closingCash)}</span>
                         </div>
                         <div style={{ fontSize: 10.5, color: '#cbd5e1', fontFamily: 'var(--font-mono)', lineHeight: 1.6, marginBottom: 4 }}>
                           期初 {fmtYuan(lastB.openingCash)} ＋ 进项 {fmtYuan(lastB.totalIncome)} － 实付 {fmtYuan(lastB.plannedPayment)}
                           {lastB.eventAdjustment !== 0 && (
                             <span style={{ color: lastB.eventAdjustment > 0 ? '#4ade80' : '#fca5a5', fontWeight: 700 }}>
-                              {' '}{lastB.eventAdjustment > 0 ? '＋' : '－'} 事件/罚没实结 {fmtYuan(Math.abs(lastB.eventAdjustment))}
+                              {' '}{lastB.eventAdjustment > 0 ? '＋' : '－'} 事件及期内跨月账务调整 {fmtYuan(Math.abs(lastB.eventAdjustment))}
                             </span>
                           )}
                           {' ＝ '}结余 {fmtYuan(lastB.closingCash)}
@@ -1217,7 +1255,7 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <span style={{ fontWeight: 700, fontSize: 11.5, color: '#fecaca' }}>{meta.name}</span>
                         <span style={{ fontSize: 10.5, fontFamily: 'var(--font-mono)', color: activeItem ? '#f87171' : '#94a3b8' }}>
-                          {activeItem ? `[已批 +${fmtYuan(activeItem.amount)}]` : voucherLocked ? '限交接/巩固期' : advLocked ? `尚欠预支 ${fmtYuan(donationAdvance)}` : onCooldown ? `冷却 ${Math.ceil((coolUntil - currentHour) / DAY)}日` : authMax <= 0 ? '当前无可用额度' : `上限 ${fmtYuan(authMax)} · 点击动用`}
+                          {activeItem ? `[已批 +${fmtYuan(activeItem.amount)}]` : voucherLocked ? '限起义/巩固期' : advLocked ? `尚欠预支 ${fmtYuan(donationAdvance)}` : onCooldown ? `冷却 ${Math.ceil((coolUntil - currentHour) / DAY)}日` : authMax <= 0 ? '当前无可用额度' : `上限 ${fmtYuan(authMax)} · 点击动用`}
                         </span>
                       </div>
                       <div style={{ fontSize: 10.5, color: '#94a3b8', marginTop: 1 }}>{meta.riskHint}</div>
@@ -1226,21 +1264,15 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
                 })}
               </div>
 
-              <div style={{ marginTop: 7, display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11.5, gap: 6, flexWrap: 'wrap' }}>
-                <span style={{ color: '#cbd5e1' }}>
-                  额外罢工与困难家庭救济：<strong style={{ color: '#fbbf24' }}>{orders.reliefRecipients ?? 0}</strong> 户
-                  {budget && budget.expenses.relief > 0 && (
-                    <span style={{ color: '#fde68a', fontFamily: 'var(--font-mono)', fontSize: 10.5, marginLeft: 5 }}>
-                      （本期计 {fmtYuan(budget.expenses.relief)}）
-                    </span>
-                  )}
-                </span>
-                <div style={{ display: 'flex', gap: 4 }}>
-                  <button type="button" className="retro-btn small" onClick={() => { if ((orders.reliefRecipients ?? 0) > 0) soundManager.play('tick'); onUpdateReliefRecipients(Math.max(0, (orders.reliefRecipients ?? 0) - 20)); }}>-20</button>
-                  <button type="button" className="retro-btn small" onClick={() => { if ((orders.reliefRecipients ?? 0) > 0) soundManager.play('tick'); onUpdateReliefRecipients(Math.max(0, (orders.reliefRecipients ?? 0) - 5)); }}>-5</button>
-                  <button type="button" className="retro-btn small" onClick={() => { soundManager.play('tick'); onUpdateReliefRecipients((orders.reliefRecipients ?? 0) + 5); }}>+5</button>
-                  <button type="button" className="retro-btn small" onClick={() => { soundManager.play('tick'); onUpdateReliefRecipients((orders.reliefRecipients ?? 0) + 20); }}>+20</button>
-                </div>
+              <div style={{ marginTop: 7, fontSize: 11, color: '#94a3b8' }}>
+                {(orders.reliefRecipients ?? 0) > 0 ? (
+                  <>历史续转救济登记：<strong style={{ color: '#cbd5e1' }}>{orders.reliefRecipients}</strong> 户 · </>
+                ) : null}
+                困难家庭与罢工救济现由服务网络与财务总账自动统筹核算
+                {budget && budget.expenses.relief > 0 ? (
+                  <>（本期应付 <strong style={{ color: '#fde68a' }}>{fmtYuan(budget.expenses.relief)}</strong>）</>
+                ) : null}
+                。
               </div>
             </div>
           </div>

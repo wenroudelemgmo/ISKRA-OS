@@ -71,7 +71,7 @@ const STAGE_ERA_LABEL: Record<SimulationStage, string> = {
   act1: '建网启蒙',
   act2: '议会与危机交锋',
   act3a: '决断前夜',
-  act3b: '交接号外',
+  act3b: '起义号外',
   act4: '建设与监督',
 };
 

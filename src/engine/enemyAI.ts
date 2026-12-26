@@ -1,9 +1,8 @@
-import type { ExternalFactionId, SimulationState, TurnOrders } from '../../data/schema/data_contract';
+import type { ExternalFactionId, SimulationState } from '../../data/schema/data_contract';
 import { FACTION_META } from './metadata';
-import { aggregate, shift, workerIds } from './classMatrix';
+import { shift, workerIds } from './classMatrix';
 import { plant } from './contradictionEngines';
 import { clamp, fiscalCapacity, unit, type Effort } from './politicalEconomy';
-import { random } from './prng';
 
 export const factions = Object.keys(FACTION_META) as ExternalFactionId[];
 import { draw } from './prng';
@@ -102,7 +101,8 @@ export function advanceEnemy(s: V4State, w: Effort, dt: number, previousChannel:
   const p=s.p1,g=s.params,h=dt/QUARTER, upd=(x:number,d:number)=>clamp(x+h*d);
   const riot=p.undisciplinedRiotRisk, stress=unit((p.economicCrisis-30)/50), solidarity=p.internationalProletariatSupport/100;
   const threat=.65*p.effectiveOrgPower+.22*p.spontaneity+.18*p.legalPresence+.34*riot;
-  const crackdown=threat+.32*p.policeStingMeter+.12*p.factionStrength.hard_right_oligarchs;
+  const hostility=-(s.parliament.factions.hard_right_oligarchs.attitudeTowardUs??0)/100;
+  const crackdown=threat+.32*p.policeStingMeter+.12*p.factionStrength.hard_right_oligarchs+1.5*hostility;
   if(crackdown>63||riot>60)p.regimeTactic='repression';
   else if(p.legalPresence>35||p.policeStingMeter>23||stress<.25)p.regimeTactic='wait_and_trap';
   else if(draw(s,'enemy')<(g.ethnicRegionalCleavage+p.factionStrength.church_clan_network)/215)p.regimeTactic='divide_hate';

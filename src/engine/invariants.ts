@@ -9,7 +9,6 @@ import balance from '../../data/balance/v4_balance.json';
 import { count, hours, MONTH, STAGE_HOURS } from './simulationClock';
 import { streamNames } from './prng';
 import { activeProfessionals, totalMembers, trainees } from './organizationGrowth';
-import { factionIds } from './factionDynamics';
 import { regions, services } from './strategicNetwork';
 import { domains } from './climaxStateMachine';
 
@@ -42,6 +41,23 @@ export function assertProfessionalRoster(s: V4State) {
 }
 export function assertFinancialLedger(s: V4State) {
   const f = s.finance, b = s.lastBudget;
+  const history=s.decisionMonthlyBudgets;
+  if(history!==undefined){
+    ensure(Array.isArray(history)&&history.length<=3,'自然月回执数有误');
+    for(const [i,m] of history.entries()){
+      ensure(count(m.startsAtHour)<count(m.endsAtHour)&&m.endsAtHour-m.startsAtHour<=MONTH,'自然月回执时段有误');
+      const endingCash=count(m.projectedClosingCash+(m.eventAdjustment??0));
+      ensure(m.openingCash+sum(Object.values(m.income).map(v=>v??0))===m.plannedPayment+m.projectedClosingCash,'自然月回执现金不平');
+      ensure(m.openingDebt+m.newDebt===m.closingDebt+m.debtRepaid,'自然月回执欠款不平');
+      if(i>0){
+        const prior=history[i-1];
+        ensure(prior.endsAtHour===m.startsAtHour,'自然月回执跨期不连续');
+        const tags=(m.tagCashLogs??[]).reduce((n,v)=>n+v.amount,0);
+        ensure(prior.projectedClosingCash+(prior.eventAdjustment??0)+tags===m.openingCash,'自然月回执跨期余额不平');
+      }
+      if(i===history.length-1)ensure(m.endsAtHour===f.settledThroughHour&&endingCash===s.resources.funds,'最后自然月回执未对账');
+    }
+  }
   ensure(count(s.resources.funds) >= count(f.restrictedCash),'受限款项超出余额');
   unique(f.obligations.map(c => c.id)); unique(f.usedAuthorizations); count(f.donationAdvance);
   const grants = f.recurringGrants ?? [];
@@ -90,10 +106,40 @@ export function assertNetworkIntegrity(s: V4State) {
   ensure(sum(net.nodes.map(n => n.workforce)) === s.nationalScale.strategicWorkforce,'行业人力登记不符');
   for (const n of net.nodes) {
     ensure(regions.includes(n.regionId) && services.includes(n.serviceId) && count(n.organizedParticipants) <= n.workforce && n.serviceDemand > 0,'行业登记有误');
-    bounded(n.inventoryDays,balance.network.bufferDays[services.indexOf(n.serviceId)]);
+    const rated=balance.network.bufferDays[services.indexOf(n.serviceId)];
+    const storage=net.materials&&['power_cloud','gig_delivery'].includes(n.serviceId)?Math.max(2,rated):rated;
+    bounded(n.inventoryDays,storage+1e-8);
     for (const x of [n.serviceCapacity,n.institutionalTrust,n.disruption,n.recoveryProgress]) bounded(x);
   }
   for (const id of services) bounded(net.serviceLevels[id],1);
+  if(net.transit)ensure(net.transit.length===net.nodes.length&&net.transit.every(v=>v>=0&&Number.isFinite(v)),'在途货物不符');
+  for(const r of net.materials??[])ensure([r.opening,r.arrivals,r.used,r.closing,r.inTransit].every(n=>n>=0)&&Math.abs(r.opening+r.arrivals-r.used-r.closing)<1e-7,'实物过账不平');
+  const reg=s.organization.serviceRegister;
+  if(reg){
+    count(reg.members);count(reg.newcomers);count(reg.helpers);
+    ensure(reg.newcomers<=reg.members,'轮班预备登记超出党员登记');
+    count(reg.verificationBacklog??0);
+    if(reg.lastSyncedHour!==undefined)ensure(count(reg.lastSyncedHour)<=s.clock.elapsedHours,'轮班登记同步时点越界');
+    if(reg.attendance)ensure(Object.values(reg.attendance).every(x=>Number.isFinite(x)&&x>=0),'出勤核验不符');
+  }
+  for(const f of Object.values(s.parliament.factions)){
+    if(f.attitudeTowardUs!==undefined)ensure(Number.isFinite(f.attitudeTowardUs)&&f.attitudeTowardUs>=-100&&f.attitudeTowardUs<=100,'派别态度越界');
+  }
+  if(s.cyber){
+    for(const k of ['scadaSovereignty','clearingAutonomy','counterDisinfoResilience','digitalAuditCoverage'] as const){
+      const v=s.cyber[k];
+      if(v!==undefined)bounded(v,100);
+    }
+    if(s.cyber.testedPipeline!==undefined)bounded(s.cyber.testedPipeline,1);
+    if(s.cyber.auditQueue!==undefined)ensure(Number.isFinite(s.cyber.auditQueue)&&s.cyber.auditQueue>=0,'数字审计积压无效');
+  }
+  const b=s.finance.stateBudget;
+  if(b){
+    for(const n of [b.cash,b.debt,b.bonds,b.principal,...Object.values(b.receipts),...Object.values(b.spending)])count(n);
+    ensure(b.spending.party===s.lastBudget?.income.publicAppropriation&&b.income===sum(Object.values(b.receipts))&&
+      b.expenses===sum(Object.values(b.spending))&&b.opening+b.income+b.bonds===b.cash+b.expenses+b.principal&&
+      b.debt===b.openingDebt+b.bonds-b.principal,'公共预算或对拨未闭合');
+  }
   for (const c of net.campaigns) { hours(c.plannedDurationHours); bounded(c.completedWorkHours,hours(c.requiredWorkHours)); }
 }
 export function assertPhaseConsistency(s:V4State){

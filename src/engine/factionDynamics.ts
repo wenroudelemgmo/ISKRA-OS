@@ -73,14 +73,56 @@ function split(s: V4State, f: FactionState, cooperation: number, now: number) {
   f.grassrootsDiscontent *= .58; f.cohesion = score(f.cohesion + 8);
   notice(a,f,now,'split','地方代表另组联席会。部分会员退出，另有人向互助站登记。');
 }
+export function council(s:V4State){
+  const a=s.parliament.factions;
+  const approval=(f:FactionState)=>cap((100+Math.max(-100,Math.min(100,f.attitudeTowardUs??0)))/200*(1-f.promiseDebt/150));
+  return cap((approval(a.petty_left_democrats)+approval(a.centrist_reformists))/2);
+}
 export function advanceFactions(s: V4State, w: LineEffort, dt: number) {
   const a = s.parliament, p = s.p1;
   if (a.lastUpdatedHour !== s.clock.elapsedHours) throw new Error('议事记录已结转或缺期');
-  const hearing = cap((w.interparty_diplomacy + w.legal_platform) / 2);
+  // P2 退场旧线 legal_platform，议事复核统一桥接至当前阶段有效主线 political_exposure，避免恒零折半。
+  const publicVoice = s.phase === 2 ? w.political_exposure : w.legal_platform;
+  const hearing = cap((w.interparty_diplomacy + publicVoice) / 2);
   const stress = cap((p.economicCrisis + (p.inflationRate ?? 0)) / 200);
   const constituents = Object.values(s.popGroups).reduce((n,g) => n + g.popShare * (g.ideology.petty_bourgeois + g.ideology.socialist),0);
   const publicTrust = cap((p.partyUnity + p.partyPurity) / 200) * (1 - p.rhetoricHypocrisy / 100);
-  const cooperation = cap(w.peripheral_mutual_aid) * cap(w.interparty_diplomacy) * publicTrust;
+  const cooperation = cap(w.peripheral_mutual_aid) * cap(w.interparty_diplomacy) * publicTrust*(.75+.5*council(s));
+  const months=dt/MONTH;
+  const performance=s.phase===2?s.p2.cityMaintenance/100*(1-stress):stress*publicTrust;
+  const free=Math.floor(a.independentMembers*-Math.expm1(-.08*months));
+  const recruits=Math.round(free*performance*cap(w.peripheral_mutual_aid));
+  a.independentMembers-=free;a.nonaligned+=free-recruits;s.organization.helpers+=recruits;
+  if(s.phase===2){
+    const now=a.lastUpdatedHour+dt;
+    let obstruction=0;
+    for(const id of factionIds){
+      const f=a.factions[id],partner=id==='petty_left_democrats'||id==='centrist_reformists';
+      const delivery=cap(.66*performance+.34*hearing);
+      for(const c of f.commitments)if(c.status==='open'){
+        c.delivered=Math.min(c.promised,c.delivered+c.promised*delivery*Math.min(dt,Math.max(0,c.dueAtHour-a.lastUpdatedHour))/(c.dueAtHour-c.madeAtHour));
+        if(c.dueAtHour<=now)c.status=c.delivered>=.9*c.promised?'kept':'broken';
+      }
+      f.promiseDebt=relax(f.promiseDebt,100*(1-delivery),dt,3*MONTH);
+      f.attitudeTowardUs=Math.max(-100,Math.min(100,relax(f.attitudeTowardUs??INITIAL_ATTITUDE[id],(partner?110:55)*delivery-f.promiseDebt-(partner?12:54),dt,4*MONTH)));
+      f.credibility=relax(f.credibility,delivery*100,dt,3*MONTH);
+      if(partner){
+        if(!f.commitments.some(c=>c.status==='open')&&hearing>.25){
+          const pledge=registerCommitment(f,'council-'+now,now,Math.max(1,Math.round(f.organizedMembers*.01)));
+          notice(a,f,now,pledge.id,'苏维埃代表提请核对保供支出与居民签收记录。');
+        }
+      }else{
+        const defect=Math.floor(f.organizedMembers*-Math.expm1(-.002*months*delivery));
+        f.organizedMembers-=defect;a.independentMembers+=defect;
+        obstruction+=cap(-f.attitudeTowardUs/100)*f.promiseDebt/100*cap(f.organizedMembers/(.002*s.nationalScale.adultPopulation));
+      }
+      f.recentInteraction=partner?'代表团正在复核保供账单。':f.attitudeTowardUs< -45?'旧商路出现串联与拒交货款的报告。':'地方分会正在商议移交。';
+    }
+    a.parliamentaryArenaHeat=score(100*(1-council(s)));
+    p.parliamentaryArenaHeat=a.parliamentaryArenaHeat;
+    s.p2.oldRemnantCounterattack=score(s.p2.oldRemnantCounterattack+months*obstruction*(stress+(s.international?.hegemonPressure??0)/100)*(1-(s.cyber?.counterDisinfoResilience??0)/130));
+    a.lastUpdatedHour=now;syncOrganization(s);return a;
+  }
   for (const step of naturalSteps(a.lastUpdatedHour,dt)) {
     const now = step.end, m = step.length / MONTH;
     const disputes = factionIds.reduce((n,id) => n + a.factions[id].promiseDebt,0) / factionIds.length;
@@ -142,7 +184,7 @@ export function advanceFactions(s: V4State, w: LineEffort, dt: number) {
     }
     const rift = Math.abs(a.factions.establishment_liberals.credibility - a.factions.hard_right_oligarchs.credibility);
     p.rivalPartyChaos = score(p.rivalPartyChaos + 4 * splits + m * (rift / 35 + disputes / 40 - p.enemyPanicUnity / 60));
-    p.enemyPanicUnity = score(p.enemyPanicUnity + m * (.02 * p.effectiveOrgPower - .012 * rift - .015 * disputes));
+    p.enemyPanicUnity = score(p.enemyPanicUnity + m * (.02 * p.effectiveOrgPower - .012 * rift - .015 * disputes+.3*(.5-council(s))));
     p.systemIllusion = score(p.systemIllusion + trustChange - m * hearing * disputes / 38);
     const insight = m * cap(w.political_exposure) * hearing * disputes / 80;
     p.consciousness = score(p.consciousness + insight);
@@ -194,7 +236,7 @@ export function rankEditorialTopics(s: V4State) {
   const months = q.consolidationTurnsSurvived;
   const era = months < 8 ? 'early' : months < 16 ? 'mid' : 'late';
   const eraLabel = { act1:'第一幕 · 建网启蒙', act2:'第二幕 · 议会与反封杀', act3a:'第三幕A · 决断前夜',
-    act3b:'第三幕B · 交接号外', act4:{ early:'第四幕 · 初期保供', mid:'第四幕 · 中期监督', late:'第四幕 · 长期巩固' }[era] }[act];
+    act3b:'起义之夜 · 起义号外', act4:{ early:'第四幕 · 初期保供', mid:'第四幕 · 中期监督', late:'第四幕 · 长期巩固' }[era] }[act];
   const strikes = s.enemyOps.recentActions.filter(x => now - x.atHour <= 2 * MONTH && x.atHour <= now);
   const struck = (...kinds: EnemyCounterAction['kind'][]) => strikes.some(x => kinds.includes(x.kind)) ? 135 : 0;
   const tracks = new Set(s.eventInstances.flatMap(inst => {
@@ -295,8 +337,8 @@ export function rankEditorialTopics(s: V4State) {
     [q.oldRemnantCounterattack,'旧势力反扑'], [q.cadreCorruption,'干部账目与罢免听证'],
     [q.postWinRelaxation,'基层值守松懈'], [shortage,'粮药保供'], [100*(1-net.housing_rent),'住房安置'], [pressure,'外部封锁'],
   ];
-  const situation = act === 'act3b' && weak ? { communication:'联络网待复核', energy_transport:'电网与港口交接吃紧',
-    payment_administration:'清算与行政交接吃紧', public_institutions:'基层授权与保供待复核' }[weak]
+  const situation = act === 'act3b' && weak ? { communication:'联络网待复核', energy_transport:'电网与港口夺权吃紧',
+    payment_administration:'清算与行政夺权吃紧', public_institutions:'基层授权与保供待复核' }[weak]
     : act === 'act4' ? '巩固重点 · ' + priorities.reduce((a,b)=>a[0]>=b[0]?a:b)[1]
     : strikes.at(-1)?.title || (hearing ? '议会质询与表决' : hot ? hot.name + ' · 基层来信' : '各地通讯汇编');
   return { ranked, counts, age, eraLabel, situation, pressMasthead, recommendedEditorialTopics:ranked.slice(0,4) };
@@ -430,7 +472,9 @@ const OUR_STANCE_LABELS: Record<RelationMode, string> = {
 export function factionOverview(s: V4State) {
   const a = s.parliament;
   const stages = { stable:'会内意见尚能协调', dissent:'基层提出异议', debate:'争论转入公开听证', breakaway:'地方分会撤回授权', reorganizing:'代表席位正在重排' };
-  const effect = (id:ExternalFactionId)=>dispatchText(labels[id]+' · '+({
+  const effect = (id:ExternalFactionId)=>s.phase===2?dispatchText(labels[id]+' · '+
+    (id==='petty_left_democrats'||id==='centrist_reformists'?'代表团依据履约记录参与建设拨款审议。':'旧机构的地方联系受供货与清算履约影响。')):
+    dispatchText(labels[id]+' · '+({
     hostile:'我方持续公开质询揭露，削弱失信者信誉，也促使对方抱团戒备。',
     independent:'我方保持组织独立，对方裂变时可争取离队基层。',
     tactical_alliance:'就具体民生议案有限联动，配合互助站接纳其左翼基层。',
@@ -440,10 +484,8 @@ export function factionOverview(s: V4State) {
     relationEffectNote: factionIds.map(effect).join(' '),
     recentNotices: a.notices.slice(-5).map(n => dispatchText(n.text)),
     arenaLabel: a.parliamentaryArenaHeat < 35 ? '例会议程' : a.parliamentaryArenaHeat < 65 ? '质询频密' : '紧急协商',
-    targetFactionId: s.standingOrders?.diplomacyTargetFaction ?? null,
     factions: factionIds.map(id => {
       const f = a.factions[id];
-      syncFactionRelationDefaults(f, s.p1.factionRelations[id]);
       const att = attitudeBadge(f.attitudeTowardUs ?? INITIAL_ATTITUDE[id]);
       return {
         id,

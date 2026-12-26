@@ -18,19 +18,91 @@ export function eventAllowed(s: SimulationState, e: CompiledEventDef) {
 import { groupIds } from './classMatrix';
 import { POP_GROUP_META } from './metadata';
 
-import { eventCatalog } from './eventDeployment';
+import { eventCatalog, stageAllowsEvent, isNightServiceEvent, nightDomain } from './eventDeployment';
 import type {V4State} from '../../data/schema/data_contract';
 import {draw} from './prng';
-import {QUARTER, MONTH, DAY, stepHours, probForHours} from './simulationClock';
+import {QUARTER, MONTH, DAY, stepHours} from './simulationClock';
 import {adjustPopulation} from './cadreRoster';
+import {controlWeights} from './politicalEconomy';
+import {nationalStock} from './strategicNetwork';
+import {policyIds, type PolicyId} from './policyModifiers';
 export const events=[...eventCatalog.values()];
 export const eventById=eventCatalog;
+const eventsByPhaseAct = new Map<string, CompiledEventDef[]>();
+const milestoneEventsByPhaseAct = new Map<string, CompiledEventDef[]>();
+const isMilestoneClause = (t: EventTriggerCondition) => t.op === '==' && (t.metric === 'turn' || t.metric === 'consolidationTurnsSurvived');
+for (const e of events) {
+  const hasMilestone = e.triggers.some(isMilestoneClause);
+  for (let act = e.minAct; act <= e.maxAct; act++) {
+    const key = `${e.phase}:${act}`;
+    let bucket = eventsByPhaseAct.get(key);
+    if (!bucket) { bucket = []; eventsByPhaseAct.set(key, bucket); }
+    bucket.push(e);
+    if (hasMilestone) {
+      let mBucket = milestoneEventsByPhaseAct.get(key);
+      if (!mBucket) { mBucket = []; milestoneEventsByPhaseAct.set(key, mBucket); }
+      mBucket.push(e);
+    }
+  }
+}
+const policyIdSet = new Set<string>(policyIds);
 export function metric(s:SimulationState,key:string):number{
   if(key.startsWith('story.'))return Number(Boolean(s.storyFlags?.[key.slice(6)]));
   if(key==='turn'&&s.clock)return 1+Math.floor(s.clock.elapsedHours/QUARTER);
   if(key==='funds'&&s.schemaVersion===4&&s.nationalScale){
     const W=Math.max(100,Math.round(s.nationalScale.medianMonthlyIncome));
     return Math.max(0,s.resources.funds-(s.finance?.restrictedCash??0))/W;
+  }
+  if(key==='exposureHeat'){
+    const active=(s.cadreRoster??[]).filter(c=>c.status==='active');
+    return active.length?active.reduce((a,c)=>a+c.exposureHeat,0)/active.length:0;
+  }
+  if(key==='avgCadreLoyalty'){
+    const active=(s.cadreRoster??[]).filter(c=>c.status==='active');
+    return active.length?active.reduce((a,c)=>a+c.loyalty,0)/active.length:0;
+  }
+  if(key==='regionMinHealth'){
+    const list=s.regions??[];
+    return list.length?Math.min(...list.map(r=>r.supplyHealth)):100;
+  }
+  if(key==='verificationBacklog')return s.organization?.serviceRegister?.verificationBacklog??0;
+  if(key==='treasuryOperatingGap'){
+    const b=s.finance?.stateBudget;
+    return s.phase===2&&b?Math.max(0,(b.expenses-b.income)/Math.max(1,b.expenses)*100):0;
+  }
+  if(key==='treasuryLiquidMonths'){
+    const b=s.finance?.stateBudget;
+    return s.phase===2&&b?b.cash/Math.max(1,b.expenses):0;
+  }
+  if(key==='treasuryDebtRatio'){
+    const b=s.finance?.stateBudget;
+    return s.phase===2&&b?b.debt/Math.max(1,b.income*12)*100:0;
+  }
+  if(key==='bufferFoodMonths'||key==='bufferEnergyMonths'||key==='bufferIndustryMonths'){
+    const idx=key==='bufferFoodMonths'?0:key==='bufferEnergyMonths'?1:2;
+    const d=s.demographics;
+    if(!d?.buffers?.[idx])return 0;
+    return s.schemaVersion===4&&s.strategicNetwork?nationalStock(s as V4State,idx)/100:d.buffers[idx].bufferMonths;
+  }
+  if(key==='publicOwnershipShare'||key==='coopOwnershipShare'||key==='privateOwnershipShare'){
+    const [pub,coop,priv]=s.schemaVersion===4?controlWeights(s as V4State):[0,0,1];
+    return Math.round(1e8*(key==='publicOwnershipShare'?pub:key==='coopOwnershipShare'?coop:priv))/1e6;
+  }
+  if(key==='expropriationProgress')return Math.round(1e8*(s.demographics?.expropriationProgress??0))/1e6;
+  if(key==='coopProgress')return Math.round(1e8*(s.demographics?.coopProgress??0))/1e6;
+  if(key==='realWageIndex')return Math.round(1e8*(s.demographics?.realWageIndex??1))/1e6;
+  if(key==='cpiIndex')return Math.round(1e8*(s.demographics?.cpiIndex??1))/1e6;
+  if(key==='informalShare'){
+    const d=s.demographics;
+    return d&&d.laborForce>0?Math.round(1e8*d.informal/d.laborForce)/1e6:0;
+  }
+  if(key==='scadaSovereignty'||key==='clearingAutonomy'||key==='counterDisinfoResilience'||key==='digitalAuditCoverage'||key==='auditQueue'){
+    const val=s.cyber?Reflect.get(s.cyber,key):undefined;
+    return typeof val==='number'?val:0;
+  }
+  if(key.startsWith('policyMaturity_')){
+    const pid=key.slice('policyMaturity_'.length);
+    if(policyIdSet.has(pid))return Math.round(1e8*((s as V4State).policies?.entries[pid as PolicyId]?.m??0))/1e6;
   }
   for (const source of [s.p1, s.p2, s.params, s.resources, s.international??{}, s.parliament??{}, ...(s.enemyOps ? [s.enemyOps] : []), ...(s.cyber ? [s.cyber] : []), s]) {
     const n: unknown = Reflect.get(source, key);
@@ -53,21 +125,113 @@ import { classifyEventTrack } from './eventDeployment';
 export { classifyEventTrack };
 export const trackLabels: Record<DispatchTrack,string> = {parliament:'议会法案与党派交锋',crackdown:'统治阶级专政反扑',policy:'党内路线与组织决策',crisis:'社会危机与群众运动'};
 export function eventCooldownHours(e: CompiledEventDef, dt: number) {
-  const turns = dt === 3*DAY ? Math.max(3,Math.ceil(e.cooldownTurns/2)) : Math.max(5,e.cooldownTurns);
-  return Math.max(e.cooldownHours ?? 0, dt * turns);
+  // P2 used monthly steps before v13. Its historical cooling duration must not triple
+  // simply because the next visible decision spans one quarter.
+  const period = e.phase === 2 ? MONTH : dt;
+  const turns = period === 3*DAY ? Math.max(3,Math.ceil(e.cooldownTurns/2)) : Math.max(5,e.cooldownTurns);
+  return Math.max(e.cooldownHours ?? 0, period * turns);
 }
-export function hearingWeight(e: CompiledEventDef, heat: number, hearing: boolean) {
-  return classifyEventTrack(e) === 'parliament' ? 1 + heat / 60 + (hearing ? 6 : 0) : 1;
+// Calendar equality uses natural time, not the number of player clicks.
+const milestoneClause = isMilestoneClause;
+function crossedMilestone(s:V4State,t:EventTriggerCondition) {
+  if(!milestoneClause(t)) return false;
+  const previous = Math.max(0,s.clock.elapsedHours-s.clock.lastStepHours);
+  const now = metric(s,t.metric);
+  const before = t.metric==='turn' ? 1+Math.floor(previous/QUARTER) :
+    Math.floor(Math.max(0,previous-s.clock.stageEnteredAtHour)/MONTH);
+  return now===t.value || (before<t.value && now>=t.value);
 }
-// Shared by the live draw and deterministic eligibility-witness tests (no ranking/jitter here).
-export function dispatchCandidate(s:V4State,e:CompiledEventDef,dt=stepHours(s.clock)){
-  return !s.ending&&s.clock.stage!=='act3b'&&eventAllowed(s,e)&&e.phase===s.phase&&e.minAct<=s.act&&s.act<=e.maxAct&&
-    !s.activeEventIds.includes(e.id)&&s.clock.elapsedHours-(s.triggeredEventHistory[e.id]??-Infinity)>=eventCooldownHours(e,dt)&&e.triggers.every(t=>matches(s,t));
+function milestoneKnown(s:V4State,e:CompiledEventDef) {
+  return e.triggers.some(milestoneClause) && Object.hasOwn(s.triggeredEventHistory,e.id);
+}
+function prerequisites(s:V4State,e:CompiledEventDef) {
+  return !s.ending&&stageAllowsEvent(s,e)&&eventAllowed(s,e)&&e.phase===s.phase&&e.minAct<=s.act&&s.act<=e.maxAct;
+}
+export function rememberEventMilestones(s:V4State) {
+  const pending = new Set((s.pendingEventMilestones??[]).filter(id=>{
+    const e=eventById.get(id);
+    return e && prerequisites(s,e) && !milestoneKnown(s,e);
+  }));
+  const stageMilestones = milestoneEventsByPhaseAct.get(`${s.phase}:${s.act}`) ?? [];
+  for(const e of stageMilestones) {
+    if(milestoneKnown(s,e)||!prerequisites(s,e))continue;
+    if(e.triggers.every(t=>milestoneClause(t)?crossedMilestone(s,t):matches(s,t)))pending.add(e.id);
+  }
+  s.pendingEventMilestones=[...pending].sort();
+}
+// Shared by the live draw and deterministic eligibility-witness tests.
+export function dispatchCandidate(s:V4State,e:CompiledEventDef,dt=stepHours(s.clock),activeSet?:Set<string>,pendingSet?:Set<string>){
+  if(!prerequisites(s,e)||milestoneKnown(s,e)||(activeSet?activeSet.has(e.id):s.activeEventIds.includes(e.id))||
+    s.clock.elapsedHours-(s.triggeredEventHistory[e.id]??-Infinity)<eventCooldownHours(e,dt))return false;
+  return e.triggers.every(t=>matches(s,t)||(milestoneClause(t)&&
+    ((pendingSet?pendingSet.has(e.id):s.pendingEventMilestones?.includes(e.id))||crossedMilestone(s,t))));
+}
+import {eventTopic,type Domain} from './eventTopics';
+type Ranked={e:CompiledEventDef,rank:number,track:DispatchTrack,limit:number};
+const domains:Domain[]=['A','I','S','M','G'];
+const counters=()=>({A:0,I:0,S:0,M:0,G:0});
+export function fairSeat(s:V4State,band:Ranked[]){
+  const track=band[0].track;
+  const records=s.dispatchFairness??={};
+  const f=records[track]??={deficit:counters(),age:counters(),recent:[] as string[][]};
+  const shares=s.demographics?.employmentSectorShares;
+  const weight={A:.14+.18*(shares?.agriculture??1/3),I:.14+.18*(shares?.industry??1/3),S:.14+.18*(shares?.services??1/3),M:.2,G:.2};
+  const eligible=new Set(band.map(x=>eventTopic(x.e).domain));
+  const total=[...eligible].reduce((sum,k)=>sum+weight[k],0);
+  for(const k of domains){
+    if(!eligible.has(k))f.deficit[k]=f.age[k]=0;
+    else f.deficit[k]=.9*f.deficit[k]+weight[k]/total;
+  }
+  const [winner]=domains.filter(k=>eligible.has(k)).sort((a,b)=>
+    Math.max(3,f.age[b])-Math.max(3,f.age[a])||f.deficit[b]-f.deficit[a]);
+  for(const k of eligible){
+    f.deficit[k]=Math.max(-2,Math.min(2,f.deficit[k]-Number(k===winner)));
+    f.age[k]=k===winner?0:f.age[k]+1;
+  }
+  const adjusted=band.filter(x=>eventTopic(x.e).domain===winner).map(row=>{
+    const {tags}=eventTopic(row.e);
+    const fatigue=Math.max(0,...f.recent.map(prev=>tags.filter(t=>prev.includes(t)).length/new Set([...tags,...prev]).size));
+    return {row,value:row.rank-2*fatigue};
+  });
+  const best=Math.max(...adjusted.map(x=>x.value));
+  const tied=adjusted.filter(x=>x.value===best).sort((a,b)=>a.row.e.id<b.row.e.id?-1:1);
+  const {row}=tied[tied.length===1?0:Math.floor(draw(s,'events')*tied.length)];
+  f.recent=[eventTopic(row.e).tags,...f.recent.slice(0,2)];
+  return row;
 }
 export function drawEvents(s:V4State){
   const now=s.clock.elapsedHours,dt=stepHours(s.clock);
-  if(s.clock.stage==='act3b'||s.ending)return;
-  const candidates=events.filter(e=>dispatchCandidate(s,e,dt));
+  if(s.ending)return;
+  rememberEventMilestones(s);
+  const activeSet = new Set(s.activeEventIds);
+  const pendingSet = new Set(s.pendingEventMilestones ?? []);
+  const resolvedSet = new Set(s.resolvedInstanceIds);
+  const stagePool = eventsByPhaseAct.get(`${s.phase}:${s.act}`) ?? [];
+  const candidates=stagePool.filter(e=>dispatchCandidate(s,e,dt,activeSet,pendingSet));
+  const openEvent = (e:CompiledEventDef, duration:number) => {
+    const id=e.id+'@'+now;
+    if(resolvedSet.has(id)||activeSet.has(e.id)) return false;
+    s.eventInstances.push({id,eventId:e.id,openedAtHour:now,expiresAtHour:now+duration});
+    s.triggeredEventHistory[e.id]=now;s.activeEventIds.push(e.id);activeSet.add(e.id);
+    if(pendingSet.has(e.id)){
+      pendingSet.delete(e.id);
+      s.pendingEventMilestones=s.pendingEventMilestones?.filter(k=>k!==e.id);
+    }
+    return true;
+  };
+  if(s.clock.stage==='act3b'){
+    const queue=candidates.filter(isNightServiceEvent);
+    const covered=new Set(s.eventInstances.map(x=>nightDomain(eventById.get(x.eventId)!)));
+    while(s.eventInstances.length<3 && queue.length){
+      const fresh=queue.filter(e=>!covered.has(nightDomain(e)));
+      const pool=fresh.length?fresh:queue;
+      let point=draw(s,'events')*pool.reduce((n,e)=>n+e.weight,0);
+      const pick=pool.find(e=>(point-=e.weight)<=0)??pool[0];
+      queue.splice(queue.indexOf(pick),1);
+      if(openEvent(pick,6))covered.add(nightDomain(pick));
+    }
+    return;
+  }
   const hearing=s.parliament.notices.some(n=>n.atHour>now-s.clock.lastStepHours);
   // Dispatch is a current-state queue, not four appointments. No supported track, no card.
   const p=s.p1, q=s.p2, live=s.phase===2;
@@ -81,7 +245,7 @@ export function drawEvents(s:V4State){
   };
   // A monthly service docket does not reopen a whole nationwide crisis every month.
   const peak=Math.max(...Object.values(pressures));
-  const maxSlots= live ? Math.min(3,1+Math.floor(peak/40)) : Math.min(s.clock.stage==='act1'?4:6,2+Math.floor(peak/22));
+  const maxSlots= live ? (peak>=65?5:4) : Math.min(s.clock.stage==='act1'?4:6,2+Math.floor(peak/22));
   if(s.eventInstances.length>=maxSlots)return;
   const open=Object.fromEntries(Object.keys(pressures).map(k=>[k,s.eventInstances.filter(inst=>classifyEventTrack(eventById.get(inst.eventId)!)===k).length]));
   const score=(e:CompiledEventDef)=>{
@@ -105,24 +269,34 @@ export function drawEvents(s:V4State){
         else if(t.metric==='internationalProletariatSupport'||t.metric==='monopolyConcentration')cardDrive=Math.max(cardDrive,26);
       }
     }
-    const pressure=Math.max(heat,follow?48:0,cardDrive);
-    const limit=pressure<24?0:pressure<53?1:pressure<76?2:3;
+    // 只给已通过全部世界事实及触发条件的建设议程托底。
+    const crisis=clauses.some(t=>
+      (['cityMaintenance','specialistUsability','newLaborDiscipline','partyPurity'].includes(t.metric)&&t.op.startsWith('<'))||
+      (['oldRemnantCounterattack','specialistSabotageRisk','cadreCorruption','postWinRelaxation'].includes(t.metric)&&t.op.startsWith('>')));
+    const agenda=live&&(!crisis||follow);
+    const pressure=Math.max(heat,follow?48:0,cardDrive,agenda?36:0);
+    const limit=Math.max(agenda?2:0,pressure<24?0:pressure<53?1:pressure<76?2:3);
     const seen=Object.hasOwn(s.triggeredEventHistory,e.id);
     return {e,track,limit,rank:pressure+(scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:0)
-       +Math.min(5,e.weight*.22)+(follow?12:0)-(seen?11:0)+draw(s,'events')*.75};
+       +Math.min(5,e.weight*.22)+(follow?12:0)-(seen?11:0)};
   };
   const ranked=candidates.map(score).sort((a,b)=>b.rank-a.rank||a.e.id.localeCompare(b.e.id));
   // A three-day tick is not a month. Distinguish NEW arrivals from the concurrent docket cap.
   const arrivalBudget=dt<=3*DAY ? (peak<45?1:peak<60?2:peak<75?3:peak<85?4:5) : maxSlots;
   let slots=Math.min(arrivalBudget,Math.max(0,maxSlots-s.eventInstances.length));
-  for(const {e,track,limit} of ranked){
-    if(slots===0)break;
-    if(open[track]>=limit)continue;
-    const id=e.id+'@'+now;
-    if(s.resolvedInstanceIds.includes(id))continue;
-    slots--;open[track]++;
-    s.eventInstances.push({id,eventId:e.id,openedAtHour:now,expiresAtHour:now+Math.min(dt,e.durationHours??dt)});
-    s.triggeredEventHistory[e.id]=now;s.activeEventIds.push(e.id);
+  const resolved=new Set(s.resolvedInstanceIds);
+  const available=ranked.filter(x=>!resolved.has(x.e.id+'@'+now));
+  while(slots>0){
+    const eligible=available.filter(x=>open[x.track]<x.limit);
+    const diverse=live?eligible.filter(x=>!open[x.track]):[];
+    const pool=diverse.length?diverse:eligible;
+    const top=pool[0];
+    if(!top)break;
+    const milestone=(x:Ranked)=>x.e.triggers.some(t=>t.op==='=='&&['turn','consolidationTurnsSurvived'].includes(t.metric));
+    const row=fairSeat(s,pool.filter(x=>x.track===top.track&&open[x.track]<x.limit&&x.rank>=top.rank-4&&milestone(x)===milestone(top)));
+    const {e,track}=row;
+    available.splice(available.indexOf(row),1);
+    if(openEvent(e,Math.min(dt,e.durationHours??dt))){slots--;open[track]++;}
   }
 }
 
@@ -133,7 +307,7 @@ const labels: Record<Payload, string> = {
   expert_sabotage: '技术部门集体拖延', grain_hoarding: '粮仓闭门惜售',
 };
 export function plant(s: SimulationState, payloadType: Payload, severity = 50, delay = 2 + Math.floor(draw(s,'obligations') * 2)) {
-  const period=s.clock ? stepHours(s.clock) : QUARTER;
+  const period=s.clock ? (s.phase===2?MONTH:stepHours(s.clock)) : QUARTER;
   let idx = s.delayedTags.length;
   let id = [s.turn, payloadType, idx].join('-');
   while (s.delayedTags.some(t => t.id === id)) {

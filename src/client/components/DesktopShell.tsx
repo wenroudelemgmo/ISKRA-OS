@@ -211,6 +211,8 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
   useEffect(() => {
     if (view.turn !== prevTurnRef.current) {
       prevTurnRef.current = view.turn;
+      window.clearTimeout(toastTimer.current);
+      setToast(null);
       setSummaryExpanded(false);
       setConfirmBackToMenu(false);
       if (view.lastTurnSummary && view.lastTurnSummary.enemyActionLines.length > 0) {
@@ -527,7 +529,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
       return;
     }
 
-    // 防忘发报纸提醒：普通阶段首次未签发头版时弹开编辑部确认；交接之夜 6 小时快节奏直接按选定号外付印，不打断决战节奏
+    // 防忘发报纸提醒：普通阶段首次未签发头版时弹开编辑部确认；起义之夜 6 小时快节奏直接按选定号外付印，不打断决战节奏
     if (
       canPublishNow &&
       view.stage !== 'act3b' &&
@@ -561,13 +563,13 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
 
   const phaseHint =
     view.stage === 'act3b'
-      ? `交接第 ${view.climaxView?.round ?? 0} 轮 · 集中主攻一至两项职能`
+      ? `起义第 ${view.climaxView?.round ?? 0} 轮 · 集中主攻一至两项职能`
       : view.stage === 'act4'
         ? simState.p2.consolidationTurnsSurvived >= simState.p2.consolidationTargetTurns
           ? '巩固期已满 · 纯洁度不足，需开展评议与整顿'
           : `巩固 ${simState.p2.consolidationTurnsSurvived}/${simState.p2.consolidationTargetTurns} 月 · 保供、监督与整顿`
         : view.stage === 'act3a'
-          ? '决战在即 · 核对「形势姿态与财务」中的交接条件'
+          ? '决战在即 · 核对「形势姿态与财务」中的起义条件'
           : view.stage === 'act2'
             ? '危机发酵 · 按月推进，防查封、育骨干'
             : '筑网期 · 扎根基层，培养骨干，保持收支平衡';
@@ -883,7 +885,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
         <WindowFrame
           onMotionEnd={finishMotion}
           id="tasks"
-          title={view.stage === 'act3b' ? '★ 交接之夜总指挥台' : '部署与财务'}
+          title={view.stage === 'act3b' ? '★ 起义之夜总指挥台' : '部署与财务'}
           icon={<TaskBoardIcon size={15} />}
           layout={layouts.tasks}
           focused={focusedWin === 'tasks'}
@@ -973,7 +975,6 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
             }}
             onUpdateClimaxOrders={(next: ClimaxOrder[]) => { setTasksCheckedTurn(view.turn); onUpdateOrders((prev) => ({ ...prev, climaxOrders: next })); }}
             onUpdateEmergencyFunding={(next: EmergencyFundingOrder[]) => { setTasksCheckedTurn(view.turn); onUpdateOrders((prev) => ({ ...prev, emergencyFunding: next })); }}
-            onUpdateReliefRecipients={(count: number) => { setTasksCheckedTurn(view.turn); onUpdateOrders((prev) => ({ ...prev, reliefRecipients: Math.max(0, count) })); }}
           />
         </WindowFrame>
 
@@ -1001,6 +1002,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
             eventLocked={eventLocked}
             workforceBreakdown={view.workforceBreakdown}
             emergencyCost={view.budgetPreview?.expenses.emergencyResponses ?? 0}
+            fundingWarning={view.budgetPreview?.warnings.find(w=>w.startsWith('急件签批提醒'))}
             onToggleChoice={handleToggleEventChoice}
             onToggleDecline={handleToggleEventDecline}
             onDeclineAllRemaining={handleDeclineAllRemaining}
@@ -1099,13 +1101,13 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                 <strong>1. 先急件、再部署、后签报、终推进。</strong> 「紧急待办」中的方案会立即锁定人力与经费。兵力不足可先观望，但放任搜捕可能导致人员被捕。双击「部署与财务」调整工作线，查看局势与出勤共同形成的斗争姿态。在 {masthead} 签发本期头版后，点击「推进局势」。
               </p>
               <p>
-                <strong>2. 职业革命家核心与外围群众：</strong> 广泛外围群众组织天然难以保密，必须把最秘密的职能（地下加密网、政治揭露、情报审查、军警联络）集中在职业革命家核心手里；单条工作线可同时派驻多名对口专长骨干组成核心小组（同线过多会抬高交叉暴露风险）。党内组织、规矩清党与外部各党关系均在「政党情况」查阅。
+                <strong>2. 工作线的职责与人员：</strong> {view.phase===2?'执政工作线按公共服务、行政协调和独立复核安排专长人员；同线多人不等于风险，需明确职责。':'每条工作线有不同人员和资源要求；按实际工作量安排对口专长并关注风险提示。'} 党内组织与政党信息均在「政党情况」查阅。
               </p>
               <p>
                 <strong>3. 议会与政党双向互动：</strong> 你在「紧急待办」中的议会与政治表态直接塑造我方路线与各党对我方的态度；工作线「外部派别统战」可指定主攻目标党，放大揭露其失信与接纳离队基层的实效。
               </p>
               <p style={{ marginBottom: 0 }}>
-                <strong>4. 变速决战与保供巩固。</strong> 筑网期按季推进，危机发酵后改为每 30 日一期，决战窗口每 3 日一期。发起交接后每 6 小时一班，攻坚 3–5 轮。掌权后还要守过 24 个月的城市保供巩固期。
+                <strong>4. 变速决战与保供巩固。</strong> 筑网期按季推进，危机发酵后改为每 30 日一期，决战窗口每 3 日一期。起义之夜每 6 小时一班；掌权后保留 24 个自然月巩固期，前六个月按月，后十八个月按季呈现决策。
               </p>
             </div>
           </div>
@@ -1261,9 +1263,9 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
             style={{ height: 28, padding: '0 14px', fontSize: 12.5 }}
           >
             {view.stage === 'act3b'
-              ? `🔥 执行交接第 ${(view.climaxView?.round ?? 0) + 1} 轮 (6小时) ▶`
+              ? `🔥 执行起义第 ${(view.climaxView?.round ?? 0) + 1} 轮 (6小时) ▶`
               : orders.transitionRequest === 'begin_climax'
-                ? '★ 下达交接决断令 ▶'
+                ? '★ 下达起义决断令 ▶'
                 : `推进局势 · ${view.timeStepLabel ?? '下周期'}${undecidedCount > 0 ? ` (${undecidedCount}待批)` : ''} ▶`}
           </button>
         </div>

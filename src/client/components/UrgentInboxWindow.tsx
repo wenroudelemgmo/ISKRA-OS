@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type {
   ActiveEventCardView,
   DispatchTrack,
@@ -17,6 +17,7 @@ interface UrgentInboxWindowProps {
   eventLocked: WorkforceAvailability;
   workforceBreakdown?: WorkforceBreakdownView;
   emergencyCost: number;
+  fundingWarning?:string;
   onToggleChoice: (instanceId: string, eventId: string, choiceId: string, exclusionGroups: string[]) => void;
   onToggleDecline: (instanceId: string, eventId: string) => void;
   onDeclineAllRemaining?: () => void;
@@ -44,6 +45,7 @@ export const UrgentInboxWindow: React.FC<UrgentInboxWindowProps> = ({
   eventLocked,
   workforceBreakdown,
   emergencyCost,
+  fundingWarning,
   onToggleChoice,
   onToggleDecline,
   onDeclineAllRemaining,
@@ -52,10 +54,12 @@ export const UrgentInboxWindow: React.FC<UrgentInboxWindowProps> = ({
 }) => {
   const [trackFilter, setTrackFilter] = useState<TrackFilter>('all');
   const [expandedDecidedIds, setExpandedDecidedIds] = useState<Set<string>>(() => new Set());
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setTrackFilter('all');
     setExpandedDecidedIds(new Set());
+    scrollRef.current?.scrollTo({ top: 0 });
   }, [turn, resetFilterNonce]);
 
   const isEventDecided = (instKey: string) => {
@@ -183,7 +187,12 @@ export const UrgentInboxWindow: React.FC<UrgentInboxWindowProps> = ({
       </div>
 
       {/* 下方独立滚动急件列表 */}
-      <div className="win-scroll-area">
+      <div className="win-scroll-area" ref={scrollRef}>
+        {fundingWarning && (
+          <div role="status" style={{ color: '#fdba74', background: 'rgba(180, 83, 9, 0.22)', border: '1px solid #d97706', fontSize: 11.5, lineHeight: 1.5, padding: '6px 9px', marginBottom: 7 }}>
+            {fundingWarning}
+          </div>
+        )}
         {shownEvents.length === 0 ? (
           <div className="inset-panel" style={{ padding: 20, textAlign: 'center', color: '#94a3b8' }}>
             {events.length === 0

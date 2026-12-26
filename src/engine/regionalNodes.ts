@@ -1,5 +1,5 @@
-import type { CountryArchetypeId, RegionNodeState, RegionRoleTag, SimulationState, TurnOrders } from '../../data/schema/data_contract';
-import { clamp, unit, type Effort } from './politicalEconomy';
+import type { CountryArchetypeId, RegionNodeState, RegionRoleTag, SimulationState } from '../../data/schema/data_contract';
+import { clamp, unit } from './politicalEconomy';
 
 export const REGION_ROLE_LABELS: Record<RegionRoleTag, string> = {
   capital_admin: '首都与清算所', port_logistics: '港口与货运', heavy_energy: '重工与电网',
@@ -70,7 +70,7 @@ export function regionShare(target: RegionRoleTag | null | undefined, role: Regi
 // 以共同节点为基础，现场联络按本期实际出勤和驻点分配加权。
 export function advanceRegions(s:V4State,dt:number,work?:LineEffort){
   const rows=s.regions??=[], prev=rows.map(r=>Number(secured(r))), p=s.p1;
-  for(const [i,r] of rows.entries()){
+  for(const r of rows){
     const nodes=s.strategicNetwork.nodes.filter(n=>n.regionId===r.role);
     const avg=(key:'institutionalTrust'|'disruption')=>nodes.reduce((sum,x)=>sum+x[key],0)/nodes.length;
     const local=(id:WorklineId)=>{
@@ -79,11 +79,20 @@ export function advanceRegions(s:V4State,dt:number,work?:LineEffort){
     };
     const supply=local('city_supply_defense'), soldiers=local('military_infiltration'), rural=local('rural_outreach');
     const contact=local('hub_factory_cells')+local('peripheral_mutual_aid')+local('underground_network')+rural+soldiers+supply;
-    r.workerOrg=clamp(avg('institutionalTrust')+relax(0,contact,dt,QUARTER));
-    const nearby=prev[(i+1)%rows.length]+prev[(i+rows.length-1)%rows.length];
+    const factory=local('hub_factory_cells'),aid=local('peripheral_mutual_aid');
+    const [resistance,affinity]={
+      capital_admin:[15,.7*local('intel_audit_discipline')+.3*soldiers],
+      port_logistics:[6,.7*factory+.3*aid], heavy_energy:[9,factory],
+      rural_granary:[4,rural], suburban_gig:[2,.6*aid+.4*local('economic_agitation')],
+      garrison_rail:[19,.8*soldiers+.2*local('intel_audit_discipline')],
+    }[r.role];
+    const presence=unit(affinity/1.5);
+    const target=avg('institutionalTrust')*(.65+.35*presence)+12*presence+contact-resistance;
+    r.workerOrg=clamp(relax(r.workerOrg,clamp(target),dt,Math.round(QUARTER*(.42+resistance/24))));
+    const nearby=links[r.role].reduce((n,id)=>n+prev[rows.findIndex(x=>x.role===id)],0)*2/links[r.role].length;
     r.unrest=clamp(relax(r.unrest,.4*p.economicCrisis+.35*p.spontaneity+.25*(p.inflationRate??0)+7*nearby,dt,QUARTER));
     r.regimeControl=clamp(relax(r.regimeControl,(s.phase===2?s.p2.oldRemnantCounterattack:65+.2*s.params.capitalDominance+.18*p.officerLoyalty-.22*(p.fiscalDeficit??0))-.48*r.workerOrg-.23*r.unrest-contact-2*soldiers,dt,QUARTER));
-    r.hubStatus=r.workerOrg>=53&&r.regimeControl<40?'committee_controlled':r.workerOrg>=35&&r.unrest>=49&&r.regimeControl<68?'strike_paralyzed':r.workerOrg>=26?'contested':'regime_held';
+    r.hubStatus=r.workerOrg>=53+resistance/2&&r.regimeControl<40?'committee_controlled':r.workerOrg>=35&&r.unrest>=49&&r.regimeControl<68?'strike_paralyzed':r.workerOrg>=26?'contested':'regime_held';
     if(s.phase===2)r.supplyHealth=clamp(100-avg('disruption')*(1-relax(0,unit((contact+3*supply+rural)/20),dt,QUARTER)));
   }
 }

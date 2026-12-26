@@ -23,7 +23,7 @@ const CAUSAL_CATEGORY_LABELS: Record<string, string> = {
   event: '急件',
   finance: '财务',
   security: '敌情',
-  climax: '交接',
+  climax: '起义',
   cadre: '骨干',
   faction: '政党',
   stage: '阶段',

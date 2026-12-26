@@ -1,8 +1,8 @@
-import type { EventOutcomeRule, IdeologyId, PopGroupId, SimulationState, TurnOrders } from '../../data/schema/data_contract';
+import type { EventOutcomeRule, IdeologyId, PopGroupId, SimulationState } from '../../data/schema/data_contract';
 import { groupIds, shift, workerIds } from './classMatrix';
 import { dispatchText } from './metadata';
 import { changeCadres, syncCadres } from './cadreRoster';
-import { eventAllowed, eventById, metric, plant } from './contradictionEngines';
+import { eventById, metric, plant } from './contradictionEngines';
 import { clamp, type Effort } from './politicalEconomy';
 
 const support: Record<string, PopGroupId[]> = {
@@ -15,10 +15,12 @@ const beliefs: Record<string, [IdeologyId, PopGroupId[]]> = {
   ideology_socialist_workers: ['socialist', workerIds], ideology_anarchist_workers: ['anarchist', workerIds],
   ideology_nationalist_all: ['nationalist', groupIds], ideology_petty_workers: ['petty_bourgeois', workerIds],
   ideology_feudal_rural: ['feudal_religious', ['rural_poor_laborers', 'middle_small_farmers', 'rural_big_farmers']],
+  ideology_bourgeois_white_collar: ['bourgeois', ['white_collar_intelligentsia', 'small_employers', 'self_employed']],
 };
+import {initializeSovereignty} from './cyberSurveillance';
 import type {V4State,V4TurnOrders} from '../../data/schema/data_contract';
 import {adjustPopulation} from './cadreRoster';
-import {classifyEventTrack,resolveDeploymentBatch,commitDeploymentBatch,deploymentPreparation} from './eventDeployment';
+import {nightDomain,classifyEventTrack,resolveDeploymentBatch,commitDeploymentBatch,deploymentPreparation} from './eventDeployment';
 import {recordEventDiplomacy} from './factionDynamics';
 import type { EventCashLogItem } from '../../data/schema/data_contract';
 import { reportCounter } from './counterReport';
@@ -87,6 +89,60 @@ export function applyEffects(s:V4State,effects:Record<string,number>, scaleFunds
     } else if (beliefs[key]) {
       const [ideology, ids] = beliefs[key];
       for (const id of ids) shift(s.popGroups[id].ideology, ideology, delta);
+    } else if (key === 'buffer_food' || key === 'buffer_energy' || key === 'buffer_industry') {
+      const idx = key === 'buffer_food' ? 0 : key === 'buffer_energy' ? 1 : 2;
+      const buf = s.demographics?.buffers?.[idx];
+      if (buf) {
+        const bounded = Math.max(-40, Math.min(40, delta));
+        buf.stock = Math.max(0, buf.stock + bounded);
+        buf.bufferMonths = buf.stock / 100;
+        buf.note = bounded >= 0 ? '事件专项补库与调运到站' : '事件损耗或应急动用上游库存';
+      }
+    } else if (key === 'scadaSovereignty' || key === 'clearingAutonomy' || key === 'counterDisinfoResilience' || key === 'digitalAuditCoverage') {
+      if (s.phase === 2) {
+        const c = initializeSovereignty(s);
+        c[key] = clamp(c[key] + delta);
+      }
+    } else if (key === 'auditQueue') {
+      if (s.phase === 2) {
+        const c = initializeSovereignty(s);
+        c.auditQueue = Math.max(0, c.auditQueue + delta);
+      }
+    } else if (key === 'expropriationProgress' || key === 'coopProgress') {
+      if (s.demographics) {
+        const bounded = Math.max(-15, Math.min(15, delta)) / 100;
+        s.demographics[key] = Math.max(0, Math.min(1, s.demographics[key] + bounded));
+      }
+    } else if (key === 'realWageShock' || key === 'cpiShock') {
+      if (s.demographics) {
+        const pct = Math.max(-15, Math.min(15, delta)) / 100;
+        if (key === 'realWageShock') {
+          s.demographics.realWageIndex = Math.max(0.35, Math.min(2.5, s.demographics.realWageIndex * (1 + pct)));
+        } else {
+          s.demographics.cpiIndex = Math.max(0.5, Math.min(5.0, s.demographics.cpiIndex * (1 + pct)));
+        }
+      }
+    } else if (key === 'verificationBacklog') {
+      if (s.organization.serviceRegister) {
+        s.organization.serviceRegister.verificationBacklog = Math.max(
+          0,
+          Math.round((s.organization.serviceRegister.verificationBacklog ?? 0) + delta),
+        );
+      }
+    } else if (key === 'cadre_loyalty_all' || key === 'cadre_loyalty_orthodox' || key === 'cadre_loyalty_mass' || key === 'cadre_loyalty_militant' || key === 'cadre_loyalty_critic') {
+      const leanMap: Record<string, string | null> = {
+        cadre_loyalty_all: null,
+        cadre_loyalty_orthodox: 'orthodox',
+        cadre_loyalty_mass: 'mass_organizer',
+        cadre_loyalty_militant: 'militant_underground',
+        cadre_loyalty_critic: 'intellectual_critic',
+      };
+      const wantLean = leanMap[key];
+      for (const c of s.cadreRoster) {
+        if (c.status === 'active' && (!wantLean || c.ideologyLean === wantLean)) {
+          c.loyalty = Math.max(20, Math.min(100, c.loyalty + delta));
+        }
+      }
     } else {
       const target = [s.resources, s.p1, s.p2, ...(s.cyber ? [s.cyber] : [])].find(obj => Object.hasOwn(obj, key) && typeof Reflect.get(obj, key) === 'number');
       if (!target) throw new Error('未知事件效果：' + key);
@@ -98,6 +154,7 @@ export function applyEffects(s:V4State,effects:Record<string,number>, scaleFunds
 export function prepScore(s: SimulationState, rule: EventOutcomeRule, work?: Effort) {
   return deploymentPreparation(s,rule,work,key => metric(s,key));
 }
+import {registerDecision} from './policyModifiers';
 export function resolveEvents(s:V4State,orders:V4TurnOrders,w:Effort){
   const batch=resolveDeploymentBatch(s,orders,w,k=>metric(s,k));
   const W = Math.max(100, Math.round(s.nationalScale?.medianMonthlyIncome ?? 4600));
@@ -135,6 +192,18 @@ export function resolveEvents(s:V4State,orders:V4TurnOrders,w:Effort){
   next.recentResolvedLogs=batch.results.map(r=>{
     const x=s.eventInstances.find(t=>t.id===r.instanceId)!, e=eventById.get(x.eventId)!;
     const c=e.choices.find(t=>t.id===r.choiceId);
+    registerDecision(next,e.id,r.choiceId??undefined,r.grade,r.instanceId,c?.rule.setFlagsOnSuccess,c?.rule.setFlagsOnFail);
+    const domain=nightDomain(e);
+    if(domain && next.clock.stage==='act3b' && next.climax){
+      const d=next.climax.domains[domain];
+      const full=r.grade==='full_success', partial=r.grade==='partial_success';
+      const delta=full?4:partial?2:r.grade==='backfire'?-7:-4;
+      d.legitimacy=clamp(d.legitimacy+Math.max(0,delta));
+      d.continuity=clamp(d.continuity+delta);
+      d.confidence=clamp(d.confidence+delta);
+      d.disruption=100-d.continuity;
+      next.climax.momentum=clamp(next.climax.momentum+(full?3:partial?1:r.grade==='backfire'?-5:-3));
+    }
     const trade=(c?.rule.successEffects.cooptedPoints??0)>0||(c?.rule.successEffects.breathingRoomUsed??0)>0;
     const good=r.grade==='full_success'||r.grade==='partial_success';
     if (c) {

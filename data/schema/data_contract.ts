@@ -167,6 +167,8 @@ export type ModernLifelineId =
   | 'medical_food';
 
 export interface CyberWarfareState {
+  scadaSovereignty?:number; clearingAutonomy?:number; counterDisinfoResilience?:number; digitalAuditCoverage?:number;
+  auditQueue?:number; testedPipeline?:number;
   surveillanceHeat: number; // 0..100 大数据画像/基站/资金风控告警热度
   censorshipWall: number;   // 0..100 公域封杀与算法限流墙厚度
   meshResilience: number;   // 0..100 蓝牙Mesh/P2P离线网与端到端加密通道韧性
@@ -351,7 +353,7 @@ export interface WorklineAllocation {
 
 export interface TurnOrders {
   allocations: Record<WorklineId, WorklineAllocation>;
-  primaryFundraising: FundraisingMethod;
+  primaryFundraising?: FundraisingMethod;
   riskyFundraising?: FundraisingMethod | null; // 可同时开启一项高风险筹款（如武装强征/外部暗援）
   stance: StruggleStance;
   partyRuleMode: PartyRuleMode;
@@ -487,6 +489,12 @@ export interface DelayedReportBuffer {
 }
 
 export interface SimulationState {
+  dispatchFairness?: Partial<Record<DispatchTrack, {
+    deficit: Record<'A'|'I'|'S'|'M'|'G',number>;
+    age: Record<'A'|'I'|'S'|'M'|'G',number>;
+    recent: string[][];
+  }>>;
+  demographics?: import('../../src/engine/demographics').Demographics;
   cooptedPoints?: number; // 跨回合累计的招安让步，旧存档按零处理
   lostContactCount?: number; // 已确认失联的联络点，独立于主观情报
   seed: number;
@@ -648,7 +656,14 @@ export interface QualitativeLifelineView {
   leverageTier: string;
   sabotageTier: string;
   briefNote: string;
-  isPriority: boolean;
+}
+
+export interface EndingPredicateMatch {
+  id: string;
+  factor: string;
+  actual: number;
+  threshold: number;
+  explanation: string;
 }
 
 export interface PostGameDebrief {
@@ -659,6 +674,7 @@ export interface PostGameDebrief {
   turnsPlayed: number;
   finalAct: GameAct;
   finalPhase: GamePhase;
+  matchedPredicates?: EndingPredicateMatch[];
   causalAutopsy: Array<{
     factor: string;
     verdict: 'decisive_asset' | 'fatal_drag' | 'turning_point';
@@ -695,13 +711,13 @@ export interface QualitativeRegionView {
   unrestTier: string;
   regimeTier: string;
   supplyTier?: string; // 仅 Phase 2 显示
-  isPriority: boolean;
 }
 
 export interface QualitativeCadreView {
   specialty: WorklineId;
   secondarySpecialty?: WorklineId;
   specialtyLabel: string;
+  leanLabel?: string;
   secondarySpecialtyLabel?: string;
   id: string;
   codename: string;
@@ -751,7 +767,6 @@ export interface ClientViewModel {
     id: ExternalFactionId;
     name: string;
     relation: RelationMode;
-    activityNote: string;
   }>;
   lastStance: StruggleStance;
   lastFundraising: FundraisingMethod;
@@ -792,7 +807,18 @@ export interface TrainingCohort {
   track: 'branch' | 'professional'; count: number; startedAtHour: number; creditedHours: number;
 }
 export interface LocalCadrePool { active: number; unavailable: number }
+/** P2 service register: a subset of the nominal membership, not another population stock. */
+export interface ServiceRegister {
+  verificationBacklog?:number; lastSyncedHour?:number;
+  attendance?:{members:number;helpers:number;newcomers:number};
+  /** Non-professional members registered for service, including eligible newcomers. */
+  members: number;
+  /** Ceiling for newcomers within members; transfers to the mature service list require registration. */
+  newcomers: number;
+  helpers: number;
+}
 export interface OrganizationState {
+  serviceRegister?: ServiceRegister;
   centralActive: number; centralUnavailable: number; local: LocalCadrePool;
   branchLeaders: number; veterans: number; newcomers: MembershipCohort[]; helpers: number;
   training: TrainingCohort[]; remainder: Record<'outreach' | 'exit' | 'join' | 'review', number>;
@@ -816,11 +842,15 @@ export interface EnemyCounterState {
   provocateurDepth:number; recentActions:EnemyCounterAction[];
 }
 export interface WorklinePreviewItem {
+  profileLabel:string;
+  staffingGuide:string;
+  helperWarning:string|null;
   localEfficiency: string;
   regionalBreadth: string;
   sustainedDepth: string;
   powerLevel:0|1|2|3|4; powerLabel:string; effectSummary:string; bottleneckWarning:string|null; focusRegionLabel:string|null;
   cadreCount?: number; matchedSpecialtyCount?: number; crowdingWarning?: string | null;
+  synergy?:string;
   deployedMembers?: number; deployedHelpers?: number; deployedLocalStaff?: number;
 }
 export interface StancePreviewItem {
@@ -874,7 +904,16 @@ export interface RecurringGrant {
 export interface EventCashLogItem {
   title: string; choiceLabel: string; amount: number; source: 'event' | 'seizure' | 'tag';
 }
+export interface StateBudget {
+  opening:number; openingDebt:number; cash:number; debt:number; bonds:number; principal:number;
+  receipts:{dividend:number;grainSales:number;businessTax:number;trade:number};
+  spending:{maintenance:number;construction:number;defense:number;welfare:number;experts:number;party:number;interest:number;subsidy:number;errors:number};
+  income:number; expenses:number; investmentRatio:number;
+}
 export interface FinanceState {
+  stateBudget?:StateBudget;
+  /** Legacy contribution-base ceiling carried forward at transition. New names alone cannot authorize higher receipts. */
+  confirmedContributors?: { members: number; helpers: number };
   // 全部金额均以最小记账单位表示。冻结额包含在现金中。
   restrictedCash: number; obligations: FinancialObligation[]; usedAuthorizations: string[];
   nextFundingHour: Partial<Record<EmergencyFundingKind, number>>;
@@ -907,6 +946,11 @@ export interface BudgetMeta {
   upfrontIncome: number;
   deferredIncome: number;
   activeGrantLabels: string[];
+  /** 组织账只列已核定拨入的公共预算。 */
+  publicTreasuryStatus?: 'unverified' | 'appropriated';
+  treasury?:Omit<StateBudget,'investmentRatio'>;
+  registerAccounting?: { rosterMembers: number; rosterHelpers: number; serviceMembers: number; serviceHelpers: number; contributionMembers: number; contributionHelpers: number };
+  reliefAccounting?: { requestedHouseholdHours: number; obligatoryHouseholdHours: number; billedHouseholdHours: number; paid: number };
 }
 export interface BudgetPreview {
   operatingNet: number;
@@ -920,7 +964,7 @@ export interface BudgetPreview {
   previewErrors?: string[];
   meta?: BudgetMeta;
   openingCash: number;
-  income: { dues: number; helperDonations?: number; legalBusiness: number; sympathizers: number; eventGrants?: number; emergency: number };
+  income: { dues: number; helperDonations?: number; legalBusiness: number; sympathizers: number; eventGrants?: number; publicAppropriation?: number; emergency: number };
   expenses: BudgetExpenses; restrictedCash: number; payableTotal: number; plannedPayment: number;
   unpaidObligations: number; projectedClosingCash: number; warnings: string[];
 }
@@ -990,6 +1034,8 @@ export interface StrategicCampaign extends WorkforceAvailability {
 }
 export type ServiceDependency = Partial<Record<ModernLifelineId, number>>;
 export interface StrategicNetworkState {
+  materials?:{opening:number;arrivals:number;used:number;closing:number;inTransit:number;fill:number}[];
+  transit?:number[];
   nodes: StrategicNodeState[]; campaigns: StrategicCampaign[];
   serviceLevels: Record<ModernLifelineId, number>; lastUpdatedHour: number;
 }
@@ -1076,10 +1122,16 @@ export interface SimulationState {
   eventInstances?: EventInstance[]; resolvedInstanceIds?: string[]; causalRecords?: CausalRecord[];
 }
 export interface V4State extends SimulationState {
+  policies?:import('../../src/engine/policyModifiers').PolicyState;
+  production?:{public:number;cooperative:number;private:number;capital:number;skills:number;nep:number;accumulation:number;
+    projects:{due:number;capital:number;skills:number}[]};
   enemyOps: EnemyCounterState;
   schemaVersion: 4; clock: SimulationClock; nationalScale: NationalScale; organization: OrganizationState;
   finance: FinanceState; strategicNetwork: StrategicNetworkState; parliament: ParliamentaryState;
   cadreRoster: CadreProfile[]; eventInstances: EventInstance[]; resolvedInstanceIds: string[];
+  /** Last decision's distinct monthly settlements; lastBudget remains the last internal period. */
+  decisionMonthlyBudgets?: BudgetSettlement[];
+  pendingEventMilestones?: string[];
 }
 export interface ClientViewModel {
   clock?: SimulationClock; stage?: SimulationStage; timeStepLabel?: string;
@@ -1110,7 +1162,6 @@ export interface ClientViewModel {
   };
   factionOverview?: {
     arenaLabel:string; relationEffectNote:string; recentNotices:string[];
-    targetFactionId?: ExternalFactionId | null;
     factions: Array<{
       id: ExternalFactionId; relationEffectNote:string; credibility: string; split: string; commitments: string[];
       ourStanceLabel?: string; theirAttitudeLabel?: string; theirAttitudeTone?: 'calm' | 'amber' | 'danger' | 'bright';
