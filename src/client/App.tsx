@@ -16,7 +16,6 @@ import {
   compressAllocations,
   createDefaultOrders,
   createInitialState,
-  formatTimeStep,
   isEditorialTopicEligible,
   listCountries,
   pressAgenda,
@@ -44,14 +43,6 @@ const ALL_WORKLINES: WorklineId[] = [
   'specialist_oversight',
   'city_supply_defense',
 ];
-
-const STAGE_TRANSITION_NOTICE: Record<SimulationStage, string> = {
-  act1: '地下筑网与国情摸底',
-  act2: '局势升温 · 危机发酵，多方角逐',
-  act3a: '决断在即 · 留意军警与联络安全',
-  act3b: '起义之夜 · 逐班决断攻坚',
-  act4: '无产阶级夺权胜利 · 进入二十四个月专政巩固期',
-};
 
 function emptyAllocations(): Record<WorklineId, WorklineAllocation> {
   const out = {} as Record<WorklineId, WorklineAllocation>;
@@ -196,7 +187,6 @@ export const App: React.FC = () => {
   const [recordError, setRecordError] = useState('');
   const [protectedRaw, setProtectedRaw] = useState<string | null>(null);
   const [session, setSession] = useState(0);
-  const [stageBanner, setStageBanner] = useState<string | null>(null);
   const [pressConfirmedSig, setPressConfirmedSig] = useState<string>('');
 
   useEffect(() => {
@@ -234,7 +224,7 @@ export const App: React.FC = () => {
     defaults.reserveHelpers = 0;
     setSimState(initial);
     setOrders(syncNamedCadreOrders(initial, defaults));
-    setStageBanner(null);
+    setSession(v => v + 1);
     setPressConfirmedSig('');
   };
 
@@ -267,7 +257,6 @@ export const App: React.FC = () => {
     setRecordError('');
     setSimState(loaded);
     setOrders(ready);
-    setStageBanner(null);
     setPressConfirmedSig('');
   };
 
@@ -326,7 +315,6 @@ export const App: React.FC = () => {
   const returnToMenu = () => {
     setSimState(null);
     setOrders(null);
-    setStageBanner(null);
     setPressConfirmedSig('');
   };
 
@@ -440,21 +428,12 @@ export const App: React.FC = () => {
     });
   };
 
-  const handleEndTurn = (): { ok: true } | { ok: false; error: string } => {
+  const handleEndTurn = (): { ok: true; nextStage: SimulationStage; ended: boolean } | { ok: false; error: string } => {
     if (!simState || !orders) return { ok: false, error: '当前没有进行中的值班记录。' };
     try {
-      const prevStage = simState.clock.stage;
       const sanitized = syncNamedCadreOrders(simState, orders);
       const nextState = stepTurn(simState, sanitized);
       setSimState(nextState);
-
-      if (nextState.clock.stage !== prevStage && !nextState.ending) {
-        const bannerText = STAGE_TRANSITION_NOTICE[nextState.clock.stage] + ' · ' + formatTimeStep(nextState.clock.stage);
-        setStageBanner(bannerText);
-        window.setTimeout(() => {
-          setStageBanner((cur) => (cur === bannerText ? null : cur));
-        }, 5200);
-      }
 
       // 沿用站立工作线配置；若刚由一阶段转入二阶段（巩固期），自动切入二阶段保供+专家监督主力排班，避免新线默认 0 人导致崩盘
       const enteredPhase2 = simState.phase === 1 && nextState.phase === 2;
@@ -487,7 +466,7 @@ export const App: React.FC = () => {
       setOrders(syncNamedCadreOrders(nextState, mergedNext));
       setPressConfirmedSig('');
       persist(nextState, true);
-      return { ok: true };
+      return { ok: true, nextStage: nextState.clock.stage, ended: !!nextState.ending };
     } catch (err) {
       const message = err instanceof Error ? err.message : '指令校验未通过，请检查筹款额度或人手分配。';
       return { ok: false, error: message };
@@ -523,7 +502,6 @@ export const App: React.FC = () => {
       simState={simState}
       view={view}
       orders={orders}
-      stageBanner={stageBanner}
       pressConfirmedThisTurn={Boolean(view.canPublishEditorial) && pressConfirmedSig === currentPressSig}
       onConfirmPress={() => {
         if (view.canPublishEditorial) setPressConfirmedSig(currentPressSig);

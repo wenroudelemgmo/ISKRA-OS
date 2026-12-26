@@ -1,4 +1,5 @@
 import '../styles/stances.css';
+import { Reading } from './DesktopFeedback';
 import React, { useEffect, useMemo, useState } from 'react';
 import type {
   ClientViewModel,
@@ -358,6 +359,7 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
             )}
             {isSecretCore && (
               <span
+                className="os-badge"
                 title="核心秘密职能线：由职业革命家集中掌握才能隔绝外围暴露风险"
                 style={{ fontSize: 10, padding: '1px 5px', background: '#1e293b', border: '1px solid #475569', color: '#93c5fd', fontFamily: 'var(--font-mono)' }}
               >
@@ -625,19 +627,19 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
         >
           <span className="summary-stat">
             <span className="k">骨干余</span>
-            <span className="v" style={{ color: '#4ade80' }}>中{freeCentral}·地{freeLocal}</span>
+            <Reading value={freeCentral + freeLocal} style={{ color: '#4ade80' }}>中{freeCentral}·地{freeLocal}</Reading>
           </span>
           <span className="summary-stat" title={`在册党员 ${(wf?.rosterMembers ?? view.resources.members).toLocaleString('zh-CN')} 人 → 本期中央可排轮班出勤 ${periodAvailM} ＝ 常设线 ${wf?.standingDeployedMembers ?? usedMembers} ＋ 本期急件 ${eventLocked.members} ＋ 空闲 ${mobileMembers}（其余党员由各地工厂与农村基层支部就地留守运转）`}>
             <span className="k">{view.phase === 2 ? '党员(在册/轮班)' : '党员'}</span>
-            <span className="v" style={{ color: worklineOverbooked.members > 0 ? '#fbbf24' : '#60a5fa' }}>
+            <Reading value={periodAvailM} reserve={mobileMembers} style={{ color: worklineOverbooked.members > 0 ? '#fbbf24' : '#60a5fa' }}>
               {view.phase === 2 ? `册${(wf?.rosterMembers ?? view.resources.members).toLocaleString('zh-CN')}·班` : '出勤'}{periodAvailM}（线{wf?.standingDeployedMembers ?? usedMembers}·急{eventLocked.members}·余{mobileMembers}）
-            </span>
+            </Reading>
           </span>
           <span className="summary-stat" title={`在册 ${wf?.rosterHelpers ?? view.resources.helpers} → 本期可出勤 ${periodAvailH} ＝ 常设线 ${wf?.standingDeployedHelpers ?? usedHelpers} ＋ 本期急件 ${eventLocked.helpers} ＋ 空闲 ${mobileHelpers}`}>
             <span className="k">帮手</span>
-            <span className="v" style={{ color: worklineOverbooked.helpers > 0 ? '#fbbf24' : '#cbd5e1' }}>
+            <Reading value={periodAvailH} reserve={mobileHelpers} style={{ color: worklineOverbooked.helpers > 0 ? '#fbbf24' : '#cbd5e1' }}>
               {view.phase===2?'册'+(wf?.rosterHelpers??view.resources.helpers).toLocaleString('zh-CN')+'·班':'出勤'}{periodAvailH}（线{wf?.standingDeployedHelpers ?? usedHelpers}·急{eventLocked.helpers}·余{mobileHelpers}）
-            </span>
+            </Reading>
           </span>
         </div>
 
@@ -655,31 +657,31 @@ export const TaskBoardWindow: React.FC<TaskBoardWindowProps> = ({
             >
               <span className="summary-stat">
                 <span className="k">可用现款</span>
-                <span className="v">{fmtYuan(spendable)}</span>
+                <Reading value={spendable}>{fmtYuan(spendable)}</Reading>
               </span>
               {budget.restrictedCash > 0 && (
                 <span className="summary-stat" title="遭银行锁卡冻结，靠「情报核实」与「地下网」逐期解冻">
                   <span className="k">冻结</span>
-                  <span className="v" style={{ color: '#f87171' }}>{fmtYuan(budget.restrictedCash)}</span>
+                  <Reading value={budget.restrictedCash} inverse style={{ color: '#f87171' }}>{fmtYuan(budget.restrictedCash)}</Reading>
                 </span>
               )}
               <span className="summary-stat">
                 <span className="k">{periodTag}进项</span>
-                <span className="v" style={{ color: '#4ade80' }}>+{fmtYuan(totalIncome)}</span>
+                <Reading value={totalIncome} style={{ color: '#4ade80' }}>+{fmtYuan(totalIncome)}</Reading>
               </span>
               <span className="summary-stat">
                 <span className="k">{periodTag}应付</span>
-                <span className="v" style={{ color: '#fbbf24' }}>
+                <Reading value={budget.payableTotal} inverse style={{ color: '#fbbf24' }}>
                   -{fmtYuan(budget.payableTotal)}
                   {budget.expenses.emergencyResponses > 0 ? ` (含急件 ${fmtYuan(budget.expenses.emergencyResponses)})` : ''}
-                </span>
+                </Reading>
               </span>
               <span className="summary-stat">
                 <span className="k">预计结余</span>
-                <span className="v" style={{ color: isDeficit ? '#f87171' : '#86efac' }}>
+                <Reading value={projSpendable} style={{ color: isDeficit ? '#f87171' : '#86efac' }}>
                   {fmtYuan(projSpendable)}
                   {budget.unpaidObligations > 0 ? ` (欠款 ${fmtYuan(budget.unpaidObligations)})` : ''}
-                </span>
+                </Reading>
               </span>
             </div>
           );

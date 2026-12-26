@@ -33,28 +33,17 @@ import {
   UrgentMailIcon,
 } from '@client/components/RetroIcons';
 import { soundManager } from '@client/audio/soundManager';
+import type { SimulationStage } from '@data/schema/data_contract';
+import { PHASE_THEME_CONFIG, themeStyle, type Archive } from '../phaseThemes';
+import { PhaseTransitionOverlay } from './PhaseTransitionOverlay';
+import { DesktopTooltip } from './DesktopFeedback';
 
 type LayoutPreset = 'focus' | 'triple';
-
-function Notice({ message, className }: { message: string | null; className: string }) {
-  const [visible, setVisible] = useState(message);
-  useEffect(() => {
-    if (message || prefersReducedMotion()) {
-      setVisible(message);
-      return;
-    }
-    const timer = window.setTimeout(() => setVisible(null), 160);
-    return () => window.clearTimeout(timer);
-  }, [message]);
-  const text = message ?? visible;
-  return text ? <div key={text} role="status" className={className} data-leaving={!message || undefined}>{text}</div> : null;
-}
 
 interface DesktopShellProps {
   simState: V4State;
   view: ClientViewModel;
   orders: TurnOrders;
-  stageBanner: string | null;
   pressConfirmedThisTurn: boolean;
   onConfirmPress: () => void;
   onUpdateOrders: (updater: (prev: TurnOrders) => TurnOrders) => void;
@@ -64,7 +53,7 @@ interface DesktopShellProps {
   onToggleCadreDirective: (cadreId: string, action: CadreDirective['action']) => void;
   onResetAllocations: () => void;
   onAutoDistribute: () => void;
-  onEndTurn: () => { ok: true } | { ok: false; error: string };
+  onEndTurn: () => { ok: true; nextStage: SimulationStage; ended: boolean } | { ok: false; error: string };
   onSaveGame: () => SaveResult;
   onImport: (file: File) => void;
   onExport: () => void;
@@ -123,7 +112,6 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
   simState,
   view,
   orders,
-  stageBanner,
   pressConfirmedThisTurn,
   onConfirmPress,
   onUpdateOrders,
@@ -148,6 +136,43 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
     ),
   );
   const [focusedWin, setFocusedWin] = useState<WinKey | null>('inbox');
+  const [keyboardWin, setKeyboardWin] = useState<WinKey | null>(null);
+  const activeWindowId = keyboardWin ?? focusedWin;
+  // Opening a different window takes precedence over the previous control's focus.
+  React.useLayoutEffect(() => setKeyboardWin(null), [focusedWin]);
+  const [archive, setArchive] = useState<Archive | null>(null);
+  const [preview, setPreview] = useState<SimulationStage>();
+  const [revealing, setRevealing] = useState(false);
+  const [refresh, setRefresh] = useState(0);
+  const [handover, setHandover] = useState(0);
+  const stage = simState.clock.stage;
+  const phase = archive && !revealing ? archive.from : preview ?? stage;
+  const theme = PHASE_THEME_CONFIG[phase];
+  const scan = () => setRefresh(n => n + 1);
+  const snapshot = useCallback((from: SimulationStage, to: SimulationStage, preview = false): Archive => ({
+    from, to, preview, turn: view.turn, date: view.dateLabel, funds: view.resources.funds,
+    members: view.resources.members, helpers: view.resources.helpers,
+  }), [view]);
+
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    window.__previewPhaseTransition = (from, to) => {
+      if (![from, to].every(id => Object.hasOwn(PHASE_THEME_CONFIG, id))) throw Error('未知时期 ID');
+      setRevealing(false);
+      setPreview(from);
+      setArchive(snapshot(from, to, true));
+    };
+    window.__previewPhaseTheme = id => {
+      if (id !== undefined && !Object.hasOwn(PHASE_THEME_CONFIG, id)) throw Error('未知时期 ID');
+      setArchive(null);
+      setRevealing(false);
+      setPreview(id);
+    };
+    return () => {
+      delete window.__previewPhaseTransition;
+      delete window.__previewPhaseTheme;
+    };
+  }, [snapshot]);
   const [selectedIcon, setSelectedIcon] = useState<WinKey | null>(null);
   const [startMenuOpen, setStartMenuOpen] = useState<boolean>(false);
   const [volumeLevel, setVolumeLevel] = useState<number>(soundManager.getVolumeLevel());
@@ -170,7 +195,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
   const showToast = useCallback((msg: string) => {
     window.clearTimeout(toastTimer.current);
     setToast(msg);
-    toastTimer.current = window.setTimeout(() => setToast(null), 4200);
+    toastTimer.current = window.setTimeout(() => setToast(null), 2200);
   }, []);
 
   useEffect(() => {
@@ -544,6 +569,12 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
     }
 
     const res = onEndTurn();
+    if (res.ok) {
+      setRevealing(false);
+      setPreview(undefined);
+      if (res.nextStage !== stage && !res.ended) setArchive(snapshot(stage, res.nextStage));
+      else if (res.nextStage === stage) scan();
+    }
     if (!res.ok) {
       soundManager.play('alert');
       setTasksTabReq((cur) => ({ tab: 'stances_finance', nonce: cur.nonce + 1 }));
@@ -559,6 +590,10 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
     else showToast(result.error ?? '保存失败，请导出本地备份。');
     return result.ok;
   };
+  const assignCadre = (cid: string, wl: WorklineId | null) => {
+    onAssignNamedCadre(cid, wl);
+    showToast(wl ? '派驻安排已更新' : '已撤回骨干');
+  };
   const fastStage = view.stage === 'act3a' || view.stage === 'act3b';
 
   const phaseHint =
@@ -568,11 +603,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
         ? simState.p2.consolidationTurnsSurvived >= simState.p2.consolidationTargetTurns
           ? '巩固期已满 · 纯洁度不足，需开展评议与整顿'
           : `巩固 ${simState.p2.consolidationTurnsSurvived}/${simState.p2.consolidationTargetTurns} 月 · 保供、监督与整顿`
-        : view.stage === 'act3a'
-          ? '决战在即 · 核对「形势姿态与财务」中的起义条件'
-          : view.stage === 'act2'
-            ? '危机发酵 · 按月推进，防查封、育骨干'
-            : '筑网期 · 扎根基层，培养骨干，保持收支平衡';
+        : theme.directiveText;
 
   const desktopApps: Array<{
     key: WinKey;
@@ -622,14 +653,31 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
 
   return (
     <div
-      className={`desktop-root ${view.stage === 'act3b' ? 'stage-act3b' : ''}`}
+      className="desktop-root"
+      data-phase={phase}
+      style={themeStyle(theme)}
+      onPointerDownCapture={() => setKeyboardWin(null)}
+      onFocusCapture={e => {
+        const frame = e.target.closest<HTMLElement>('[data-window-id]');
+        setKeyboardWin(frame ? frame.dataset.windowId as WinKey : null);
+      }}
       onMouseDown={() => {
         setSelectedIcon(null);
         setStartMenuOpen(false);
       }}
     >
-      <Notice message={stageBanner} className="stage-transition-banner" />
-      <Notice message={toast} className="floating-toast" />
+      <DesktopTooltip />
+      {toast && <div className="floating-toast" role="status">
+        <span>{toast}</span>
+        <button className="win-ctrl-btn" aria-label="关闭提示" onClick={() => setToast(null)}>×</button>
+      </div>}
+      {refresh > 0 && <div key={refresh} className="os-refresh" aria-hidden="true" />}
+      {archive && <PhaseTransitionOverlay key={archive.from + archive.to} archive={archive} date={view.dateLabel}
+        onReveal={() => {
+          setRevealing(true);
+          if (archive.preview) setPreview(archive.to);
+        }}
+        onFinish={() => { setArchive(null); setHandover(n => n + 1); }} />}
 
       {/* 顶部精简状态栏 */}
       <header className="top-status-bar">
@@ -639,13 +687,13 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
             <span>ISKRA-OS</span>
           </div>
           <span style={{ fontWeight: 700, color: '#f1f5f9', whiteSpace: 'nowrap' }}>{view.countryName}</span>
-          <span className={`act-pill ${view.phase === 2 || view.stage === 'act3b' ? 'phase-2' : ''}`}>
-            {view.actLabel}
+          <span key={'phase' + handover} className={handover ? 'act-pill os-flash' : 'act-pill'} title={theme.directiveText}>
+            {theme.bannerTag}
           </span>
           {view.timeStepLabel && (
             <span className={`timestep-chip ${fastStage ? 'fast' : ''}`}>{view.timeStepLabel}</span>
           )}
-          <span className="date-chip">第 {view.turn} 期 · {view.dateLabel}</span>
+          <span key={'date' + refresh} className={refresh ? 'date-chip os-flash' : 'date-chip'}>第 {view.turn} 期 · {view.dateLabel}</span>
         </div>
 
         <div className="status-bar-group">
@@ -754,8 +802,8 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
             {readyToAdvance ? '④ 推进局势 ▶' : '④ 推进局势'}
           </button>
         </div>
-        <span className="phase-hint" title={phaseHint}>
-          {phaseHint}
+        <span className="phase-hint" title={theme.directiveText}>
+          {preview ? theme.directiveText : phaseHint}
         </span>
       </div>
 
@@ -872,6 +920,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
           icon={<TerminalIcon size={15} />}
           layout={layouts.channel}
           focused={focusedWin === 'channel'}
+          active={activeWindowId === 'channel'}
           onFocus={() => openAndFocus('channel')}
           onMove={(x, y) => moveWindow('channel', x, y)}
           onResize={(x, y, w, h) => resizeWindow('channel', x, y, w, h)}
@@ -889,6 +938,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
           icon={<TaskBoardIcon size={15} />}
           layout={layouts.tasks}
           focused={focusedWin === 'tasks'}
+          active={activeWindowId === 'tasks'}
           urgent={view.stage === 'act3b' || hasOverbooked}
           minWidth={360}
           onFocus={() => openAndFocus('tasks')}
@@ -921,6 +971,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
             urgentShortfallCount={urgentShortfallCount}
             masthead={masthead}
             onConfirmDeploymentAndNext={() => {
+              showToast('部署已核定，请审阅本期头版');
               setTasksCheckedTurn(view.turn);
               openAndFocus('press');
             }}
@@ -930,6 +981,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
               showToast('已按急件扣减后的剩余兵力按比例压缩各工作线。');
             }}
             onUpdateAllocation={(id: WorklineId, next: WorklineAllocation) => {
+              if (!next.members && !next.helpers && !next.localStaff) showToast('该线人员已撤回机动池');
               setTasksCheckedTurn(view.turn);
               onUpdateOrders((prev) => ({
                 ...prev,
@@ -954,11 +1006,12 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
             }}
             onAddCadreToWorkline={(wl, cid) => {
               setTasksCheckedTurn(view.turn);
-              onAssignNamedCadre(cid, wl);
+              assignCadre(cid, wl);
             }}
             onRemoveCadreFromWorkline={(wl, cid) => {
               setTasksCheckedTurn(view.turn);
               onRemoveCadreFromWorkline(wl, cid);
+              showToast('已撤回骨干');
             }}
             onResetAllocations={() => { setTasksCheckedTurn(view.turn); onResetAllocations(); }}
             onAutoDistribute={() => {
@@ -985,6 +1038,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
           icon={<UrgentMailIcon size={15} />}
           layout={layouts.inbox}
           focused={focusedWin === 'inbox'}
+          active={activeWindowId === 'inbox'}
           urgent={undecidedCount > 0}
           onFocus={() => openAndFocus('inbox')}
           onMove={(x, y) => moveWindow('inbox', x, y)}
@@ -1018,6 +1072,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
           icon={<CadreRosterIcon size={15} />}
           layout={layouts.cadres}
           focused={focusedWin === 'cadres'}
+          active={activeWindowId === 'cadres'}
           urgent={hotCadreCount > 0}
           onFocus={() => openAndFocus('cadres')}
           onMove={(x, y) => moveWindow('cadres', x, y)}
@@ -1029,7 +1084,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
           <CadreRosterWindow
             view={view}
             orders={orders}
-            onAssignCadre={onAssignNamedCadre}
+            onAssignCadre={assignCadre}
             onToggleDirective={onToggleCadreDirective}
             onChangePartyRuleMode={(mode: PartyRuleMode) => onUpdateOrders((prev) => ({ ...prev, partyRuleMode: mode }))}
             onChangePurge={(purge: PurgeAction) => onUpdateOrders((prev) => ({ ...prev, purgeAction: purge }))}
@@ -1051,6 +1106,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
           icon={<PressDeskIcon size={15} />}
           layout={layouts.press}
           focused={focusedWin === 'press'}
+          active={activeWindowId === 'press'}
           urgent={sealedPressCount > 0}
           onFocus={() => openAndFocus('press')}
           onMove={(x, y) => moveWindow('press', x, y)}
@@ -1068,10 +1124,12 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
             onChangeChannel={(ch: PressChannelId) => onUpdateOrders((prev) => ({ ...prev, editorialChannel: ch }))}
             onConfirmPress={() => {
               onConfirmPress();
+              scan();
               showToast(`已签发本期 ${masthead} 头版，核对无误后点击「推进局势」即可进入下一周期。`);
             }}
             onConfirmAndClose={() => {
               onConfirmPress();
+              scan();
               closeWindow('press');
               showToast(`已签发本期 ${masthead} 头版，点击「④ 推进局势」即可进入下一周期。`);
             }}
@@ -1085,6 +1143,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
           icon={<TerminalIcon size={15} />}
           layout={layouts.guide}
           focused={focusedWin === 'guide'}
+          active={activeWindowId === 'guide'}
           onFocus={() => openAndFocus('guide')}
           onMove={(x, y) => moveWindow('guide', x, y)}
           onResize={(x, y, w, h) => resizeWindow('guide', x, y, w, h)}
@@ -1180,7 +1239,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
           </button>
 
           {openTaskbarApps.map((item) => {
-            const isActive = !layouts[item.key].minimized && focusedWin === item.key;
+            const isActive = !layouts[item.key].minimized && activeWindowId === item.key;
             const isMinimized = layouts[item.key].minimized;
             return (
               <button

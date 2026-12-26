@@ -27,6 +27,7 @@ interface WindowFrameProps {
   icon: React.ReactNode;
   layout: WindowLayout;
   focused: boolean;
+  active?: boolean;
   urgent?: boolean;
   minWidth?: number;
   minHeight?: number;
@@ -48,6 +49,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
   icon,
   layout,
   focused,
+  active = focused,
   urgent = false,
   minWidth = 310,
   minHeight = 230,
@@ -180,7 +182,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
       data-window-id={id}
       data-motion={motion}
       data-dragging={dragging || undefined}
-      className={`os-window ${focused ? 'focused' : ''} ${urgent ? 'urgent' : ''}`}
+      className={`os-window ${active ? 'focused' : ''} ${urgent ? 'urgent' : ''}`}
       style={style}
       onPointerDown={(e) => {
         e.stopPropagation();
